@@ -1,0 +1,12 @@
+{% load static i18n spells_ui %}<nav class="nav">
+  <a class="brand" href="{% url 'home' %}"><img src="{% static 'images/logo.svg' %}" width="38" height="38" alt=""><span>IDEASPELL</span></a>
+  {% if user.is_authenticated %}
+  <a class="nav-ico" href="{% url 'my_ideas' %}" title="{% trans 'Менің идеяларым' %}" aria-label="{% trans 'Менің идеяларым' %}">{% icon 'layers' %}</a>
+  <a class="nav-ico" href="{% url 'time_cards' %}" title="{% trans 'Уақыт карталары' %}" aria-label="{% trans 'Уақыт карталары' %}">{% icon 'hourglass' %}</a>
+  <a class="nav-ico" href="{% url 'exchange_list' %}" title="{% trans 'Алмасу тарихы' %}" aria-label="{% trans 'Алмасу тарихы' %}">{% icon 'repeat' %}</a>
+  <a class="nav-ico" href="{% url 'notifications' %}" title="{% trans 'Хабарламалар' %}" aria-label="{% trans 'Хабарламалар' %}">{% icon 'bell' %}{% if unread_count %}<b>{{ unread_count }}</b>{% endif %}</a>
+  <a class="nav-ico" href="{% url 'profile' %}" title="{% trans 'Профиль' %}" aria-label="{% trans 'Профиль' %}">{% icon 'user' %}</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-ico" title="{% trans 'Шығу' %}" aria-label="{% trans 'Шығу' %}">{% icon 'log-out' %}</button></form>
+  {% endif %}
+  {% include 'spells/_langs.html' %}
+</nav>

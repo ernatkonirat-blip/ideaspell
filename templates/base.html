@@ -1,0 +1,20 @@
+{% load static i18n spells_ui %}{% get_current_language as LANG %}<!DOCTYPE html>
+<html lang="{{ LANG }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IdeaSpell{% endblock %}</title>
+<link rel="icon" href="{% static 'images/logo.svg' %}">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital@0;1&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/ideaspell.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+{% include 'spells/_nav.html' %}
+<main class="{% block wrap %}wrap{% endblock %}">
+{% block messages %}{% for message in messages %}<div class="msg {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% endblock %}
+{% block content %}{% endblock %}
+</main>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

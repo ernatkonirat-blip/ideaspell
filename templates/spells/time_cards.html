@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% load static i18n spells_ui %}
+{% block title %}{% trans 'Уақыт карталары' %} — IdeaSpell{% endblock %}
+{% block extra_css %}<style>
+#starCanvas{position:fixed;inset:0;z-index:-1}
+.cards-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:2.4rem;padding:1.5rem 0}
+.tcard{--c:201,162,39;width:210px;padding:0;border:0;background:none;color:var(--txt);text-decoration:none;text-align:center;cursor:pointer;font:600 1rem 'Cinzel',serif;transition:transform .45s}
+.tcard img{display:block;width:100%;border-radius:10px;margin-bottom:.8rem;animation:cardGlow 3s ease-in-out infinite}
+@keyframes cardGlow{0%,100%{box-shadow:0 0 30px rgba(var(--c),.25)}50%{box-shadow:0 0 60px rgba(var(--c),.5)}}
+.tcard:hover{transform:translateY(-8px) scale(1.03)}.tcard small{display:block;font:400 .95rem 'Crimson Text',serif;color:var(--dim)}
+dialog{width:min(460px,92vw);border:1px solid rgba(168,85,247,.4);border-radius:12px;padding:1.6rem;background:#110a22;color:var(--txt)}dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(8px)}
+.field{color-scheme:dark}
+</style>{% endblock %}
+{% block content %}<canvas id="starCanvas"></canvas><h1>{% trans 'Уақыт карталары' %}</h1>
+<div class="cards-wrap">
+<a class="tcard" style="--c:180,160,220" href="{% url 'my_ideas' %}"><img src="{% static 'images/past.svg' %}" alt="">{% trans 'Өткен шақ' %}<small>{% trans 'Менің идеяларым' %}</small></a>
+<a class="tcard" href="{% url 'create_idea' %}"><img src="{% static 'images/present.svg' %}" alt="">{% trans 'Осы шақ' %}<small>{% trans 'Идея жазу' %}</small></a>
+<button class="tcard" style="--c:168,85,247" id="futureCard"><img src="{% static 'images/future.svg' %}" alt="">{% trans 'Болашақ' %}<small>{% trans 'Уақыт капсуласы' %}</small></button></div>
+<dialog id="futureModal"><h1>{% trans 'Уақыт капсуласы' %}</h1><p class="meta center">{% trans 'Идея мөрленіп, белгілі уақытта ашылады' %}</p>
+<form id="capsuleForm" action="{% url 'create_capsule' %}">{% csrf_token %}
+<label>{% trans 'Идея' %}<textarea class="field" name="text" rows="5" maxlength="5000" required></textarea></label>
+<label>{% trans 'Ашылу уақыты' %}<input class="field" type="datetime-local" name="open_at" required></label>
+<div class="msg" id="capsuleMsg" role="status" hidden></div>
+<div class="row mid"><button type="button" class="btn" id="modalClose">{% trans 'Болдырмау' %}</button><button class="btn main">{% icon 'hourglass' %}{% trans 'Мөрлеу' %}</button></div></form></dialog>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/stars.js' %}"></script><script>
+const modal = document.getElementById('futureModal'), form = document.getElementById('capsuleForm'), msg = document.getElementById('capsuleMsg');
+const min = new Date(Date.now() + 36e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+form.open_at.min = min;
+futureCard.onclick = () => { msg.hidden = true; modal.showModal(); };
+modalClose.onclick = () => modal.close();
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = await fetch(form.action, { method: 'POST', body: new FormData(form) }).then(r => r.json()).catch(() => ({}));
+  if (data.status === 'ok') { location.href = '{% url "my_ideas" %}'; return; }
+  msg.className = 'msg error'; msg.textContent = (data.errors || ['{% trans "Байланыс қатесі. Қайта көріңіз" %}'])[0]; msg.hidden = false;
+});
+</script>{% endblock %}

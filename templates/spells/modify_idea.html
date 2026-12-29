@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% load static i18n spells_ui %}
+{% block title %}{% trans 'Идеяны дамыту' %} — IdeaSpell{% endblock %}
+{% block extra_css %}<style>
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:760px){.panes{grid-template-columns:1fr}}
+.pane{min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.pane h3{margin:0;padding:.7rem 1rem;border-bottom:1px solid var(--line)}
+.pane textarea,.pane .words{min-height:320px;flex:1;margin:0;padding:1rem;border:0;background:none;color:var(--txt);font:1.15rem/2.1 'Crimson Text',serif;resize:vertical}
+.pane textarea:focus{outline:none;box-shadow:inset 0 0 0 2px rgba(212,175,55,.4)}
+.words [data-i]{cursor:pointer}.words [data-i]:hover{background:rgba(205,166,255,.2)}
+.brow{position:sticky;bottom:0;z-index:20;padding:.8rem 0;background:linear-gradient(to top,#050713 75%,transparent)}
+.spelled .pane{border-color:rgba(167,100,255,.6);background:rgba(60,25,110,.35)}
+.rune-rain{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}.rune-rain span{position:absolute;top:-2rem;color:#cda6ff;font-size:1.4rem;animation:runeFall 2.4s linear forwards}@keyframes runeFall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+dialog{width:min(420px,92vw);border:1px solid rgba(168,85,247,.4);border-radius:12px;padding:1.4rem;background:#110a22;color:var(--txt)}dialog::backdrop{background:rgba(0,0,0,.7)}
+</style>{% endblock %}
+{% block content %}<h1>{{ idea.title }}</h1><p class="meta center">{{ idea.serial_number }} · {{ idea.author_name|default:_('Анонимді') }}</p>
+<div class="msg" id="anon-badge" hidden>{% icon 'ghost' %}{% trans 'Анонимді заклинание белсенді: атыңыз көрсетілмейді' %}</div>
+<form method="post" enctype="multipart/form-data" id="mf">{% csrf_token %}<input type="hidden" name="is_anonymous" value="0"><input type="hidden" name="comments_json" value="[]">
+<div class="panes"><section class="pane"><h3>{% trans 'Сіздің нұсқаңыз' %}</h3><textarea name="content" maxlength="5000" aria-label="{% trans 'Сіздің нұсқаңыз' %}">{{ draft|default:idea.content }}</textarea></section>
+<section class="pane"><h3>{% trans 'Өзгерістер' %}</h3><div class="words" id="preview"></div></section></div>
+<p class="meta">{% trans 'Комментарий қалдыру: мәтінге // деп жазыңыз немесе оң жақтағы сөзді басыңыз.' %}</p>
+<ul class="notes" id="notes"></ul>
+<label>{% trans 'Өзгеріс туралы қысқаша' %}<input class="field" name="commit_message" maxlength="200" value="{{ commit }}"></label>
+<label>{% icon 'paperclip' 16 %} {% trans 'Файл немесе сурет (10 МБ дейін)' %}<input class="field" type="file" name="attachment" accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.doc,.docx,.txt"></label>
+<div class="brow row mid"><a class="btn" href="{% url 'receive_idea' idea.pk %}">{% icon 'arrow-left' %}{% trans 'Артқа' %}</a><button type="button" class="btn spell" id="spell-btn" aria-pressed="false">{% icon 'ghost' %}{% trans 'Анонимос' %}</button><button class="btn main">{% icon 'save' %}{% trans 'Сақтау' %}</button></div></form>
+<dialog id="noteDlg"><form method="dialog"><label><span id="noteWord"></span><textarea class="field" id="noteText" rows="3" maxlength="300"></textarea></label><div class="row mid"><button class="btn" value="no">{% trans 'Болдырмау' %}</button><button class="btn main" value="ok">{% icon 'message-square' %}{% trans 'Сақтау' %}</button></div></form></dialog>
+<div class="rune-rain" id="rune-rain" aria-hidden="true"></div>{{ idea.content|json_script:'original' }}{% endblock %}
+{% block extra_js %}<script src="{% static 'js/modify_idea.js' %}"></script>{% endblock %}

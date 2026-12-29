@@ -1,0 +1,55 @@
+{% extends 'base.html' %}{% load static i18n spells_ui %}
+{% block title %}{% trans 'Идея жазу' %} — IdeaSpell{% endblock %}
+{% block extra_css %}<style>
+.idea-write-container{perspective:1800px}
+.ornate-frame{position:relative;max-width:860px;margin:4.6rem auto 1.4rem}
+.frame-image{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 40px rgba(212,175,55,.25))}
+.form-wrapper{position:relative;padding:clamp(2.4rem,7vw,4.6rem) clamp(1.6rem,8vw,5.4rem)}
+.title-input,.magic-textarea{display:block;width:100%;border:0;background:transparent;color:var(--gold-l);outline:none}
+.title-input{padding:.6rem;border-bottom:1px solid var(--line);text-align:center;font:600 clamp(1.05rem,3vw,1.5rem) 'Cinzel',serif}
+.magic-textarea{height:330px;margin-top:1rem;padding:.6rem;resize:none;font:1.2rem/1.75 'Crimson Text',serif}
+.title-input:focus,.magic-textarea:focus{box-shadow:0 0 0 1px var(--line)}
+.title-input::placeholder,.magic-textarea::placeholder{color:rgba(212,175,55,.6)}
+.magic-textarea{scrollbar-color:#d4af37 rgba(10,8,25,.6)}
+.count{text-align:right;color:var(--dim);font-size:.9rem}
+.card-back-face{display:none;position:absolute;inset:0;transform:rotateY(180deg);flex-direction:column;align-items:center;justify-content:flex-start;padding-top:3rem;background:url('{% static "images/card-back.svg" %}') center/100% 100% no-repeat;border-radius:12px}
+.card-back-face h2{margin:0}
+.drawing-step .tools{visibility:hidden}.drawing-step{overflow:hidden}
+.spells{border:1px solid rgba(167,100,255,.4);border-radius:12px;max-width:520px;margin:1rem auto;padding:1rem}
+.spells label{display:flex;gap:.7rem;align-items:center;margin:0;padding:.5rem;cursor:pointer;color:var(--txt)}
+#id-count-banner{top:-142px!important}
+#form-errors{max-width:860px;margin:1rem auto;display:block}#form-errors[hidden]{display:none}
+</style>{% endblock %}
+{% block content %}
+<div class="idea-write-container">
+<h1 class="page-title">{% trans 'Идеяңызды жазып көріңіз' %}</h1>
+<div id="form-errors" class="msg error" role="alert" hidden></div>
+<div class="ornate-frame"><img src="{% static 'images/frame.svg' %}" alt="" class="frame-image">
+<div class="form-wrapper"><form id="ideaForm" method="post" novalidate>{% csrf_token %}
+<input type="hidden" name="drawing">
+<input type="text" name="title" class="title-input" maxlength="200" value="{{ title }}" placeholder="{% trans 'Идея атауы…' %}" aria-label="{% trans 'Идея атауы…' %}">
+<div><textarea name="content" class="magic-textarea" maxlength="5000" placeholder="{% trans 'Идеяңызды осында жазыңыз…' %}" aria-label="{% trans 'Идеяңызды осында жазыңыз…' %}">{{ content }}</textarea></div>
+<div class="count"><span id="count">0</span> / 5000</div></form></div>
+<div class="card-back-face"><h2>{% trans 'Идея ассоциациясын салыңыз' %}</h2></div></div>
+<div class="tools"><div class="row mid"><button type="button" class="btn spell" id="spell-cast-btn" aria-expanded="false" aria-controls="spells">{% icon 'sparkles' %}<span>{% trans 'Заклинание' %}</span></button>
+<button type="submit" form="ideaForm" class="btn main check-btn">{% icon 'check' %}{% trans 'Тексеру' %}</button></div>
+<div class="spells" id="spells" hidden>
+<label><input type="radio" name="spell" value="" form="ideaForm" checked>{% trans 'Заклинаниесіз' %}</label>
+<label><input type="radio" name="spell" value="anonymous" form="ideaForm">{% icon 'ghost' %}<span><b>{% trans 'Анонимос' %}</b> — {% trans 'автордың аты көрсетілмейді.' %}</span></label>
+<label><input type="radio" name="spell" value="boomerang" form="ideaForm">{% icon 'undo-2' %}<span><b>{% trans 'Бумеранг' %}</b> — {% trans 'идея дамытылғаннан кейін сізге қайта оралуы мүмкін.' %}</span></label></div></div>
+</div>{% endblock %}
+{% block extra_js %}
+{{ js_strings|json_script:'js-strings' }}
+<script>
+window.IS_ICONS = '{% static "images/icons.svg" %}';
+window.IS_LANG = JSON.parse(document.getElementById('js-strings').textContent);
+const area = document.querySelector('.magic-textarea'), count = document.getElementById('count');
+const update = () => { count.textContent = area.value.length; }; area.addEventListener('input', update); update();
+const spellBtn = document.getElementById('spell-cast-btn'), spells = document.getElementById('spells');
+spellBtn.onclick = () => { spells.hidden = !spells.hidden; spellBtn.setAttribute('aria-expanded', !spells.hidden); };
+spells.addEventListener('change', e => {
+  spellBtn.classList.toggle('on', !!e.target.value);
+  spellBtn.querySelector('span').textContent = e.target.value ? spells.querySelector(':checked ~ span b').textContent : '{% trans "Заклинание" %}';
+});
+</script>
+<script src="{% static 'js/create_idea.js' %}"></script>{% endblock %}

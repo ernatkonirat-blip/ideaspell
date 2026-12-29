@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% load static i18n spells_ui %}
+{% block title %}{{ idea.serial_number }} — IdeaSpell{% endblock %}
+{% block content %}<section class="panel" style="max-width:640px;margin:0 auto;border-width:2px">
+<p class="center"><img src="{% static 'images/logo.svg' %}" width="72" height="72" alt=""></p>
+<p class="meta center">{% trans 'ИДЕЯ АВТОРЛЫҒЫНЫҢ КУӘЛІГІ' %}</p><h1>{{ idea.title }}</h1>
+{% if idea.versions.first %}<p class="idea-text">{{ idea.versions.first.content }}</p>{% endif %}
+<div class="meta"><div>{% trans 'Реттік нөмірі' %}: <b>{{ idea.serial_number }}</b></div><div>{% trans 'Автор' %}: <b>{{ idea.author_name|default:_('Анонимді') }}</b></div><div>{% trans 'Тіркелген күні' %}: <b>{{ idea.created_at|date:'d.m.Y H:i' }}</b></div><div>ID: <b>{{ idea.short_id }}</b></div><div style="overflow-wrap:anywhere">SHA-256: {{ sha256_hash }}</div></div>
+<p class="row mid" style="margin-top:1.4rem"><a class="btn main" href="{% url 'idea_proof_pdf' idea.pk %}">{% icon 'download' %}PDF</a></p></section>{% endblock %}

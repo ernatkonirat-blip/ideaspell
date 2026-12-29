@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% load i18n spells_ui %}
+{% block title %}{% trans 'Хабарламалар' %} — IdeaSpell{% endblock %}
+{% block content %}<h1>{% trans 'Хабарламалар' %}</h1>
+{% for n in notifs %}<div class="panel"{% if not n.is_read %} style="border-color:var(--gold)"{% endif %}><h3>{{ n.title }}</h3>{{ n.message }}
+<div class="meta">{{ n.created_at|date:'d.m.Y H:i' }}{% if n.related_idea %} · <a href="{% url 'idea_history' n.related_idea.pk %}">{% trans 'Идеяны ашу' %}</a>{% endif %}</div></div>
+{% empty %}<p class="empty">{% trans 'Хабарлама жоқ.' %}</p>{% endfor %}{% endblock %}

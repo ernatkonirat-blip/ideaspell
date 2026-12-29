@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load i18n spells_ui %}
+{% block title %}{{ idea.title }} — IdeaSpell{% endblock %}
+{% block content %}
+<h1>{{ idea.title }}</h1>
+<p class="meta center">{{ idea.serial_number }} · {% trans 'Автор' %}: {{ idea.author_name|default:_('Анонимді') }} · {% trans 'Нұсқа' %} {{ idea.version }}</p>
+{% for v in versions %}<section class="panel">
+<h3>v{{ v.number }} · {% if v.commit %}{{ v.commit }}{% elif v.number == 1 %}{% trans 'Бастапқы нұсқа' %}{% else %}{% trans 'Өзгеріс' %}{% endif %}</h3>
+<div class="meta">{{ v.created_at|date:'d.m.Y H:i' }} · {{ v.author|default:_('Анонимді') }}</div>
+{% include 'spells/_words.html' with words=v.words %}
+<ul class="notes">{% for t in v.words %}{% for n in t.notes %}<li><b>{{ t.word }}</b> — {{ n }}</li>{% endfor %}{% endfor %}</ul>
+{% if v.attachment %}<a class="btn" href="{{ v.attachment }}" download>{% icon 'paperclip' 16 %}{% trans 'Тіркелген файл' %}</a>{% endif %}
+</section>{% endfor %}
+{% if owners %}<h2>{% trans 'Жаңа иелері' %}</h2><div class="panel">{% for o in owners %}<div>{{ o.receiver.username }} <span class="meta">· {{ o.created_at|date:'d.m.Y H:i' }}</span></div>{% endfor %}</div>{% endif %}
+{% if idea.is_sealed %}<div class="seal"><div>{% trans 'QR мөр' %}<br><a href="{% url 'idea_proof' idea.pk %}">{% trans 'Куәлікті ашу' %}</a></div><img src="data:image/png;base64,{{ qr_base64 }}" alt="{% trans 'QR мөр' %}"></div>{% endif %}
+{% endblock %}
