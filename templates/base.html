@@ -4,17 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}IdeaSpell{% endblock %}</title>
-<link rel="icon" href="{% static 'images/logo.svg' %}">
+<link rel="icon" href="{% static 'images/logo.png' %}">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital@0;1&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/ideaspell.css' %}">
 {% block extra_css %}{% endblock %}
 </head>
 <body>
-{% include 'spells/_nav.html' %}
+<canvas id="starCanvas" style="position:fixed;inset:0;z-index:-1;pointer-events:none"></canvas>
+{% block nav %}<a href="{% block back %}{% url "main" %}{% endblock %}" id="backBtn">{% icon 'arrow-left' 16 %}<span>{% trans 'Артқа' %}</span></a>
+<nav class="base-nav"><a class="base-nav-brand" href="{% url 'home' %}"><img src="{% static 'images/logo.png' %}" alt="">IDEASPELL</a></nav>{% endblock %}
+{% include 'spells/_langs.html' %}
 <main class="{% block wrap %}wrap{% endblock %}">
 {% block messages %}{% for message in messages %}<div class="msg {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% endblock %}
 {% block content %}{% endblock %}
 </main>
+<script src="{% static 'js/stars.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

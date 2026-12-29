@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% load i18n spells_ui %}
 {% block title %}{% trans 'Алмасу тарихы' %} — IdeaSpell{% endblock %}
-{% block content %}<h1>{% trans 'Алмасу тарихы' %}</h1>
+{% block content %}<h1 class="hd-title">{% trans 'Алмасу тарихы' %}</h1>
 {% for e in exchanges %}<div class="panel"><h3><a href="{% url 'idea_history' e.idea.pk %}">{{ e.idea.title }}</a></h3>
 <div class="meta">{{ e.idea.serial_number }} · {{ e.created_at|date:'d.m.Y H:i' }} · {% if e.receiver == user %}{% if e.status == 'developed' %}{% trans 'Сіз дамыттыңыз' %}{% else %}{% trans 'Сіз алдыңыз' %}{% endif %}{% elif e.status == 'developed' %}{% trans 'Идеяңыз дамытылды' %}{% else %}{% trans 'Идеяңызды алды' %}: {{ e.receiver.username }}{% endif %}</div></div>
 {% empty %}<p class="empty">{% trans 'Әзірге алмасу болған жоқ.' %}</p>{% endfor %}{% endblock %}

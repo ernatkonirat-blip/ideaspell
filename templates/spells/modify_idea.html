@@ -1,26 +1,37 @@
 {% extends 'base.html' %}{% load static i18n spells_ui %}
 {% block title %}{% trans 'Идеяны дамыту' %} — IdeaSpell{% endblock %}
+{% block back %}{% url 'receive_idea' idea.pk %}{% endblock %}
 {% block extra_css %}<style>
-.panes{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:760px){.panes{grid-template-columns:1fr}}
-.pane{min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.pane h3{margin:0;padding:.7rem 1rem;border-bottom:1px solid var(--line)}
-.pane textarea,.pane .words{min-height:320px;flex:1;margin:0;padding:1rem;border:0;background:none;color:var(--txt);font:1.15rem/2.1 'Crimson Text',serif;resize:vertical}
-.pane textarea:focus{outline:none;box-shadow:inset 0 0 0 2px rgba(212,175,55,.4)}
+.wrap{width:min(1360px,95vw);position:relative;z-index:5}
+.dp{display:grid;grid-template-columns:220px 1fr 1fr;gap:1rem;margin-top:1.6rem}
+.hist,.pane{min-width:0;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.045);transition:.5s}
+.hist{padding:1rem}.hist .lbl{margin-bottom:.8rem}.hd1{padding:.6rem 0;border-top:1px solid rgba(255,255,255,.08);font:600 .82rem 'Cinzel',serif;color:#e5bd45}.hd1 small{display:block;font:400 .85rem 'Crimson Text',serif;color:rgba(255,255,255,.6)}
+.lbl{font:600 .74rem 'Cinzel',serif;letter-spacing:2px;color:rgba(255,255,255,.7)}
+.pane{display:flex;flex-direction:column;overflow:hidden}.pane>.lbl{display:flex;align-items:center;gap:.5rem;padding:.8rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.pane.o{border-color:rgba(56,189,248,.32)}.pane.o>.lbl{color:#7dd3fc}.pane.e{border-color:rgba(201,162,39,.4)}.pane.e>.lbl{color:#f0c955}
+.dpb{flex:1;min-height:420px;margin:0;padding:1.1rem 1.3rem;border:0;font:19px/2.1 'Crimson Text',serif;color:rgba(255,255,255,.92);background:none;resize:vertical;outline:none}
+.edit-pane{background:rgba(201,162,39,.025);caret-color:#f4cf67}.edit-pane:focus{box-shadow:inset 0 0 0 1px rgba(201,162,39,.5)}
 .words [data-i]{cursor:pointer}.words [data-i]:hover{background:rgba(205,166,255,.2)}
-.brow{position:sticky;bottom:0;z-index:20;padding:.8rem 0;background:linear-gradient(to top,#050713 75%,transparent)}
-.spelled .pane{border-color:rgba(167,100,255,.6);background:rgba(60,25,110,.35)}
-.rune-rain{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}.rune-rain span{position:absolute;top:-2rem;color:#cda6ff;font-size:1.4rem;animation:runeFall 2.4s linear forwards}@keyframes runeFall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+.fdrop{display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:74px;margin:.4rem 0 .9rem;border:1.5px dashed rgba(201,162,39,.45);border-radius:8px;background:rgba(201,162,39,.05);color:#e9d28a;cursor:pointer;transition:.2s}.fdrop:hover,.fdrop.over{background:rgba(201,162,39,.14)}.fdrop:focus-within{outline:2px solid #f4cf67}.fdrop input{position:absolute;opacity:0;width:1px;height:1px}
+.brow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;position:sticky;bottom:0;z-index:50;background:linear-gradient(to top,rgba(10,6,20,.98) 80%,transparent);padding:.9rem .2rem .7rem;margin-top:1.1rem}
+.brow .btn{flex-direction:column;gap:.15rem;min-height:66px;border-radius:8px;font:600 .8rem 'Cinzel',serif;letter-spacing:2px;text-align:center}.brow .bs{font:400 .82rem 'Crimson Text',serif;letter-spacing:0;opacity:.85}.brow .btn.b{border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.08);color:#7dd3fc}
+body.noting .words{outline:2px solid #7dd3fc}
+.spelled .edit-pane,.spelled .pane.e{background:rgba(130,60,255,.1);border-color:rgba(167,100,255,.6)}
+#spell-bg-overlay{position:fixed;inset:0;z-index:-1;pointer-events:none;background:url('{% static "images/bg_main.jpg" %}') center/cover no-repeat;opacity:0;transition:opacity 1.2s}.spelled #spell-bg-overlay{opacity:1}
+.rune-rain{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.rune-rain span{position:absolute;top:-2rem;color:#cda6ff;font-size:1.4rem;animation:runeFall 2.4s linear forwards}@keyframes runeFall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
 dialog{width:min(420px,92vw);border:1px solid rgba(168,85,247,.4);border-radius:12px;padding:1.4rem;background:#110a22;color:var(--txt)}dialog::backdrop{background:rgba(0,0,0,.7)}
+@media(max-width:980px){.dp{grid-template-columns:1fr}.dpb{min-height:240px}.brow .btn{font-size:.68rem;letter-spacing:0;padding:.5rem .3rem}}
 </style>{% endblock %}
-{% block content %}<h1>{{ idea.title }}</h1><p class="meta center">{{ idea.serial_number }} · {{ idea.author_name|default:_('Анонимді') }}</p>
-<div class="msg" id="anon-badge" hidden>{% icon 'ghost' %}{% trans 'Анонимді заклинание белсенді: атыңыз көрсетілмейді' %}</div>
+{% block content %}<div id="spell-bg-overlay"></div><h1 class="hd-title">{% trans 'ИДЕЯНЫ ДАМЫТУ' %}</h1><div class="hd-sub">{{ idea.title }} · {{ idea.serial_number }}</div>
+<div class="msg" id="anon-badge" style="margin-top:1rem" hidden>{% icon 'ghost' %}{% trans 'ЖАСЫРЫН ЗАКЛИНАНИЕ БЕЛСЕНДІ' %}</div>
 <form method="post" enctype="multipart/form-data" id="mf">{% csrf_token %}<input type="hidden" name="is_anonymous" value="0"><input type="hidden" name="comments_json" value="[]">
-<div class="panes"><section class="pane"><h3>{% trans 'Сіздің нұсқаңыз' %}</h3><textarea name="content" maxlength="5000" aria-label="{% trans 'Сіздің нұсқаңыз' %}">{{ draft|default:idea.content }}</textarea></section>
-<section class="pane"><h3>{% trans 'Өзгерістер' %}</h3><div class="words" id="preview"></div></section></div>
-<p class="meta">{% trans 'Комментарий қалдыру: мәтінге // деп жазыңыз немесе оң жақтағы сөзді басыңыз.' %}</p>
-<ul class="notes" id="notes"></ul>
-<label>{% trans 'Өзгеріс туралы қысқаша' %}<input class="field" name="commit_message" maxlength="200" value="{{ commit }}"></label>
-<label>{% icon 'paperclip' 16 %} {% trans 'Файл немесе сурет (10 МБ дейін)' %}<input class="field" type="file" name="attachment" accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.doc,.docx,.txt"></label>
-<div class="brow row mid"><a class="btn" href="{% url 'receive_idea' idea.pk %}">{% icon 'arrow-left' %}{% trans 'Артқа' %}</a><button type="button" class="btn spell" id="spell-btn" aria-pressed="false">{% icon 'ghost' %}{% trans 'Анонимос' %}</button><button class="btn main">{% icon 'save' %}{% trans 'Сақтау' %}</button></div></form>
-<dialog id="noteDlg"><form method="dialog"><label><span id="noteWord"></span><textarea class="field" id="noteText" rows="3" maxlength="300"></textarea></label><div class="row mid"><button class="btn" value="no">{% trans 'Болдырмау' %}</button><button class="btn main" value="ok">{% icon 'message-square' %}{% trans 'Сақтау' %}</button></div></form></dialog>
+<div class="dp"><aside class="hist"><div class="lbl">{% trans 'ТАРИХ' %}</div>{% for v in versions %}<div class="hd1">v{{ v.version_number }} · {% if v.changes.commit %}{{ v.changes.commit }}{% elif v.version_number == 1 %}Original Spell{% else %}{% trans 'Өзгеріс' %}{% endif %}<small>{{ v.created_at|date:'d.m.Y H:i' }} · {% if v.changes.anonymous or not v.modified_by %}{% trans 'Анонимді' %}{% else %}{{ v.modified_by.username }}{% endif %}</small></div>{% endfor %}</aside>
+<section class="pane o"><div class="lbl">{% icon 'layers' 16 %}{% trans 'ТҮПНҰСҚА ЖӘНЕ ӨЗГЕРІСТЕР' %}</div><div class="dpb words" id="preview"></div></section>
+<section class="pane e"><div class="lbl">{% icon 'feather' 16 %}{% trans 'СІЗДІҢ НҰСҚАҢЫЗ' %}</div><textarea class="dpb edit-pane" name="content" maxlength="5000" aria-label="{% trans 'СІЗДІҢ НҰСҚАҢЫЗ' %}">{{ draft|default:idea.content }}</textarea></section></div>
+<p class="meta">{% trans 'Комментарий: мәтінге // деп жазыңыз немесе SPELL NOTE басып, сөзді таңдаңыз.' %}</p><ul class="notes" id="notes"></ul>
+<div class="lbl">{% trans 'ФАЙЛ / СУРЕТ ҚОСУ' %}</div><label class="fdrop" id="fdr">{% icon 'paperclip' 20 %}<span id="fht">{% trans 'Файлды сүйреп немесе бас (10 МБ дейін)' %}</span><input type="file" name="attachment" id="fin" accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.doc,.docx,.txt"></label>
+<input class="field" name="commit_message" maxlength="200" value="{{ commit }}" placeholder="Spell commit…" aria-label="Spell commit">
+<div class="brow"><button type="button" class="btn b" id="note-btn" aria-pressed="false">SPELL NOTE<span class="bs"><span id="cc">0</span> {% trans 'белгі' %}</span></button><button type="button" class="btn spell" id="spell-btn" aria-pressed="false">{% trans 'ЗАКЛИНАНИЕ' %}<span class="bs">{% trans 'жасырын режим' %}</span></button><button class="btn main">{% trans 'САҚТАУ' %}<span class="bs" id="who" data-name="{{ user.username }}" data-anon="{% trans 'Анонимді' %}">{{ user.username }}</span></button></div></form>
+<dialog id="noteDlg"><form method="dialog"><label><span id="noteWord"></span><textarea class="field" id="noteText" rows="3" maxlength="300"></textarea></label><div class="row mid"><button class="btn" value="no">{% trans 'Болдырмау' %}</button><button class="btn main" value="ok">{% trans 'Сақтау' %}</button></div></form></dialog>
 <div class="rune-rain" id="rune-rain" aria-hidden="true"></div>{{ idea.content|json_script:'original' }}{% endblock %}
 {% block extra_js %}<script src="{% static 'js/modify_idea.js' %}"></script>{% endblock %}

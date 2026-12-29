@@ -9,7 +9,7 @@ import re
 from django.utils.translation import gettext as _
 
 BAD_WORDS = ['боқ', 'мас', 'жаман', 'ақымақ', 'дурак', 'идиот', 'stupid', 'idiot']
-MIN_LENGTH = 20
+MIN_LENGTH = 50
 PLAGIARISM_RATIO = 0.9
 
 _WORD = re.compile(r'\w+', re.UNICODE)
@@ -45,11 +45,12 @@ def check_text(title, content):
     errors = []
     if not title or not content:
         errors.append(_('Барлық өрістерді толтырыңыз'))
-    if len(re.sub(r'\s', '', full)) < MIN_LENGTH:
-        errors.append(_('Кемінде 20 символ керек'))
-    if re.search(r'!{3,}|\?{3,}|\.{5,}|-{3,}', full):
+    if len(content) < MIN_LENGTH:
+        errors.append(_('Кемінде 50 таңба керек'))
+    if re.search(r'[!@#$%^&*()+=_-]{2,}', full):
         errors.append(_('Артық символдарды алып тастаңыз'))
-    if re.search('[әңғүұқөһ]', full, re.I) and re.search('[ёъэ]', full, re.I):
+    # Қазақша мен орысша аралас бола береді, қате — кириллица мен ағылшынша сөздің араласуы
+    if re.search('[\u0400-\u04FF]', full) and re.search('[a-z]{3,}', full, re.I):
         errors.append(_('Мәтін бір тілде жазылуы керек'))
     if re.search(r'([^\W\d_])\1{3,}', full, re.I):
         errors.append(_('Қате жазылған сөздер бар'))

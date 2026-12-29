@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% load i18n spells_ui %}
 {% block title %}{{ idea.title }} — IdeaSpell{% endblock %}
 {% block content %}
-<h1>{{ idea.title }}</h1>
+<h1 class="hd-title">{{ idea.title }}</h1>
 <p class="meta center">{{ idea.serial_number }} · {% trans 'Автор' %}: {{ idea.author_name|default:_('Анонимді') }} · {% trans 'Нұсқа' %} {{ idea.version }}</p>
 {% for v in versions %}<section class="panel">
 <h3>v{{ v.number }} · {% if v.commit %}{{ v.commit }}{% elif v.number == 1 %}{% trans 'Бастапқы нұсқа' %}{% else %}{% trans 'Өзгеріс' %}{% endif %}</h3>

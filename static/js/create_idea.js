@@ -1,1013 +1,238 @@
-/* IdeaSpell — идея жазу беті: 5 тексеру анимациясы, картаның айналуы, сурет салу, QR мөр.
-   Негізі: docs/originals/spellcheck_v68.js (18.05.2026). */
-var L = function(text) { return (window.IS_LANG && window.IS_LANG[text]) || text; };
-var ICON = function(name, size) {
-    return '<svg class="ico" width="' + (size || 18) + '" height="' + (size || 18) + '" aria-hidden="true"><use href="' + window.IS_ICONS + '#' + name + '"></use></svg>';
-};
+/* IdeaSpell — «ИДЕЯНЫ ЖАЗ» беті (30.05.2026 нұсқасының логикасы).
+   ТЕКСЕРУ → 5 тексеру бірінен соң бірі. Қате болса: жоғарыда қызыл чип қалады, терезе шықпайды.
+   Бәрі өтсе: терезе → ЖІБЕРУ → карта айналады → ассоциация → АЯҚТАУ → QR. */
+(function () {
+  const L = t => (window.IS_LANG && window.IS_LANG[t]) || t, $ = id => document.getElementById(id);
+  const icon = (n, s = 18) => `<svg class="ico" width="${s}" height="${s}" aria-hidden="true"><use href="${window.IS_ICONS}#${n}"></use></svg>`;
+  const make = (css, text) => { const e = document.createElement('div'); e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const form = $('ideaForm'), title = $('t-inp'), content = $('c-inp'), TARGET = 50;
+  const RED = '#ff5a5a', GREEN = '#50dc78', GOLD = '#f4cf67';
 
-document.addEventListener('DOMContentLoaded', function() {
-    // ── Cursor ────────────────────────────────────────────────────────────────
-    var cursor = document.querySelector('.feather-cursor');
-    if (cursor) {
-        document.addEventListener('mousemove', function(e) {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top  = e.clientY + 'px';
-        });
-        var checkBtn = document.querySelector('.check-btn');
-        if (checkBtn) {
-            checkBtn.addEventListener('mouseenter', function() {
-                cursor.style.transform = 'translate(-10px,-5px) scale(1.3)';
-            });
-            checkBtn.addEventListener('mouseleave', function() {
-                cursor.style.transform = 'translate(-10px,-5px) scale(1)';
-            });
-        }
-    }
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  .chip{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(640px,94vw);padding:12px 34px;border:1px solid rgba(212,175,55,.55);border-left-width:4px;border-radius:16px;background:linear-gradient(135deg,rgba(8,4,20,.98),rgba(12,6,28,.98));box-shadow:0 4px 30px rgba(0,0,0,.9),0 0 40px rgba(212,175,55,.18);transition:opacity .35s,border-color .3s,box-shadow .3s;animation:chipIn .35s}
+  @keyframes chipIn{from{opacity:0}}
+  .chip b{font:700 clamp(.82rem,2.4vw,1.1rem) 'Cinzel',serif;letter-spacing:.16em;text-align:center;overflow-wrap:anywhere;background:linear-gradient(90deg,#b8941f,#f4cf67,#ffe066,#f4cf67,#b8941f);background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:chipShine 2.5s linear infinite}
+  @keyframes chipShine{from{background-position:200% center}to{background-position:-200% center}}
+  .chip .row{gap:8px;justify-content:center}.chip .num{font:700 1.8rem/1 'Cinzel',serif;color:#d4af37}.chip .bar{width:150px;height:4px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.chip .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8941f,#f4cf67)}
+  .chip .badge{padding:3px 12px;border-radius:12px;border:1px solid currentColor;font:700 .7rem 'Cinzel',serif;letter-spacing:.1em;color:${GREEN};animation:badgeIn .3s cubic-bezier(.34,1.56,.64,1)}.chip .badge.bad{color:${RED}}@keyframes badgeIn{from{transform:scale(0)}}
+  .chip.err{border-color:rgba(255,80,80,.8);box-shadow:0 4px 30px rgba(0,0,0,.9),0 0 34px rgba(255,80,80,.4);animation:chipShake .45s}.chip.err b{background:none;color:${RED};animation:none}.chip.err .num{color:${RED}}.chip.err .bar i{background:${RED}}.chip.ok{border-color:rgba(80,220,120,.7)}
+  @keyframes chipShake{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
+  .scan{position:absolute;z-index:3;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;color:rgba(212,175,55,.25)}
+  .scan span{transition:color .2s,text-shadow .2s}.scan .bad{color:${RED}!important;text-shadow:0 0 10px rgba(255,80,80,.9);background:rgba(255,60,60,.16)}
+  .laser{position:absolute;left:0;right:0;height:3px;z-index:4;background:linear-gradient(90deg,transparent,rgba(96,180,255,.8) 35%,#dff0ff 50%,rgba(96,180,255,.8) 65%,transparent);box-shadow:0 0 16px 5px rgba(96,180,255,.5)}
+  #check-modal{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(2,0,10,.8)}
+  #check-modal>div{width:430px;max-width:92vw;border:1px solid rgba(212,175,55,.35);border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#0e0920,#080418 60%,#0b0620);box-shadow:0 0 100px rgba(212,175,55,.14),0 40px 100px rgba(0,0,0,.9);animation:badgeIn .45s cubic-bezier(.34,1.3,.64,1)}
+  #check-modal header{padding:1.8rem 2rem 1.4rem;text-align:center;border-bottom:1px solid rgba(212,175,55,.14);font:700 1.05rem 'Cinzel',serif;letter-spacing:4px;color:${GOLD}}#check-modal header small{display:block;font-size:.68rem;letter-spacing:6px;opacity:.7;margin-bottom:.6rem}
+  #check-modal .r{display:flex;align-items:center;gap:1rem;padding:.8rem 2rem;border-bottom:1px solid rgba(212,175,55,.08);color:rgba(230,195,95,.95);font:500 .86rem 'Montserrat',sans-serif;opacity:0;animation:rowIn .4s forwards}@keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1}}
+  #check-modal .r i{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid rgba(212,175,55,.7);border-radius:50%;font-style:normal}#check-modal .r em{margin-left:auto;font:700 .7rem 'Montserrat';letter-spacing:1px}#check-modal footer{padding:1.5rem;text-align:center}
+  #success{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;padding:1rem;text-align:center;background:rgba(2,0,8,.97)}#success canvas{position:absolute;inset:0;pointer-events:none}#success>*:not(canvas){position:relative}#success img{width:190px;height:190px;padding:8px;border:1px solid rgba(212,175,55,.5);border-radius:12px;background:#0a0618}
+  </style>`);
 
-    // ── Inject global styles ──────────────────────────────────────────────────
-    var styleEl = document.createElement('style');
-    styleEl.textContent = [
-        '@keyframes idCounterIn{from{opacity:0;transform:translateY(-18px) scale(0.85)}to{opacity:1;transform:translateY(0) scale(1)}}',
-        '@keyframes idCounterOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(0.7)}}',
-        '@keyframes idGlowPulse{0%,100%{text-shadow:0 0 10px rgba(100,180,255,0.7),0 0 30px rgba(100,180,255,0.3)}50%{text-shadow:0 0 25px rgba(100,180,255,1),0 0 60px rgba(100,180,255,0.6),0 0 100px rgba(100,180,255,0.3)}}',
-        '@keyframes idGlowGreen{0%,100%{text-shadow:0 0 15px rgba(80,220,120,0.8),0 0 40px rgba(80,220,120,0.4)}50%{text-shadow:0 0 35px rgba(80,220,120,1),0 0 80px rgba(80,220,120,0.5)}}',
-        '@keyframes idTitleFlicker{0%,100%{opacity:1}45%{opacity:0.7}55%{opacity:1}80%{opacity:0.85}}',
-        '@keyframes idBarFill{from{width:0%}to{width:var(--bar-w)}}',
-        '@keyframes idCharIn{0%{opacity:0;color:#60b4ff;text-shadow:0 0 12px rgba(96,180,255,1)}60%{opacity:1;color:#60b4ff;text-shadow:0 0 8px rgba(96,180,255,0.8)}100%{opacity:1;color:#d4af37;text-shadow:0 0 6px rgba(212,175,55,0.5)}}',
-        '@keyframes idCharFade{from{opacity:0.4}to{opacity:1}}',
-        '@keyframes idScanLine{0%{top:-6px;opacity:0}5%{opacity:1}95%{opacity:1}100%{top:calc(100% + 6px);opacity:0}}',
-        '@keyframes idModalIn{from{opacity:0;transform:translate(-50%,-50%) scale(0.88)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}',
-        '@keyframes idRowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}',
-        '@keyframes idSpinDot{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
-        '@keyframes idSuccessPop{0%{transform:scale(0);opacity:0}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}',
-        '@keyframes idShimmer{0%{background-position:-200% center}100%{background-position:200% center}}',
-        '@keyframes idStarFloat{0%,100%{transform:translateY(0) rotate(0deg);opacity:.5}50%{transform:translateY(-7px) rotate(180deg);opacity:1}}',
-        '@keyframes idFirework{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--fx),var(--fy)) scale(0);opacity:0}}',
-        '@keyframes idHeroIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}',
-        '@keyframes idHeroPulse{0%,100%{opacity:.9}50%{opacity:1}}',
-        '#id-char-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;font-family:inherit;white-space:pre-wrap;word-break:break-word;overflow:hidden;box-sizing:border-box;color:transparent;}',
-        '#id-count-banner{position:absolute;left:0;right:0;top:-72px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;z-index:100;}',
-        '#id-count-banner .id-label{font-family:"Cinzel",serif;font-size:.6rem;letter-spacing:.45em;color:rgba(212,175,55,.55);text-transform:uppercase;}',
-        '#id-count-banner .id-counter{font-family:"Cinzel",serif;font-size:2.2rem;font-weight:700;letter-spacing:.15em;line-height:1;animation:idGlowPulse 1.4s ease-in-out infinite;}',
-        '#id-count-banner .id-bar-wrap{width:120px;height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}',
-        '#id-count-banner .id-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,#3a8fff,#60b4ff,#a0d4ff);box-shadow:0 0 8px rgba(96,180,255,.8);transition:width .3s ease;}',
-        '#id-scan-wrap{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;border-radius:4px;}',
-        '#id-scan-line{position:absolute;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent 0%,rgba(96,180,255,.0) 15%,rgba(96,180,255,.8) 40%,rgba(160,212,255,1) 50%,rgba(96,180,255,.8) 60%,rgba(96,180,255,.0) 85%,transparent 100%);box-shadow:0 0 12px 4px rgba(96,180,255,.5);animation:idScanLine var(--dur,1.8s) linear forwards;}'
-    ].join('\n');
-    document.head.appendChild(styleEl);
-
-    // ── Form submit ───────────────────────────────────────────────────────────
-    var form = document.getElementById('ideaForm');
-    if (!form) return;
-
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        var titleEl   = document.querySelector('.title-input');
-        var contentEl = document.querySelector('.magic-textarea');
-        var title   = titleEl   ? titleEl.value.trim()   : '';
-        var content = contentEl ? contentEl.value.trim() : '';
-        var fullText = title + ' ' + content;
-
-        var checks = [
-            {
-                label: L('Барлық өрістер толтырылған'),
-                anim:  'fields',
-                test:  function() { return title.length > 0 && content.length > 0; }
-            },
-            {
-                label: L('Кемінде 20 символ'),
-                anim:  'counter',
-                test:  function() { return fullText.replace(/\s/g,'').length >= 20; }
-            },
-            {
-                label: L('Артық символдар жоқ'),
-                anim:  'laser',
-                test:  function() { return !/(\!{3,}|\?{3,}|\.{5,}|-{3,})/.test(fullText); }
-            },
-            {
-                label: L('Бір тілде жазылған'),
-                anim:  'lang',
-                test:  function() {
-                    var k = /[\u04D9\u04A3\u0493\u04AF\u04B1\u049B\u04E9\u04BB]/i.test(fullText);
-                    var r = /[ёъэ]/i.test(fullText);
-                    return !(k && r);
-                }
-            },
-            {
-                label: L('Сөздер дұрыс жазылған'),
-                anim:  'words',
-                test:  function() {
-                    var w = fullText.split(/\s+/).filter(function(x){ return x.length > 0; });
-                    if (!w.length) return false;
-                    return !/([A-Za-z\u0400-\u04FF])\1{3,}/i.test(fullText) &&
-                        w.filter(function(x){ return x.length < 2; }).length / w.length <= 0.5;
-                }
-            }
-        ];
-
-        runSequence(checks, titleEl, contentEl, form);
+  /* ── Қауырсын курсор және ізі ── */
+  document.body.classList.add('feather');
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let last = 0;
+    addEventListener('mousemove', e => {
+      if (e.timeStamp - last < 28) return;
+      last = e.timeStamp;
+      const t = document.createElement('div');
+      t.className = 'cursor-trail'; t.style.left = e.clientX + 'px'; t.style.top = e.clientY + 'px';
+      t.addEventListener('animationend', () => t.remove()); document.body.append(t);
     });
+  }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // SEQUENCE RUNNER — runs each check animation one by one, then modal
-    // ─────────────────────────────────────────────────────────────────────────
-    function runSequence(checks, titleEl, contentEl, form) {
-        var idx = 0;
-        var results = [];
-
-        function next() {
-            if (idx >= checks.length) {
-                // All done — show modal
-                showCheckModal(checks, results, form);
-                return;
-            }
-            var check = checks[idx];
-            var passed = check.test();
-            results.push(passed);
-
-            runAnim(check.anim, check, passed, titleEl, contentEl, function() {
-                idx++;
-                setTimeout(next, 300);
-            });
-        }
-        next();
+  /* ── Чип және мәтін үстіндегі қабат ── */
+  function clearMarks() {
+    document.querySelectorAll('.chip,.scan,.laser').forEach(e => e.remove());
+    [title, content].forEach(e => e.classList.remove('bad-field', 'good-field'));
+    content.style.color = ''; content.style.textShadow = '';
+  }
+  function chip(text) {
+    document.querySelectorAll('.chip').forEach(e => e.remove());
+    const c = document.createElement('div'); c.className = 'chip'; c.setAttribute('role', 'status');
+    c.innerHTML = '<b></b><div class="row"></div>'; c.firstChild.textContent = text; document.body.append(c);
+    return { el: c, row: c.lastChild, text: t => { c.firstChild.textContent = t; },
+             badge(t, ok) { const b = document.createElement('span'); b.className = 'badge' + (ok ? '' : ' bad'); b.textContent = t; c.lastChild.append(b); },
+             fail(t) { if (t) this.text(t); c.classList.add('err'); }, ok(t) { if (t) this.text(t); c.classList.add('ok'); } };
+  }
+  function overlay(bad) {
+    document.querySelectorAll('.scan').forEach(e => e.remove());
+    const s = getComputedStyle(content), o = document.createElement('div'), inner = document.createElement('div');
+    o.className = 'scan';
+    o.style.cssText = `top:${content.offsetTop}px;left:${content.offsetLeft}px;width:${content.clientWidth}px;height:${content.clientHeight}px;padding:${s.padding};font:${s.font};line-height:${s.lineHeight}`;
+    inner.style.transform = `translateY(${-content.scrollTop}px)`;
+    [...content.value].forEach((ch, i) => { const sp = document.createElement('span'); sp.textContent = ch; if (bad && bad.has(i)) sp.dataset.bad = 1; inner.append(sp); });
+    o.append(inner); content.style.color = 'transparent'; content.style.textShadow = 'none'; content.parentElement.append(o);
+    return { el: o, spans: [...inner.children] };
+  }
+  // Лазер жоғарыдан төмен өтіп, өткен жерді жарқыратады
+  async function sweep(layer, color) {
+    const line = document.createElement('div'), h = layer.el.clientHeight, top0 = layer.el.getBoundingClientRect().top, frames = 45;
+    line.className = 'laser'; layer.el.append(line);
+    const pos = layer.spans.map(s => s.getBoundingClientRect().bottom - top0); let i = 0;
+    for (let f = 0; f <= frames; f++) {
+      const y = h * f / frames; line.style.top = y + 'px';
+      while (i < pos.length && pos[i] <= y + 8) { const s = layer.spans[i++]; if (s.dataset.bad) s.className = 'bad'; else s.style.color = color; }
+      await wait(24);
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ANIMATION DISPATCHER
-    // ─────────────────────────────────────────────────────────────────────────
-    function runAnim(type, check, passed, titleEl, contentEl, done) {
-        switch (type) {
-            case 'fields':   animFields(titleEl, contentEl, passed, done);  break;
-            case 'counter':  animCounter(contentEl, passed, done);          break;
-            case 'laser':    animLaser(contentEl, passed, done);             break;
-            case 'lang':     animLang(contentEl, passed, done);              break;
-            case 'words':    animWords(contentEl, passed, done);             break;
-            default:         setTimeout(done, 400);
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ANIM 1: Fields flash green/red
-    // ─────────────────────────────────────────────────────────────────────────
-    function animFields(titleEl, contentEl, passed, done) {
-        var color = passed ? 'rgba(80,220,120,0.7)' : 'rgba(255,90,90,0.7)';
-        var shadow = passed
-            ? '0 0 20px rgba(80,220,120,0.6), 0 0 6px rgba(80,220,120,0.8)'
-            : '0 0 20px rgba(255,90,90,0.6), 0 0 6px rgba(255,90,90,0.8)';
-        var count = 0;
-        var els = [titleEl, contentEl].filter(Boolean);
-        function flash() {
-            if (count >= 3) {
-                els.forEach(function(el) {
-                    el.style.borderColor = '';
-                    el.style.boxShadow   = '';
-                    el.style.transition  = '';
-                });
-                done();
-                return;
-            }
-            var on = count % 2 === 0;
-            els.forEach(function(el) {
-                el.style.transition  = 'border-color 0.15s, box-shadow 0.15s';
-                el.style.borderColor = on ? color : '';
-                el.style.boxShadow   = on ? shadow : '';
-            });
-            count++;
-            setTimeout(flash, 200);
-        }
-        flash();
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ANIM 2: СИМВОЛДАР САНЫ ТЕКСЕРІЛУДЕ — full animated counter + char overlay
-    // ─────────────────────────────────────────────────────────────────────────
-    function animCounter(contentEl, passed, done) {
-        if (!contentEl) { setTimeout(done, 400); return; }
-
-        var text      = contentEl.value;
-        var charCount = text.replace(/\s/g, '').length;
-        var TARGET    = 20;
-        var wrapper   = contentEl.parentElement || contentEl.closest('.form-group') || document.querySelector('.magic-frame');
-        if (!wrapper) { setTimeout(done, 400); return; }
-
-        // Make wrapper relative
-        var wrapPos = getComputedStyle(wrapper).position;
-        if (wrapPos === 'static') wrapper.style.position = 'relative';
-
-        // ── Banner (top counter UI) ───────────────────────────────────────────
-        var banner = document.getElementById('id-count-banner');
-        if (banner) banner.remove();
-        banner = document.createElement('div');
-        banner.id = 'id-count-banner';
-        banner.innerHTML =
-            '<div class="id-label">✦ ' + L('СИМВОЛДАР САНЫ ТЕКСЕРІЛУДЕ') + ' ✦</div>' +
-            '<div class="id-counter" id="id-cnt-num" style="color:#60b4ff;">0 / ' + TARGET + '</div>' +
-            '<div class="id-bar-wrap"><div class="id-bar" id="id-cnt-bar" style="width:0%"></div></div>';
-        wrapper.appendChild(banner);
-
-        // Animate in
-        banner.style.animation = 'idCounterIn 0.45s cubic-bezier(0.34,1.56,0.64,1) forwards';
-
-        // ── Char overlay ──────────────────────────────────────────────────────
-        var overlay = document.getElementById('id-char-overlay');
-        if (overlay) overlay.remove();
-        overlay = document.createElement('div');
-        overlay.id = 'id-char-overlay';
-
-        // Match textarea styles exactly
-        var cs = getComputedStyle(contentEl);
-        overlay.style.cssText = [
-            'position:absolute',
-            'top:' + contentEl.offsetTop + 'px',
-            'left:' + contentEl.offsetLeft + 'px',
-            'width:' + contentEl.offsetWidth + 'px',
-            'height:' + contentEl.offsetHeight + 'px',
-            'font-size:' + cs.fontSize,
-            'font-family:' + cs.fontFamily,
-            'line-height:' + cs.lineHeight,
-            'padding:' + cs.padding,
-            'letter-spacing:' + cs.letterSpacing,
-            'word-spacing:' + cs.wordSpacing,
-            'white-space:pre-wrap',
-            'word-break:break-word',
-            'overflow:hidden',
-            'box-sizing:border-box',
-            'pointer-events:none',
-            'z-index:50'
-        ].join(';');
-        wrapper.appendChild(overlay);
-
-        // Build spans for each character
-        var chars = text.split('');
-        var spans = [];
-        chars.forEach(function(ch) {
-            var span = document.createElement('span');
-            span.textContent = ch;
-            span.style.color = 'rgba(212,175,55,0.18)'; // dim default
-            span.style.transition = 'color 0.3s, text-shadow 0.3s';
-            overlay.appendChild(span);
-            spans.push(span);
-        });
-
-        // Hide actual textarea text temporarily
-        contentEl.style.color = 'transparent';
-        contentEl.style.caretColor = '#d4af37';
-
-        // ── Step through non-space chars ──────────────────────────────────────
-        var cntEl  = document.getElementById('id-cnt-num');
-        var barEl  = document.getElementById('id-cnt-bar');
-        var nonSpaceIndices = [];
-        chars.forEach(function(ch, i) {
-            if (ch.trim() !== '') nonSpaceIndices.push(i);
-        });
-
-        var step = 0;
-        var STEP_MS = Math.max(30, Math.min(120, Math.floor(1600 / Math.max(charCount, 1))));
-        var STRIDE = Math.max(1, Math.ceil(nonSpaceIndices.length / 60)); // ұзын мәтін де ~2 секундта саналады
-        var scanWrap = null;
-
-        // Scan line inside overlay
-        scanWrap = document.createElement('div');
-        scanWrap.id = 'id-scan-wrap';
-        scanWrap.style.top    = contentEl.offsetTop + 'px';
-        scanWrap.style.left   = contentEl.offsetLeft + 'px';
-        scanWrap.style.width  = contentEl.offsetWidth + 'px';
-        scanWrap.style.height = contentEl.offsetHeight + 'px';
-        scanWrap.style.position = 'absolute';
-        var scanLine = document.createElement('div');
-        scanLine.id = 'id-scan-line';
-        var dur = Math.max(0.8, Math.min(3.0, nonSpaceIndices.length / STRIDE * STEP_MS / 1000));
-        scanLine.style.setProperty('--dur', dur + 's');
-        scanWrap.appendChild(scanLine);
-        wrapper.appendChild(scanWrap);
-
-        function tick() {
-            if (step >= nonSpaceIndices.length) {
-                // Done counting — show final state
-                var finalColor = passed ? '#50dc78' : '#ff5a5a';
-                var finalShadow = passed
-                    ? '0 0 10px rgba(80,220,120,0.9)'
-                    : '0 0 10px rgba(255,90,90,0.9)';
-                if (cntEl) {
-                    cntEl.textContent = charCount + ' / ' + TARGET;
-                    cntEl.style.color      = finalColor;
-                    cntEl.style.textShadow = finalShadow;
-                    cntEl.style.animation  = passed ? 'idGlowGreen 1s ease-in-out 2' : 'none';
-                }
-                if (barEl) {
-                    var pct = Math.min(100, Math.round(charCount / TARGET * 100));
-                    barEl.style.width = pct + '%';
-                    if (passed) barEl.style.background = 'linear-gradient(90deg,#2db55d,#50dc78,#a0ffbe)';
-                    else barEl.style.background = 'linear-gradient(90deg,#c02020,#ff5a5a,#ff9090)';
-                }
-                // Light up all spans with final color
-                spans.forEach(function(sp) {
-                    if (sp.textContent.trim() !== '') {
-                        sp.style.color      = passed ? 'rgba(80,220,120,0.85)' : 'rgba(255,90,90,0.75)';
-                        sp.style.textShadow = passed ? '0 0 6px rgba(80,220,120,0.5)' : '0 0 6px rgba(255,90,90,0.4)';
-                    } else {
-                        sp.style.color = 'rgba(212,175,55,0.15)';
-                    }
-                });
-
-                setTimeout(function() {
-                    // Fade out everything
-                    banner.style.animation = 'idCounterOut 0.35s ease forwards';
-                    overlay.style.transition = 'opacity 0.4s';
-                    if (scanWrap) scanWrap.style.transition = 'opacity 0.4s';
-                    setTimeout(function() {
-                        overlay.style.opacity = '0';
-                        if (scanWrap) scanWrap.style.opacity = '0';
-                    }, 50);
-                    setTimeout(function() {
-                        contentEl.style.color = '';
-                        contentEl.style.caretColor = '';
-                        if (overlay.parentNode)  overlay.remove();
-                        if (scanWrap && scanWrap.parentNode) scanWrap.remove();
-                        if (banner.parentNode)   banner.remove();
-                        if (wrapPos === 'static') wrapper.style.position = '';
-                        done();
-                    }, 500);
-                }, 700);
-                return;
-            }
-
-            var idx = nonSpaceIndices[step];
-            var counted = step + 1;
-
-            // Light up this span
-            spans[idx].style.color      = '#60b4ff';
-            spans[idx].style.textShadow = '0 0 14px rgba(96,180,255,1), 0 0 4px rgba(255,255,255,0.8)';
-            spans[idx].style.animation  = 'idCharIn 0.4s ease forwards';
-
-            // Update counter
-            if (cntEl) cntEl.textContent = counted + ' / ' + TARGET;
-            if (barEl) {
-                var pct = Math.min(100, Math.round(counted / TARGET * 100));
-                barEl.style.width = pct + '%';
-            }
-
-            // Dim previous
-            if (step > 0) {
-                var prevIdx = nonSpaceIndices[step - STRIDE];
-                setTimeout(function(pi) {
-                    if (spans[pi]) {
-                        spans[pi].style.color      = 'rgba(212,175,55,0.7)';
-                        spans[pi].style.textShadow = '0 0 4px rgba(212,175,55,0.3)';
-                        spans[pi].style.animation  = '';
-                    }
-                }, 200, prevIdx);
-            }
-
-            // 20-symbol milestone
-            if (counted >= TARGET) {
-                if (cntEl) {
-                    cntEl.style.color     = '#50dc78';
-                    cntEl.style.animation = 'idGlowGreen 0.6s ease-in-out 1';
-                }
-            }
-
-            step += STRIDE;
-            setTimeout(tick, STEP_MS);
-        }
-
-        // Small delay so banner animates in first
-        setTimeout(tick, 350);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ANIM 3: Laser scans — bad symbols go red
-    // ─────────────────────────────────────────────────────────────────────────
-    function animLaser(contentEl, passed, done) {
-        if (!contentEl) { setTimeout(done, 400); return; }
-        var text    = contentEl.value;
-        var badRegex = /(\!{3,}|\?{3,}|\.{5,}|-{3,})/g;
-        var badRanges = [];
-        var m;
-        while ((m = badRegex.exec(text)) !== null) {
-            badRanges.push({ start: m.index, end: m.index + m[0].length });
-        }
-
-        var wrapper = contentEl.parentElement || document.querySelector('.magic-frame');
-        if (!wrapper) { setTimeout(done, 400); return; }
-        var wrapPos = getComputedStyle(wrapper).position;
-        if (wrapPos === 'static') wrapper.style.position = 'relative';
-
-        // Scan line
-        var scanWrap = document.createElement('div');
-        scanWrap.style.cssText = 'position:absolute;top:' + contentEl.offsetTop + 'px;left:' + contentEl.offsetLeft + 'px;width:' + contentEl.offsetWidth + 'px;height:' + contentEl.offsetHeight + 'px;pointer-events:none;overflow:hidden;border-radius:4px;z-index:60;';
-        var scanLine = document.createElement('div');
-        scanLine.id = 'id-scan-line';
-        var dur2 = 1.4;
-        scanLine.style.setProperty('--dur', dur2 + 's');
-        scanLine.style.background = 'linear-gradient(90deg,transparent 0%,rgba(212,175,55,0) 10%,rgba(212,175,55,0.7) 40%,rgba(255,240,150,1) 50%,rgba(212,175,55,0.7) 60%,rgba(212,175,55,0) 90%,transparent 100%)';
-        scanLine.style.boxShadow  = '0 0 12px 4px rgba(212,175,55,0.5)';
-        scanWrap.appendChild(scanLine);
-        wrapper.appendChild(scanWrap);
-
-        // After laser passes, highlight bad chars
-        setTimeout(function() {
-            if (!passed && badRanges.length) {
-                // Flash textarea red
-                contentEl.style.transition  = 'box-shadow 0.2s, border-color 0.2s';
-                contentEl.style.borderColor = 'rgba(255,80,80,0.8)';
-                contentEl.style.boxShadow   = '0 0 18px rgba(255,80,80,0.6)';
-            } else if (passed) {
-                contentEl.style.transition  = 'box-shadow 0.2s, border-color 0.2s';
-                contentEl.style.borderColor = 'rgba(80,220,120,0.7)';
-                contentEl.style.boxShadow   = '0 0 18px rgba(80,220,120,0.5)';
-            }
-            setTimeout(function() {
-                contentEl.style.borderColor = '';
-                contentEl.style.boxShadow   = '';
-                if (scanWrap.parentNode) scanWrap.remove();
-                if (wrapPos === 'static') wrapper.style.position = '';
-                done();
-            }, 700);
-        }, dur2 * 1000 + 100);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ANIM 4: Language flags
-    // ─────────────────────────────────────────────────────────────────────────
-    function animLang(contentEl, passed, done) {
-        if (!contentEl) { setTimeout(done, 400); return; }
-        var text  = contentEl.value + (document.querySelector('.title-input') ? document.querySelector('.title-input').value : '');
-        var hasKaz = /[\u04D9\u04A3\u0493\u04AF\u04B1\u049B\u04E9\u04BB]/i.test(text);
-        var hasRus = /[ёъэ]/i.test(text);
-
-        var wrapper = contentEl.parentElement || document.querySelector('.magic-frame');
-        if (!wrapper) { setTimeout(done, 400); return; }
-        var wrapPos = getComputedStyle(wrapper).position;
-        if (wrapPos === 'static') wrapper.style.position = 'relative';
-
-        var langBadge = document.createElement('div');
-        langBadge.style.cssText = 'position:absolute;top:-50px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:80;animation:idCounterIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;';
-
-        var langs = [];
-        if (hasKaz) langs.push({ label: L('ҚАЗАҚША'), ok: !hasRus });
-        else langs.push({ label: L('ҚАЗАҚША'), ok: null });
-        if (hasRus) langs.push({ label: L('ОРЫСША'), ok: !hasKaz });
-        else langs.push({ label: L('ОРЫСША'), ok: null });
-
-        langs.forEach(function(lng) {
-            var badge = document.createElement('div');
-            var color = lng.ok === true ? 'rgba(80,220,120,0.85)' :
-                        lng.ok === false ? 'rgba(255,90,90,0.85)' : 'rgba(212,175,55,0.4)';
-            var border = lng.ok === true ? 'rgba(80,220,120,0.6)' :
-                         lng.ok === false ? 'rgba(255,90,90,0.6)' : 'rgba(212,175,55,0.25)';
-            badge.style.cssText = 'padding:5px 12px;border-radius:20px;border:1px solid ' + border + ';font-family:Montserrat,sans-serif;font-size:0.68rem;letter-spacing:2px;color:' + color + ';background:rgba(6,3,15,0.9);';
-            badge.textContent = lng.label;
-            langBadge.appendChild(badge);
-        });
-
-        // Mixed badge
-        if (!passed) {
-            var mixBadge = document.createElement('div');
-            mixBadge.style.cssText = 'padding:5px 12px;border-radius:20px;border:1px solid rgba(255,90,90,0.6);font-family:Montserrat,sans-serif;font-size:0.68rem;letter-spacing:2px;color:rgba(255,90,90,0.9);background:rgba(6,3,15,0.9);';
-            mixBadge.textContent = L('АРАЛАС');
-            langBadge.appendChild(mixBadge);
-        }
-
-        wrapper.appendChild(langBadge);
-
-        setTimeout(function() {
-            langBadge.style.animation = 'idCounterOut 0.35s ease forwards';
-            setTimeout(function() {
-                if (langBadge.parentNode) langBadge.remove();
-                if (wrapPos === 'static') wrapper.style.position = '';
-                done();
-            }, 400);
-        }, 1200);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ANIM 5: Words badge
-    // ─────────────────────────────────────────────────────────────────────────
-    function animWords(contentEl, passed, done) {
-        if (!contentEl) { setTimeout(done, 400); return; }
-        var fullText = contentEl.value + ' ' + (document.querySelector('.title-input') ? document.querySelector('.title-input').value : '');
-        var words = fullText.split(/\s+/).filter(function(w){ return w.length > 0; });
-        var short = words.filter(function(w){ return w.length < 2; }).length;
-
-        var wrapper = contentEl.parentElement || document.querySelector('.magic-frame');
-        if (!wrapper) { setTimeout(done, 400); return; }
-        var wrapPos = getComputedStyle(wrapper).position;
-        if (wrapPos === 'static') wrapper.style.position = 'relative';
-
-        var badge = document.createElement('div');
-        var color = passed ? 'rgba(80,220,120,0.9)' : 'rgba(255,90,90,0.9)';
-        var bc    = passed ? 'rgba(80,220,120,0.5)' : 'rgba(255,90,90,0.5)';
-        badge.style.cssText = 'position:absolute;top:-50px;left:50%;transform:translateX(-50%);padding:6px 18px;border-radius:20px;border:1px solid ' + bc + ';font-family:Montserrat,sans-serif;font-size:0.7rem;letter-spacing:2px;color:' + color + ';background:rgba(6,3,15,0.9);white-space:nowrap;z-index:80;animation:idCounterIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;';
-        badge.textContent = (passed ? '✓ ' : '✗ ') + words.length + ' ' + L('СӨЗ');
-        wrapper.appendChild(badge);
-
-        setTimeout(function() {
-            badge.style.animation = 'idCounterOut 0.35s ease forwards';
-            setTimeout(function() {
-                if (badge.parentNode) badge.remove();
-                if (wrapPos === 'static') wrapper.style.position = '';
-                done();
-            }, 400);
-        }, 1100);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // CHECK MODAL
-    // ─────────────────────────────────────────────────────────────────────────
-    function showCheckModal(checks, results, form) {
-        var existing = document.getElementById('id-check-modal');
-        if (existing) existing.remove();
-
-        var styleId = document.getElementById('id-modal-css');
-        if (!styleId) {
-            var ms = document.createElement('style');
-            ms.id  = 'id-modal-css';
-            ms.textContent = [
-                '#id-check-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0e0920 0%,#080418 60%,#0b0620 100%);border:1px solid rgba(212,175,55,.3);border-radius:22px;padding:0;z-index:20000;font-family:Montserrat,sans-serif;width:430px;max-width:92vw;overflow:hidden;box-shadow:0 0 100px rgba(212,175,55,.12),0 40px 100px rgba(0,0,0,.9),inset 0 1px 0 rgba(212,175,55,.2);animation:idModalIn 0.45s cubic-bezier(0.34,1.4,0.64,1) forwards;}',
-                '.id-row{display:flex;align-items:center;gap:1rem;padding:.9rem 2rem;border-bottom:1px solid rgba(212,175,55,.07);opacity:0;transition:all .5s ease;position:relative;}',
-                '.id-icon{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;transition:all .4s ease;color:rgba(212,175,55,.25);background:rgba(212,175,55,.03);}',
-                '.id-lbl{color:rgba(212,175,55,.3);font-size:.78rem;letter-spacing:1.5px;flex:1;transition:all .4s ease;font-weight:500;}',
-                '.id-status{font-size:.6rem;letter-spacing:2px;color:rgba(212,175,55,.2);transition:all .4s ease;min-width:44px;text-align:right;}'
-            ].join('');
-            document.head.appendChild(ms);
-        }
-
-        var allPassed = results.every(function(r){ return r; });
-
-        var stars = '';
-        for (var si = 0; si < 6; si++) {
-            stars += '<div style="position:absolute;color:rgba(212,175,55,.4);font-size:' + (8 + si % 3 * 4) + 'px;top:' + (10 + si * 14) + '%;' + (si % 2 === 0 ? 'left:5%' : 'right:5%') + ';animation:idStarFloat ' + (2 + si * 0.4) + 's ease-in-out infinite ' + (si * 0.3) + 's;">✦</div>';
-        }
-
-        var rowsHTML = checks.map(function(c, i) {
-            return '<div class="id-row" id="idrow-' + i + '">' +
-                '<div class="id-icon" id="idicon-' + i + '"></div>' +
-                '<span class="id-lbl" id="idlbl-' + i + '">' + c.label + '</span>' +
-                '<div class="id-status" id="idst-' + i + '"></div>' +
-            '</div>';
-        }).join('');
-
-        var modal = document.createElement('div');
-        modal.id  = 'id-check-modal';
-        modal.innerHTML =
-            '<div style="position:relative;padding:2rem 2rem 1.8rem;text-align:center;border-bottom:1px solid rgba(212,175,55,.1);overflow:hidden;">' +
-                '<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% -20%,rgba(212,175,55,.08) 0%,transparent 70%);pointer-events:none;"></div>' +
-                stars +
-                '<div style="position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent);"></div>' +
-                '<div style="font-family:Cinzel,serif;color:rgba(212,175,55,.45);font-size:.62rem;letter-spacing:6px;margin-bottom:.6rem;">✦ IDEASPELL ✦</div>' +
-                '<div id="id-modal-title" style="font-family:Cinzel,serif;color:#d4af37;font-size:1.1rem;letter-spacing:5px;text-shadow:0 0 25px rgba(212,175,55,.4);font-weight:700;">' + L('ТЕКСЕРІЛУДЕ') + '</div>' +
-                '<div style="margin-top:1.2rem;height:2px;background:rgba(212,175,55,.08);border-radius:2px;overflow:hidden;">' +
-                    '<div id="id-prog-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#b8941f,#d4af37,#f4cf67,#d4af37);background-size:200% auto;transition:width .5s ease;box-shadow:0 0 15px rgba(212,175,55,.7);border-radius:2px;animation:idShimmer 2s linear infinite;"></div>' +
-                '</div>' +
-            '</div>' +
-            '<div>' + rowsHTML + '</div>' +
-            '<div id="id-modal-result" style="padding:1.8rem 2rem 2.2rem;text-align:center;min-height:85px;display:flex;align-items:center;justify-content:center;"></div>';
-
-        document.body.appendChild(modal);
-
-        // Reveal rows one by one with results (already computed)
-        var delay = 200;
-        checks.forEach(function(check, i) {
-            setTimeout(function() {
-                var row    = document.getElementById('idrow-'  + i);
-                var icon   = document.getElementById('idicon-' + i);
-                var lbl    = document.getElementById('idlbl-'  + i);
-                var status = document.getElementById('idst-'   + i);
-                var bar    = document.getElementById('id-prog-bar');
-                var passed = results[i];
-
-                // Spin then reveal
-                row.style.opacity    = '1';
-                row.style.background = 'rgba(212,175,55,.03)';
-                icon.style.borderColor = 'rgba(212,175,55,.5)';
-                icon.style.color       = '#d4af37';
-                icon.innerHTML = '<div style="width:12px;height:12px;border:2px solid rgba(212,175,55,.8);border-top-color:transparent;border-radius:50%;animation:idSpinDot .7s linear infinite;"></div>';
-                lbl.style.color = 'rgba(212,175,55,.55)';
-                status.innerHTML = '<span style="opacity:.4;">···</span>';
-
-                setTimeout(function() {
-                    bar.style.width = ((i + 1) / checks.length * 100) + '%';
-                    if (passed) {
-                        icon.style.background   = 'rgba(212,175,55,.1)';
-                        icon.style.borderColor  = 'rgba(212,175,55,.7)';
-                        icon.style.color        = '#f4cf67';
-                        icon.style.boxShadow    = '0 0 15px rgba(212,175,55,.35)';
-                        icon.innerHTML          = '<span style="font-size:1rem;">✦</span>';
-                        lbl.style.color         = 'rgba(212,175,55,.9)';
-                        row.style.background    = 'rgba(212,175,55,.04)';
-                        status.innerHTML        = '<span style="color:#d4af37;letter-spacing:2px;font-size:.58rem;">' + L('ӨТТІ') + '</span>';
-                    } else {
-                        icon.style.background   = 'rgba(180,50,50,.12)';
-                        icon.style.borderColor  = 'rgba(220,80,80,.6)';
-                        icon.style.color        = '#ff8a80';
-                        icon.style.boxShadow    = '0 0 12px rgba(255,100,100,.25)';
-                        icon.innerHTML          = '<span style="font-size:1rem;">✗</span>';
-                        lbl.style.color         = 'rgba(255,138,128,.85)';
-                        row.style.background    = 'rgba(180,50,50,.05)';
-                        status.innerHTML        = '<span style="color:#ff6b6b;letter-spacing:2px;font-size:.58rem;">' + L('ҚАТЕ') + '</span>';
-                    }
-
-                    if (i === checks.length - 1) {
-                        setTimeout(function() {
-                            var titleEl  = document.getElementById('id-modal-title');
-                            var resultEl = document.getElementById('id-modal-result');
-                            if (allPassed) {
-                                titleEl.innerHTML = '✦ &nbsp;' + L('ТЕКСЕРУДЕН ӨТТІ') + '&nbsp; ✦';
-                                titleEl.style.background = 'linear-gradient(135deg,#b8941f,#f4cf67,#d4af37)';
-                                titleEl.style.webkitBackgroundClip = 'text';
-                                titleEl.style.webkitTextFillColor  = 'transparent';
-                                titleEl.style.backgroundClip       = 'text';
-                                titleEl.style.fontSize = '1rem';
-                                bar.style.background   = 'linear-gradient(90deg,#b8941f,#d4af37,#f4cf67)';
-                                resultEl.innerHTML     =
-                                    '<button id="id-send-btn" style="padding:.9rem 3.5rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67,#d4af37);background-size:200% auto;border:none;border-radius:30px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:4px;font-size:.78rem;box-shadow:0 8px 30px rgba(212,175,55,.45);opacity:0;animation:idSuccessPop .6s cubic-bezier(0.34,1.56,0.64,1) .2s forwards;transition:all .3s ease;">✦ &nbsp; ' + L('ЖАЛҒАСТЫРУ') + ' &nbsp; ✦</button>';
-                                var sendBtn = document.getElementById('id-send-btn');
-                                sendBtn.addEventListener('mouseenter', function() {
-                                    this.style.backgroundPosition = 'right center';
-                                    this.style.transform  = 'translateY(-2px)';
-                                    this.style.boxShadow  = '0 12px 40px rgba(212,175,55,.6)';
-                                });
-                                sendBtn.addEventListener('mouseleave', function() {
-                                    this.style.backgroundPosition = 'left center';
-                                    this.style.transform = 'translateY(0)';
-                                    this.style.boxShadow = '0 8px 30px rgba(212,175,55,.45)';
-                                });
-                                sendBtn.addEventListener('click', function() {
-                                    modal.remove();
-                                    showCardFlip(form);
-                                });
-                            } else {
-                                titleEl.textContent = L('ҚАТЕЛЕР ТАБЫЛДЫ');
-                                titleEl.style.color      = 'rgba(255,138,128,.9)';
-                                titleEl.style.textShadow = '0 0 20px rgba(255,100,100,.4)';
-                                bar.style.background     = 'linear-gradient(90deg,rgba(180,50,50,.8),rgba(220,80,80,.9))';
-                                resultEl.innerHTML       =
-                                    '<button id="id-close-btn" style="padding:.9rem 3rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:30px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;letter-spacing:4px;font-size:.78rem;opacity:0;animation:idSuccessPop .5s ease .2s forwards;transition:all .3s ease;">' + L('ЖАБУ') + '</button>';
-                                var closeBtn = document.getElementById('id-close-btn');
-                                closeBtn.addEventListener('mouseenter', function() {
-                                    this.style.background   = 'rgba(212,175,55,.1)';
-                                    this.style.borderColor  = 'rgba(212,175,55,.7)';
-                                });
-                                closeBtn.addEventListener('mouseleave', function() {
-                                    this.style.background  = 'transparent';
-                                    this.style.borderColor = 'rgba(212,175,55,.4)';
-                                });
-                                closeBtn.addEventListener('click', function() {
-                                    modal.remove();
-                                });
-                            }
-                        }, 500);
-                    }
-                }, 420);
-            }, delay);
-            delay += 580;
-        });
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // CARD FLIP — scroll_bg.png → card_back_bg.jpg
-    // ─────────────────────────────────────────────────────────────────────────
-    // (showCardFlip, showAssocScreen, showSuccessScreen remain from v67 flow)
-    // Attach if elements exist
-    var continueBtn = document.getElementById('continue-btn');
-    if (continueBtn) {
-        continueBtn.addEventListener('click', function() {
-            showCardFlip(document.getElementById('ideaForm'));
-        });
-    }
-
-    // Суретті формамен бірге жіберу: координаттар, түс, қалыңдық, эмодзи
-    function saveDrawing(frm, svgEl) {
-        var field = frm.querySelector('[name=drawing]');
-        if (!field || !svgEl) return;
-        var box = svgEl.getBoundingClientRect();
-        field.value = JSON.stringify({
-            w: Math.round(box.width), h: Math.round(box.height),
-            paths: Array.prototype.map.call(svgEl.querySelectorAll('path'), function(p) {
-                return { d: p.getAttribute('d').replace(/\d+\.\d+/g, function(n) { return Math.round(n); }),
-                         c: p.getAttribute('stroke'), w: p.getAttribute('stroke-width') };
-            }),
-            emoji: Array.prototype.map.call(document.querySelectorAll('.assoc-emoji'), function(e) {
-                var b = e.getBoundingClientRect();
-                return { t: e.textContent, x: Math.round(b.left + b.width / 2 - box.left),
-                         y: Math.round(b.top + b.height / 2 - box.top), s: parseInt(e.style.fontSize, 10) };
-            })
-        });
-    }
-
-    function showCardFlip(frm) {
-        var frame = document.querySelector('.ornate-frame');
-        if (!frame) return;
-        document.body.classList.add('drawing-step');
-        frame.scrollIntoView({ block: 'center', behavior: 'instant' });
-        frame.style.transition       = 'transform 1.2s cubic-bezier(0.4,0,0.2,1)';
-        frame.style.transformStyle   = 'preserve-3d';
-        frame.style.transform        = 'rotateY(180deg)';
-
-        var backFace = document.querySelector('.card-back-face');
-        if (backFace) {
-            setTimeout(function() {
-                backFace.style.display = 'flex';
-                showAssocScreen(frm);
-            }, 650);
-        }
-    }
-
-    function showAssocScreen(frm) {
-        // SVG drawing canvas
-        var frame = document.querySelector('.ornate-frame');
-        if (!frame) return;
-        var r = frame.getBoundingClientRect();
-
-        var existSvg = document.getElementById('assoc-svg');
-        if (existSvg) existSvg.remove();
-
-        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.id = 'assoc-svg';
-        svg.style.cssText = 'position:fixed;left:' + (r.left + 30) + 'px;top:' + (r.top + 30) + 'px;width:' + (r.width - 60) + 'px;height:' + (r.height - 60) + 'px;z-index:900;cursor:crosshair;touch-action:none;';
-        svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
-        document.body.appendChild(svg);
-
-        var drawing = false;
-        var currentPath = null;
-        var points = [];
-        var brushColor = '#f4cf67';
-        var brushSize  = 3;
-
-        svg.addEventListener('pointerdown', function(e) {
-            drawing = true;
-            var rc = svg.getBoundingClientRect();
-            var x  = e.clientX - rc.left;
-            var y  = e.clientY - rc.top;
-            currentPath = document.createElementNS('http://www.w3.org/2000/svg','path');
-            currentPath.setAttribute('fill','none');
-            currentPath.setAttribute('stroke', brushColor);
-            currentPath.setAttribute('stroke-width', brushSize);
-            currentPath.setAttribute('stroke-linecap','round');
-            currentPath.setAttribute('stroke-linejoin','round');
-            currentPath.setAttribute('d','M ' + x + ' ' + y);
-            points = [{x:x,y:y}];
-            svg.appendChild(currentPath);
-        });
-        svg.addEventListener('pointermove', function(e) {
-            if (!drawing || !currentPath) return;
-            var rc = svg.getBoundingClientRect();
-            var x  = e.clientX - rc.left;
-            var y  = e.clientY - rc.top;
-            points.push({x:x,y:y});
-            var d = points.map(function(p,i){ return (i?'L ':'M ') + p.x + ' ' + p.y; }).join(' ');
-            currentPath.setAttribute('d', d);
-        });
-        svg.addEventListener('pointerup',    function(){ drawing = false; currentPath = null; });
-        svg.addEventListener('mouseleave', function(){ drawing = false; currentPath = null; });
-
-        // Controls
-        var existCtrl = document.getElementById('assoc-controls');
-        if (existCtrl) existCtrl.remove();
-        var ctrl = document.createElement('div');
-        ctrl.id = 'assoc-controls';
-        ctrl.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + (r.bottom + 10) + 'px;width:' + r.width + 'px;display:flex;align-items:center;justify-content:center;gap:14px;z-index:902;';
-
-        // Brush button
-        var brushBtn = document.createElement('button');
-        brushBtn.style.cssText = 'width:40px;height:40px;border-radius:50%;background:rgba(10,5,25,0.9);border:1.5px solid rgba(212,175,55,0.5);color:#d4af37;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-        brushBtn.innerHTML = ICON('brush');
-
-        // Finish btn
-        var finishBtn = document.createElement('button');
-        finishBtn.id = 'finish-assoc';
-        finishBtn.style.cssText = 'padding:0.6rem 1.8rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67);border:none;border-radius:20px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:3px;font-size:0.75rem;box-shadow:0 6px 20px rgba(212,175,55,0.4);';
-        finishBtn.textContent = '✦ ' + L('АЯҚТАУ') + ' ✦';
-
-        // Emoji btn
-        var emojiBtn = document.createElement('button');
-        emojiBtn.style.cssText = 'width:40px;height:40px;border-radius:50%;background:rgba(10,5,25,0.9);border:1.5px solid rgba(212,175,55,0.5);color:#d4af37;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-        emojiBtn.innerHTML = ICON('smile', 20);
-
-        ctrl.appendChild(brushBtn);
-        ctrl.appendChild(finishBtn);
-        ctrl.appendChild(emojiBtn);
-        document.body.appendChild(ctrl);
-
-        // Brush popup
-        brushBtn.addEventListener('click', function(e) {
-            var popup = document.getElementById('brush-popup');
-            if (popup) { popup.remove(); return; }
-            popup = document.createElement('div');
-            popup.id = 'brush-popup';
-            var btnR = brushBtn.getBoundingClientRect();
-            popup.style.cssText = 'position:fixed;left:' + (btnR.left - 10) + 'px;bottom:' + (window.innerHeight - btnR.top + 10) + 'px;background:rgba(8,4,20,0.97);border:1px solid rgba(212,175,55,0.4);border-radius:14px;padding:12px 16px;z-index:903;display:flex;flex-direction:column;gap:10px;min-width:180px;';
-            popup.innerHTML =
-                '<div style="color:rgba(212,175,55,0.6);font-size:0.6rem;letter-spacing:3px;font-family:Cinzel,serif;text-align:center;">' + L('ҚАЛЫҢДЫҚ') + '</div>' +
-                '<div style="display:flex;align-items:center;gap:8px;"><input id="bsize" type="range" min="1" max="20" value="3" style="flex:1;accent-color:#d4af37;"><span id="bsize-val" style="color:#d4af37;font-size:0.8rem;min-width:20px;">3</span></div>' +
-                '<div style="color:rgba(212,175,55,0.6);font-size:0.6rem;letter-spacing:3px;font-family:Cinzel,serif;text-align:center;">' + L('ТҮСІ') + '</div>' +
-                '<div id="color-row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"></div>' +
-                '<button id="clear-canvas" style="margin-top:4px;padding:5px 12px;background:transparent;border:1px solid rgba(212,175,55,0.3);border-radius:20px;color:rgba(212,175,55,0.7);font-size:0.65rem;letter-spacing:2px;cursor:pointer;">' + L('ТАЗАЛАУ') + '</button>';
-            document.body.appendChild(popup);
-
-            document.getElementById('bsize').addEventListener('input', function() {
-                brushSize = parseInt(this.value);
-                document.getElementById('bsize-val').textContent = this.value;
-            });
-
-            var colors = ['#f4cf67','#ffffff','#ff5a5a','#50dc78','#60b4ff','#c060ff','#ff9030'];
-            var colorRow = document.getElementById('color-row');
-            colors.forEach(function(cl) {
-                var dot = document.createElement('div');
-                dot.style.cssText = 'width:22px;height:22px;border-radius:50%;background:' + cl + ';cursor:pointer;border:2px solid transparent;transition:all .2s;';
-                dot.addEventListener('click', function() {
-                    brushColor = cl;
-                    colorRow.querySelectorAll('div').forEach(function(d){ d.style.borderColor='transparent'; });
-                    dot.style.borderColor = 'rgba(255,255,255,0.8)';
-                    dot.style.transform   = 'scale(1.2)';
-                });
-                colorRow.appendChild(dot);
-            });
-
-            document.getElementById('clear-canvas').addEventListener('click', function() {
-                while (svg.firstChild) svg.removeChild(svg.firstChild);
-                document.querySelectorAll('.assoc-emoji').forEach(function(e) { e.remove(); });
-                var ep = document.getElementById('brush-popup');
-                if (ep) ep.remove();
-            });
-
-            setTimeout(function() {
-                document.addEventListener('click', function outsideClick(ev) {
-                    var pp = document.getElementById('brush-popup');
-                    if (pp && !pp.contains(ev.target) && ev.target !== brushBtn) {
-                        pp.remove();
-                        document.removeEventListener('click', outsideClick);
-                    }
-                });
-            }, 50);
-        });
-
-        // Finish
-        finishBtn.addEventListener('click', function() {
-            var svgEl   = document.getElementById('assoc-svg');
-            var ctrlEl  = document.getElementById('assoc-controls');
-            saveDrawing(frm, svgEl);
-            document.querySelectorAll('.assoc-emoji').forEach(function(e) { e.remove(); });
-            if (svgEl)  svgEl.style.display  = 'none';
-            if (ctrlEl) ctrlEl.style.display = 'none';
-            showSuccessScreen(frm);
-        });
-
-        // Emoji
-        var emojiList = ['🌟','✨','💫','🔥','⚡','🌙','☀️','🌊','🎯','💎','🧿','⚜️','🔱','🌀','🎭','🦋','🌺','🏔️','🌌','🎆','💡','🗝️','📜','🔮','⚗️','🌿','🦅','🐉','🌹','💜'];
-        var emojiCount = 0;
-        emojiBtn.addEventListener('click', function() {
-            var popup = document.getElementById('emoji-popup');
-            if (popup) { popup.remove(); return; }
-            popup = document.createElement('div');
-            popup.id = 'emoji-popup';
-            var btnR = emojiBtn.getBoundingClientRect();
-            popup.style.cssText = 'position:fixed;left:' + (btnR.left - 10) + 'px;bottom:' + (window.innerHeight - btnR.top + 10) + 'px;background:rgba(8,4,20,0.97);border:1px solid rgba(212,175,55,0.4);border-radius:14px;padding:10px;z-index:903;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:220px;';
-            emojiList.forEach(function(em) {
-                var cell = document.createElement('div');
-                cell.style.cssText = 'font-size:1.4rem;cursor:pointer;text-align:center;padding:3px;border-radius:6px;transition:background .2s;';
-                cell.textContent = em;
-                cell.addEventListener('mouseenter', function(){ this.style.background='rgba(212,175,55,0.15)'; });
-                cell.addEventListener('mouseleave', function(){ this.style.background=''; });
-                cell.addEventListener('click', function() {
-                    placeEmoji(em, emojiCount);
-                    emojiCount++;
-                    popup.remove();
-                });
-                popup.appendChild(cell);
-            });
-            document.body.appendChild(popup);
-            setTimeout(function() {
-                document.addEventListener('click', function outsideEC(ev) {
-                    var pp = document.getElementById('emoji-popup');
-                    if (pp && !pp.contains(ev.target) && ev.target !== emojiBtn) {
-                        pp.remove();
-                        document.removeEventListener('click', outsideEC);
-                    }
-                });
-            }, 50);
-        });
-
-        function placeEmoji(em, idx) {
-            var svgR  = svg.getBoundingClientRect();
-            var cx, cy;
-            if (idx === 0) {
-                cx = svgR.left + svgR.width  / 2;
-                cy = svgR.top  + svgR.height / 2;
-            } else {
-                cx = svgR.left + 40 + Math.random() * (svgR.width  - 80);
-                cy = svgR.top  + 40 + Math.random() * (svgR.height - 80);
-            }
-            var span = document.createElement('div');
-            span.className = 'assoc-emoji';
-            span.textContent = em;
-            var size = idx === 0 ? 120 : 80;
-            span.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;font-size:' + size + 'px;line-height:1;transform:translate(-50%,-50%);cursor:grab;z-index:901;user-select:none;touch-action:none;filter:drop-shadow(0 0 12px rgba(212,175,55,0.5));';
-            document.body.appendChild(span);
-
-            // Drag
-            span.addEventListener('pointerdown', function(de) {
-                var ox = de.clientX - span.getBoundingClientRect().left - span.offsetWidth  / 2;
-                var oy = de.clientY - span.getBoundingClientRect().top  - span.offsetHeight / 2;
-                function move(me) {
-                    span.style.left = (me.clientX - ox) + 'px';
-                    span.style.top  = (me.clientY - oy) + 'px';
-                }
-                function up() {
-                    document.removeEventListener('pointermove', move);
-                    document.removeEventListener('pointerup',   up);
-                }
-                document.addEventListener('pointermove', move);
-                document.addEventListener('pointerup',   up);
-                de.preventDefault();
-            });
-        }
-
-        // Reposition on scroll
-        function repositionSVG() {
-            var fr = document.querySelector('.ornate-frame');
-            if (!fr) return;
-            var rr = fr.getBoundingClientRect();
-            svg.style.left   = (rr.left + 30) + 'px';
-            svg.style.top    = (rr.top  + 30) + 'px';
-            svg.style.width  = (rr.width  - 60) + 'px';
-            svg.style.height = (rr.height - 60) + 'px';
-            ctrl.style.left  = rr.left + 'px';
-            ctrl.style.top   = (rr.bottom + 10) + 'px';
-            ctrl.style.width = rr.width + 'px';
-        }
-        window.addEventListener('scroll', repositionSVG);
-    }
-
-    function showSuccessScreen(frm) {
-        // Fireworks overlay
-        var fw = document.createElement('div');
-        fw.id = 'success-screen';
-        fw.style.cssText = 'position:fixed;inset:0;background:rgba(2,0,8,0.96);z-index:30000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:idCounterIn 0.5s ease forwards;';
-
-        // Particles
-        for (var pi = 0; pi < 40; pi++) {
-            var p = document.createElement('div');
-            var hue = Math.random() > 0.5 ? (40 + Math.random() * 20) : (0 + Math.random() * 360);
-            p.style.cssText = 'position:absolute;width:' + (3+Math.random()*5) + 'px;height:' + (3+Math.random()*5) + 'px;border-radius:50%;background:hsl(' + hue + ',100%,60%);left:' + (10+Math.random()*80) + '%;top:' + (10+Math.random()*80) + '%;--fx:' + ((-50+Math.random()*100)*2) + 'px;--fy:' + ((-50+Math.random()*100)*2) + 'px;animation:idFirework ' + (0.8+Math.random()*1.5) + 's ease-out ' + (Math.random()*1.5) + 's forwards;opacity:0;';
-            fw.appendChild(p);
-        }
-
-        fw.innerHTML +=
-            '<div style="position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.5rem;animation:idHeroIn 0.7s ease 0.3s both;">' +
-                '<div style="font-family:Cinzel,serif;color:#d4af37;font-size:.7rem;letter-spacing:.5em;opacity:.6;">✦ IDEASPELL ✦</div>' +
-                '<div style="font-family:Cinzel,serif;color:#f4cf67;font-size:1.5rem;letter-spacing:.2em;text-shadow:0 0 40px rgba(212,175,55,.6);animation:idHeroPulse 2s ease-in-out infinite;">' + L('ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!') + '</div>' +
-                '<div id="qr-box" style="width:160px;height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;">' +
-                    '<img id="qr-img" style="width:140px;height:140px;border-radius:8px;" alt="QR"/>' +
-                '</div>' +
-                '<div id="seal-info" style="color:#d4af37;font-size:.8rem;letter-spacing:1px;min-height:1.2em;"></div>' +
-                '<div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">' +
-                    '<button id="idea-share-btn" style="padding:.75rem 1.8rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67);border:none;border-radius:25px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:3px;font-size:.72rem;">✦ ' + L('ИДЕЯ АЛМАСУ') + '</button>' +
-                    '<button id="qr-dl-btn" style="padding:.75rem 1.4rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:25px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:600;cursor:pointer;letter-spacing:2px;font-size:.7rem;">' + ICON('download', 14) + ' QR</button>' +
-                '</div>' +
-            '</div>';
-
-        document.body.appendChild(fw);
-
-        // AJAX save
-        var formData = new FormData(frm);
-        fetch(window.location.href, { method:'POST', body:formData, headers:{'X-Requested-With':'XMLHttpRequest'} })
-            .then(function(r){ return r.json(); })
-            .then(function(data) {
-                if (data.status !== 'ok') { showSaveError(fw, data.errors); return; }
-                document.getElementById('qr-img').src = data.qr;
-                document.getElementById('seal-info').textContent = [data.serial, data.date, data.author].join(' · ');
-                document.getElementById('idea-share-btn').addEventListener('click', function() {
-                    window.location.href = data.redirect_url;
-                });
-                document.getElementById('qr-dl-btn').addEventListener('click', function() {
-                    var a = document.createElement('a');
-                    a.href = data.qr;
-                    a.download = 'ideaspell-' + data.serial + '.png';
-                    a.click();
-                });
-            })
-            .catch(function() { showSaveError(fw, [L('Байланыс қатесі. Қайта көріңіз')]); });
-    }
-
-    // Сервер қабылдамаса: себебін көрсетіп, мәтінді жоғалтпай формаға қайтару
-    function showSaveError(screen, errors) {
-        screen.remove();
-        document.body.classList.remove('drawing-step');
-        var frame = document.querySelector('.ornate-frame');
-        frame.style.transform = '';
-        document.querySelector('.card-back-face').style.display = 'none';
-        var box = document.getElementById('form-errors');
-        box.innerHTML = '';
-        (errors || []).forEach(function(text) {
-            var row = document.createElement('div');
-            row.textContent = text;
-            box.appendChild(row);
-        });
-        box.hidden = false;
-        box.scrollIntoView({ block: 'center' });
-    }
-
-}); // DOMContentLoaded
+    layer.spans.forEach(s => { if (s.dataset.bad) s.className = 'bad'; }); line.remove();
+  }
+  const positions = regex => { const set = new Set(), found = []; const chars = [...content.value]; const text = chars.map(c => c.length > 1 ? '□' : c).join('');
+    for (const m of text.matchAll(regex)) { found.push(m[0]); for (let i = m.index; i < m.index + m[0].length; i++) set.add(i); } return { set, found: [...new Set(found)] }; };
+
+  /* ── 5 тексеру. Әрқайсысы true/false қайтарады ── */
+  const checks = [
+    { label: 'Барлық өрістер толтырылған', async run() {
+      const c = chip(L('БАРЛЫҚ ӨРІСТЕР ТЕКСЕРІЛУДЕ')); let ok = true;
+      for (const [el, name] of [[title, 'ТАҚЫРЫП'], [content, 'МАЗМҰН']]) {
+        await wait(350); const full = !!el.value.trim(); ok = ok && full;
+        el.classList.add(full ? 'good-field' : 'bad-field'); c.badge((full ? '✓ ' : '✗ ') + L(name), full);
+      }
+      await wait(500);
+      if (!ok) { c.fail(L('БОС ӨРІСТІ ТОЛТЫРЫҢЫЗ!')); (title.value.trim() ? content : title).focus({ preventScroll: true }); return false; }
+      title.classList.remove('good-field'); content.classList.remove('good-field'); return true;
+    } },
+    { label: 'Кемінде 50 таңба', async run() {
+      const n = content.value.trim().length, ok = n >= TARGET, c = chip(L('СИМВОЛДАР САНЫ ТЕКСЕРІЛУДЕ')), o = overlay();
+      c.row.innerHTML = `<span class="num"></span><span class="bar"><i></i></span>`;
+      const num = c.row.firstChild, bar = c.row.querySelector('i'), steps = Math.min(n, 60);
+      for (let i = 1; i <= steps; i++) {
+        const k = Math.round(n * i / steps); num.textContent = `${k} / ${TARGET}`; bar.style.width = Math.min(100, k / TARGET * 100) + '%';
+        o.spans.slice(Math.round(o.spans.length * (i - 1) / steps), Math.round(o.spans.length * i / steps)).forEach(s => { s.style.color = '#60b4ff'; s.style.textShadow = '0 0 8px rgba(96,180,255,.8)'; });
+        await wait(24);
+      }
+      o.spans.forEach(s => { s.style.color = ok ? GREEN : RED; s.style.textShadow = ''; });
+      if (!ok) { c.fail(L('ТАҢБАЛАР ТЫМ АЗ!')); return false; }
+      num.style.color = GREEN; c.ok(); await wait(500); return true;
+    } },
+    { label: 'Артық таңбалар жоқ', async run() {
+      const bad = positions(/[!@#$%^&*()+=_-]{2,}/g), c = chip(L('АРТЫҚ ТАҢБАЛАР ТЕКСЕРІЛУДЕ')), o = overlay(bad.set);
+      await sweep(o, 'rgba(240,220,160,.94)');
+      if (bad.found.length) { c.fail(`${L('ҚАТЕ СИМВОЛ')}: ${bad.found.slice(0, 4).join(' ')} — ${L('ӨШІРУ КЕРЕК')}!`); return false; }
+      c.ok(L('Артық таңбалар жоқ')); await wait(450); return true;
+    } },
+    { label: 'Мәтін бір тілде жазылған', async run() {
+      const t = title.value + ' ' + content.value, kaz = /[әіңғүұқөһ]/i.test(t), cyr = /[\u0400-\u04FF]/.test(t), lat = /[a-z]{3,}/i.test(t), mixed = cyr && lat;
+      const c = chip(L('ТІЛ ТЕКСЕРІЛУДЕ')), o = overlay(mixed ? positions(/[a-z]{3,}/gi).set : null);
+      for (const [on, name] of [[kaz, 'ҚАЗАҚША'], [cyr && !kaz, 'ОРЫСША'], [lat, 'АҒЫЛШЫНША'], [!cyr && !lat, 'БЕЛГІСІЗ']]) if (on) { await wait(320); c.badge(L(name), !mixed); }
+      o.spans.forEach(s => { if (s.dataset.bad) s.className = 'bad'; else s.style.color = mixed ? 'rgba(240,220,160,.6)' : '#8fd0ff'; });
+      await wait(550);
+      if (mixed) { c.fail(L('МӘТІН АРАЛАС ТІЛДЕ ЖАЗЫЛҒАН!')); return false; }
+      c.ok(L('ТІЛ ДҰРЫС АНЫҚТАЛДЫ')); await wait(450); return true;
+    } },
+    { label: 'Сөздер дұрыс жазылған', async run() {
+      const bad = positions(/([a-z\u0400-\u04FF])\1{3,}/gi), c = chip(L('СӨЗДЕР ТЕКСЕРІЛУДЕ')), o = overlay(bad.set);
+      await sweep(o, GREEN);
+      if (bad.found.length) { c.fail(`${L('ҚАЙТАЛАНҒАН ӘРІП')}: ${bad.found.slice(0, 3).map(w => w.slice(0, 8)).join(', ')}`); return false; }
+      c.ok(L('Сөздер дұрыс жазылған')); await wait(450); return true;
+    } }
+  ];
+  let running = false;
+  async function runCheck() {
+    if (running) return;
+    running = true; $('checkBtn').disabled = true; clearMarks();
+    scrollTo({ top: 0, behavior: 'smooth' });
+    title.readOnly = content.readOnly = true; let ok = true;
+    for (const check of checks) { if (!(await check.run())) { ok = false; break; } }
+    title.readOnly = content.readOnly = false; running = false; $('checkBtn').disabled = false;
+    if (ok) { clearMarks(); showModal(); }
+  }
+  // Қате белгісі пайдаланушы мәтінді түзете бастағанша тұрады
+  [title, content].forEach(e => ['pointerdown', 'input'].forEach(ev => e.addEventListener(ev, () => { if (!running) clearMarks(); })));
+
+  function showModal() {
+    const m = document.createElement('div'); m.id = 'check-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = `<div><header><small>✦ IDEASPELL ✦</small>${L('ТЕКСЕРУДЕН ӨТТІ')}</header>${checks.map((c, i) => `<div class="r" style="animation-delay:${.15 + i * .16}s"><i>✦</i>${L(c.label)}<em>${L('ӨТТІ')}</em></div>`).join('')}<footer><button type="button" class="gbtn">✦ ${L('ЖІБЕРУ')} ✦</button></footer></div>`;
+    const btn = m.querySelector('button'); btn.onclick = () => { m.remove(); flip(); };
+    document.body.append(m); btn.focus({ preventScroll: true });
+  }
+
+  /* ── Заклинание ── */
+  const setSpells = open => $('spOverlay').classList.toggle('open', open);
+  $('zaklBtn').onclick = () => { setSpells(true); $('spAnon').focus(); };
+  $('spClose').onclick = () => setSpells(false);
+  $('spOverlay').onclick = e => { if (e.target.id === 'spOverlay') setSpells(false); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') setSpells(false); });
+  const plain = content.placeholder;
+  $('spAnon').onclick = () => {
+    const on = $('h-spell').value !== 'anonymous'; $('h-spell').value = on ? 'anonymous' : '';
+    $('spAnon').classList.toggle('sel', on); $('zaklBtn').classList.toggle('on', on);
+    $('spell-bg-overlay').classList.toggle('active', on); $('fog').classList.toggle('active', on);
+    $('cardScene').classList.toggle('zone-shadow-active', on); content.classList.toggle('sp-shadow', on);
+    content.placeholder = on ? L('Тұлғаңыз көлеңкеге сіңді…') : plain; setSpells(false);
+  };
+
+  /* ── Карта айналады: ассоциация салу ── */
+  function flip() {
+    $('cardFlipper').classList.add('flipped'); $('cardFront').inert = true; $('cardBack').inert = false;
+    $('hd-title').textContent = L('ИДЕЯ АССОЦИАЦИЯСЫН САЛ'); $('hd-sub').textContent = L('ИДЕЯНЫ СУРЕТПЕН БАЙЛА');
+    ['checkBtn', 'zaklBtn'].forEach(i => { $(i).hidden = true; }); ['brushBtn', 'finishBtn', 'emoBtn'].forEach(i => { $(i).hidden = false; });
+  }
+  function unflip() {
+    $('cardFlipper').classList.remove('flipped'); $('cardFront').inert = false; $('cardBack').inert = true;
+    $('hd-title').textContent = L('ИДЕЯНЫ ЖАЗ'); $('hd-sub').textContent = L('ЖАҢА ИДЕЯ ТІРКЕУ');
+    ['checkBtn', 'zaklBtn'].forEach(i => { $(i).hidden = false; }); ['brushBtn', 'finishBtn', 'emoBtn', 'emoPanel', 'brushPanel'].forEach(i => { $(i).hidden = true; });
+  }
+  const svg = $('drawSvg'); let path = null, color = GOLD, width = 4;
+  const point = e => { const r = svg.getBoundingClientRect(); return Math.round(e.clientX - r.left) + ' ' + Math.round(e.clientY - r.top); };
+  svg.addEventListener('pointerdown', e => {
+    e.preventDefault(); svg.setPointerCapture(e.pointerId); const p = point(e);
+    path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [k, v] of Object.entries({ fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: `M ${p} L ${p}` })) path.setAttribute(k, v);
+    svg.append(path);
+  });
+  svg.addEventListener('pointermove', e => { if (path) path.setAttribute('d', path.getAttribute('d') + ' L ' + point(e)); });
+  ['pointerup', 'pointercancel'].forEach(ev => svg.addEventListener(ev, () => { path = null; }));
+
+  const LAYOUT = [[[50,50]], [[32,45],[68,55]], [[50,28],[28,66],[72,66]], [[30,30],[70,30],[27,70],[73,70]], [[50,20],[20,45],[80,45],[30,76],[70,76]]], SIZES = [180, 130, 110, 90, 80];
+  let emos = [];
+  function drawEmos() {
+    const scale = Math.min(1, $('emoCenter').clientWidth / 700);
+    $('emoCenter').replaceChildren(...emos.map((e, i) => { const [x, y] = LAYOUT[emos.length - 1][i], s = document.createElement('span'); s.textContent = e; s.style.left = x + '%'; s.style.top = y + '%'; s.style.fontSize = Math.round(SIZES[emos.length - 1] * scale) + 'px'; return s; }));
+    document.querySelectorAll('#emoPanel button[data-e]').forEach(b => b.classList.toggle('on', emos.includes(b.dataset.e)));
+  }
+  '⭐ ✨ 🔥 ⚡ 🌙 ☀️ 🌊 💎 🔮 ⚜️ 🌸 🦋 🌺 ⛰️ 🧿 🔱 🌀 🌿 🦅 ❤️ 💜 🌹 💡 🎯'.split(' ').forEach(e => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.dataset.e = e;
+    b.onclick = () => { emos = emos.includes(e) ? emos.filter(x => x !== e) : emos.length < 5 ? [...emos, e] : emos; drawEmos(); }; $('emoPanel').append(b);
+  });
+  const wipe = document.createElement('button'); wipe.type = 'button'; wipe.className = 'wide'; wipe.textContent = '✕ ' + L('ТАЗАЛАУ'); wipe.onclick = () => { emos = []; drawEmos(); }; $('emoPanel').append(wipe);
+
+  $('brushPanel').innerHTML = `<div>${L('ҚАЛЫҢДЫҚ')}</div><input type="range" min="1" max="20" value="4" aria-label="${L('ҚАЛЫҢДЫҚ')}"><div>${L('ТҮСІ')}</div><div class="dots"></div><button type="button" class="btn">✕ ${L('ТАЗАЛАУ')}</button>`;
+  $('brushPanel').querySelector('input').oninput = e => { width = +e.target.value; };
+  $('brushPanel').querySelector('.btn').onclick = () => svg.replaceChildren();
+  [GOLD, '#ffffff', '#ff4444', '#44ff88', '#4488ff', '#ff44ff', '#000000'].forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', c); if (!i) b.className = 'on';
+    b.onclick = () => { color = c; $('brushPanel').querySelectorAll('.dots button').forEach(x => x.classList.toggle('on', x === b)); }; $('brushPanel').querySelector('.dots').append(b);
+  });
+  const toggle = (a, b) => { $(a).hidden = !$(a).hidden; $(b).hidden = true; };
+  $('emoBtn').onclick = () => toggle('emoPanel', 'brushPanel'); $('brushBtn').onclick = () => toggle('brushPanel', 'emoPanel');
+
+  /* ── АЯҚТАУ: сақтау және QR ── */
+  function saveDrawing() {
+    const w = Math.round(svg.clientWidth || svg.getBoundingClientRect().width), h = Math.round(svg.clientHeight || svg.getBoundingClientRect().height);
+    $('h-draw').value = JSON.stringify({ w, h,
+      paths: [...svg.querySelectorAll('path')].map(p => ({ d: p.getAttribute('d'), c: p.getAttribute('stroke'), w: p.getAttribute('stroke-width') })),
+      emoji: [...$('emoCenter').children].map(s => ({ t: s.textContent, x: parseFloat(s.style.left) * w / 100, y: parseFloat(s.style.top) * h / 100, s: parseInt(s.style.fontSize, 10) })) });
+  }
+  let sending = false;
+  $('finishBtn').onclick = async () => {
+    if (sending) return;
+    sending = true; saveDrawing();
+    const data = await fetch(location.href, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(r => r.json()).catch(() => ({ errors: [L('Байланыс қатесі. Қайта көріңіз')] }));
+    sending = false;
+    if (data.status !== 'ok') { unflip(); scrollTo({ top: 0, behavior: 'smooth' }); chip('').fail((data.errors || []).join(' · ')); return; }
+    const s = document.createElement('div'); s.id = 'success';
+    s.innerHTML = `<canvas></canvas><small style="letter-spacing:6px;color:#d4af37">✦ IDEASPELL ✦</small><h1 class="hd-title">${L('ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!')}</h1><img alt="QR"><div style="color:#d4af37"></div><div class="row mid"><button type="button" class="gbtn" id="goExchange">✦ ${L('ИДЕЯ АЛМАСУ')}</button><a class="btn" id="qrDl">${icon('download', 16)} QR</a></div>`;
+    s.querySelector('img').src = data.qr; s.querySelector('img + div').textContent = [data.serial, data.date, data.author].join(' · ');
+    s.querySelector('#qrDl').href = data.qr; s.querySelector('#qrDl').download = `ideaspell-${data.serial}.png`;
+    s.querySelector('#goExchange').onclick = () => { location.href = data.redirect_url; };
+    document.body.append(s); s.querySelector('#goExchange').focus();
+    startFireworks(s.querySelector('canvas'));
+  };
+  $('checkBtn').onclick = runCheck;
+  form.addEventListener('submit', e => { e.preventDefault(); if (!$('checkBtn').hidden) runCheck(); });
+  const count = () => { $('ctr').textContent = content.value.length + ' / 5000'; };
+  content.addEventListener('input', count); count();
+})();

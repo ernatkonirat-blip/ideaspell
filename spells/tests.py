@@ -33,8 +33,8 @@ class IdeaSpellTests(TestCase):
         return self.client.post(reverse('exchange_pick', args=[0])).json()
 
     def prepare(self):
-        self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнатып, телефон қуаттау')
-        self.write('berik', 'Кітап сөресі', 'Әр кіреберіске ортақ кітап сөресін қою керек')
+        self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнатып, телефон қуаттайтын орын жасау')
+        self.write('berik', 'Кітап сөресі', 'Әр кіреберіске ортақ кітап сөресін қойып, көршілер алмасуы керек')
         self.draw('berik')
         return Idea.objects.get(title='Күн батареясы')
 
@@ -50,28 +50,31 @@ class IdeaSpellTests(TestCase):
         self.assertEqual(self.client.post(reverse('register'), data).status_code, 400)
 
     def test_checks(self):
-        self.assertEqual(check_text('Масштаб', 'Қаланы масштабтау туралы ұзақ ой'), [])
+        long = 'Қаланы масштабтау туралы ұзақ ой, ол елу таңбадан асып тұруы керек'
+        self.assertEqual(check_text('Масштаб', long), [])
         self.assertEqual(find_bad_words('масштаб'), [])
         self.assertEqual(find_bad_words('сен ақымақ!'), ['ақымақ'])
-        self.assertTrue(check_text('Қысқа', 'ой'))
-        self.assertTrue(check_text('Идея', 'Өте жақсы идея!!!! осындай болады'))
-        self.assertTrue(check_text('Идея', 'қазақша сөз и это объект другой'))
+        self.assertTrue(check_text('Қысқа', 'елу таңбаға жетпейтін мәтін'))
+        self.assertTrue(check_text('Идея', long + '!!'))
+        self.assertEqual(check_text('Идея', long + ' и это объект другой'), [])  # қазақша мен орысша аралас бола береді
+        self.assertTrue(check_text('Идея', long + ' with english'))
+        self.assertTrue(check_text('Идея', long + ' өөөөте'))
 
     def test_create_makes_sealed_idea_with_qr(self):
-        data = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек').json()
+        data = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек, телефон тегін қуатталады').json()
         self.assertTrue(data['qr'].startswith('data:image/png;base64,'))
         idea = Idea.objects.get(pk=data['id'])
         self.assertEqual((idea.serial_number, idea.status, idea.versions.count()), ('ID-0001', 'in_pool', 1))
 
     def test_plagiarism_and_bad_words_rejected(self):
-        self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек')
-        r = self.write('berik', 'Менің ойым', 'аялдамаға  күн батареясын орнату керек!')
+        self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек, телефон тегін қуатталады')
+        r = self.write('berik', 'Менің ойым', 'аялдамаға  күн батареясын орнату керек, телефон тегін қуатталады.')
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(self.write('berik', 'Ой', 'Мынау бір ақымақ нәрсе туралы ой').status_code, 400)
+        self.assertEqual(self.write('berik', 'Ой', 'Мынау бір ақымақ нәрсе туралы жазылған ұзақ ой, елу таңбадан асады').status_code, 400)
         self.assertEqual(Idea.objects.count(), 1)
 
     def test_must_give_before_receiving(self):
-        self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек')
+        self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек, телефон тегін қуатталады')
         self.as_user('berik')
         self.assertEqual(self.client.get(reverse('exchange')).context['state'], 'need_idea')
         self.assertEqual(self.client.post(reverse('exchange_pick', args=[0])).status_code, 409)
@@ -109,7 +112,7 @@ class IdeaSpellTests(TestCase):
         self.assertTrue(version.changes['attachment'].startswith('idea_attachments/'))
         self.assertNotIn('evil', version.changes['attachment'])
         # Дамытқан адам идеяны ала алмайды
-        self.write('berik', 'Екінші ой', 'Мектепке робототехника үйірмесін ашу жоспары')
+        self.write('berik', 'Екінші ой', 'Мектепке робототехника үйірмесін ашып, робот құрастыруды үйрету жоспары')
         self.assertEqual(self.client.get(reverse('exchange')).context['state'], 'empty')
         # Автор анонимнің атын көрмейді
         self.as_user('aida')
@@ -119,7 +122,7 @@ class IdeaSpellTests(TestCase):
     def test_original_text_stays_protected_after_development(self):
         idea = self.prepare()
         old = idea.content
-        self.client.post(reverse('modify_idea', args=[idea.pk]), {'content': 'Мүлдем басқа мәтін жазылды осы жерге'})
+        self.client.post(reverse('modify_idea', args=[idea.pk]), {'content': 'Мүлдем басқа мәтін жазылды осы жерге, елу таңбадан да асып тұр'})
         self.assertEqual(self.write('dana', 'Көшірме', old).status_code, 400)
 
     def test_dangerous_attachment_rejected(self):
@@ -136,7 +139,7 @@ class IdeaSpellTests(TestCase):
         self.assertEqual(self.client.post(reverse('accept_idea', args=[idea.pk])).status_code, 404)
 
     def test_anonymous_idea_hides_author(self):
-        data = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек', spell='anonymous').json()
+        data = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек, телефон тегін қуатталады', spell='anonymous').json()
         self.client.logout()
         page = self.client.get(reverse('idea_proof', args=[data['id']]))
         self.assertEqual(page.status_code, 200)
@@ -145,7 +148,7 @@ class IdeaSpellTests(TestCase):
     def test_drawing_is_sanitized(self):
         bad = json.dumps({'w': 10, 'h': 10, 'paths': [{'d': 'M 1 1 L 2 2', 'c': '#ffffff', 'w': 3},
                                                       {'d': '"><script>', 'c': '#ffffff', 'w': 3}]})
-        pk = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек', drawing=bad).json()['id']
+        pk = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек, телефон тегін қуатталады', drawing=bad).json()['id']
         self.assertEqual(len(Idea.objects.get(pk=pk).drawing['paths']), 1)
 
     def test_capsule_hidden_until_time(self):
@@ -158,14 +161,14 @@ class IdeaSpellTests(TestCase):
         self.assertContains(self.client.get(reverse('my_ideas')), 'Құпия ой')
 
     def test_proof_pdf(self):
-        pk = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек').json()['id']
+        pk = self.write('aida', 'Күн батареясы', 'Аялдамаға күн батареясын орнату керек, телефон тегін қуатталады').json()['id']
         self.assertTrue(self.client.get(reverse('idea_proof_pdf', args=[pk])).content.startswith(b'%PDF'))
 
     def test_all_pages_in_three_languages(self):
         idea = self.prepare()
         for lang in ('kk', 'ru', 'en'):
             self.client.post(reverse('set_language'), {'language': lang, 'next': '/'})
-            for name in ('main', 'time_cards', 'rules', 'profile', 'create_idea', 'my_ideas', 'exchange_list',
+            for name in ('main', 'rules', 'profile', 'create_idea', 'my_ideas', 'exchange_list',
                          'notifications'):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200, (lang, name))
             for name in ('receive_idea', 'modify_idea', 'idea_history', 'idea_proof'):

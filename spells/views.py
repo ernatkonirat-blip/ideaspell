@@ -216,14 +216,8 @@ def main(request):
     return render(request, 'spells/main.html', {
         'ideas_count': Idea.objects.filter(original_author=request.user).count(),
         'exchanges_count': Exchange.objects.filter(receiver=request.user).exclude(status='pending').count(),
-        'pool_count': Idea.objects.filter(status='in_pool').count(),
         'quote': random.choice(get_quotes()),
     })
-
-
-@login_required
-def time_cards(request):
-    return render(request, 'spells/time_cards.html')
 
 
 def rules(request):
@@ -390,8 +384,9 @@ def reject_idea(request, pk):
 def modify_idea(request, pk):
     item = pending_idea(request.user, pk)
     idea = item.idea
+    versions = idea.versions.select_related('modified_by')
     if request.method != 'POST':
-        return render(request, 'spells/modify_idea.html', {'idea': idea})
+        return render(request, 'spells/modify_idea.html', {'idea': idea, 'versions': versions})
 
     content = request.POST.get('content', '').replace('\r\n', '\n').strip()[:5000]
     commit = request.POST.get('commit_message', '').strip()[:200]
@@ -419,7 +414,8 @@ def modify_idea(request, pk):
     if errors:
         for error in errors:
             messages.error(request, error)
-        return render(request, 'spells/modify_idea.html', {'idea': idea, 'draft': content, 'commit': commit}, status=400)
+        return render(request, 'spells/modify_idea.html', {
+            'idea': idea, 'versions': versions, 'draft': content, 'commit': commit}, status=400)
 
     with transaction.atomic():
         last = idea.versions.order_by('-version_number').first()

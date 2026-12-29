@@ -8,7 +8,6 @@ urlpatterns = [
     path('login/', views.user_login, name='login'),
     path('logout/', views.user_logout, name='logout'),
     path('main/', views.main, name='main'),
-    path('time/', views.time_cards, name='time_cards'),
     path('rules/', views.rules, name='rules'),
     path('profile/', views.profile, name='profile'),
     path('create/', views.create_idea, name='create_idea'),

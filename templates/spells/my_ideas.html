@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% load i18n spells_ui %}
 {% block title %}{% trans 'Менің идеяларым' %} — IdeaSpell{% endblock %}
 {% block content %}
-<h1>{% trans 'Менің идеяларым' %}</h1>
+<h1 class="hd-title">{% trans 'Менің идеяларым' %}</h1>
 <div class="row mid"><a class="btn main" href="{% url 'create_idea' %}">{% icon 'feather' %}{% trans 'Идея жазу' %}</a><a class="btn" href="{% url 'exchange' %}">{% icon 'repeat' %}{% trans 'Идея алмасу' %}</a></div>
 {% if changed_ideas %}<h2>{% trans 'Дамытылған идеяларым' %}</h2><div class="grid">{% for idea in changed_ideas %}{% include 'spells/_card.html' %}{% endfor %}</div>{% endif %}
 <h2>{% trans 'Мен жазған идеялар' %}</h2>

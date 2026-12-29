@@ -44,6 +44,7 @@
       const li = document.createElement('li'), b = document.createElement('b');
       b.textContent = n.label; li.append(b, ' — ' + n.text); return li;
     }));
+    document.getElementById('cc').textContent = notes.length;
     form.elements.comments_json.value = JSON.stringify(notes.map(({ word, text }) => ({ word, text })));
   }
 
@@ -55,7 +56,7 @@
     current = { word: +el.dataset.i, label: el.textContent };
     document.getElementById('noteWord').textContent = '✦ ' + el.textContent;
     noteText.value = (notes.find(n => n.word === current.word) || { text: '' }).text;
-    dlg.returnValue = ''; dlg.showModal();
+    noting(false); dlg.returnValue = ''; dlg.showModal();
   });
   dlg.addEventListener('close', () => {
     if (dlg.returnValue !== 'ok') return;
@@ -64,7 +65,20 @@
     render();
   });
 
-  // Анонимос заклинаниесі
+  // SPELL NOTE: сөз таңдау режимі
+  const noteBtn = document.getElementById('note-btn');
+  function noting(on) { document.body.classList.toggle('noting', on); noteBtn.setAttribute('aria-pressed', on); if (on) preview.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  noteBtn.addEventListener('click', () => noting(!document.body.classList.contains('noting')));
+
+  // Файлды сүйреп әкелу
+  const drop = document.getElementById('fdr'), file = document.getElementById('fin'), hint = document.getElementById('fht'), empty = hint.textContent;
+  file.addEventListener('change', () => { hint.textContent = file.files.length ? file.files[0].name : empty; });
+  ['dragover', 'dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.toggle('over', ev === 'dragover');
+    if (ev === 'drop' && e.dataTransfer.files.length) { file.files = e.dataTransfer.files; file.dispatchEvent(new Event('change')); }
+  }));
+
+  // Жасырын заклинание
   const spellBtn = document.getElementById('spell-btn');
   spellBtn.addEventListener('click', () => {
     const on = form.elements.is_anonymous.value !== '1';
@@ -72,6 +86,7 @@
     spellBtn.classList.toggle('on', on); spellBtn.setAttribute('aria-pressed', on);
     document.body.classList.toggle('spelled', on);
     document.getElementById('anon-badge').hidden = !on;
+    const who = document.getElementById('who'); who.textContent = on ? who.dataset.anon : who.dataset.name;
     if (!on) return;
     const rain = document.getElementById('rune-rain'), signs = 'ᚠᚢᚦᚨᚱᚲ✦◈✧';
     for (let i = 0; i < 40; i++) {

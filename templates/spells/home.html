@@ -1,79 +1,40 @@
 {% extends 'base.html' %}{% load static i18n spells_ui %}
 {% block extra_css %}<style>
-body{overflow-x:hidden}
+#lang-switcher{top:12px}.home-logo{position:fixed;top:10px;left:22px;z-index:500;display:flex;align-items:center;gap:.8rem;font:600 1.05rem 'Cinzel',serif;letter-spacing:5px;color:#e5bd45}.home-logo img{height:48px;filter:drop-shadow(0 0 8px rgba(201,162,39,.6))}
 #canvas{position:fixed;inset:0;z-index:-1}
-.scene{position:relative;display:grid;place-items:center;min-height:calc(100vh - 62px);padding:2rem 1rem;overflow:hidden}
-.crystal-bg{position:absolute;left:50%;top:50%;width:600px;height:600px;transform:translate(-50%,-50%);pointer-events:none}
+.scene{position:relative;display:grid;place-items:center;min-height:100vh;padding:84px 1rem 2rem;overflow:hidden}
+.crystal-bg{position:absolute;left:50%;top:50%;width:600px;height:600px;transform:translate(-50%,-50%) scale(1.25);pointer-events:none}
 .magic-circle{position:absolute;top:50%;left:50%;border:3px solid;border-radius:50%;opacity:.6}
 .circle-outer{width:560px;height:560px;border-color:rgba(255,140,0,.8);animation:cw 20s linear infinite}
 .circle-middle{width:440px;height:440px;border-color:rgba(255,215,0,.7);border-style:dashed;animation:ccw 15s linear infinite}
 .circle-inner{width:300px;height:300px;border-color:rgba(255,165,0,.9);border-width:4px;animation:cw 10s linear infinite}
 @keyframes cw{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes ccw{from{transform:translate(-50%,-50%) rotate(360deg)}to{transform:translate(-50%,-50%) rotate(0)}}
-.runes{position:absolute;top:50%;left:50%;width:1px;height:1px}
-.runes-outer{animation:cw 18s linear infinite}.runes-middle{animation:ccw 12s linear infinite}
+.runes{position:absolute;top:50%;left:50%;width:1px;height:1px}.runes-outer{animation:cw 18s linear infinite}.runes-middle{animation:ccw 12s linear infinite}
 .rune{position:absolute;left:0;top:0;font-size:2rem;color:#ffd700;text-shadow:0 0 20px rgba(255,215,0,.8);transform:translate(-50%,-50%) rotate(calc(var(--i)*var(--step))) translateY(var(--r))}
 .runes-outer .rune{--step:45deg;--r:-250px}.runes-middle .rune{--step:60deg;--r:-188px}
 .center-glow{position:absolute;inset:225px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,0,.8),rgba(255,140,0,.4) 50%,transparent)}
-.login-form{position:relative;width:min(430px,100%);padding:2rem;border-radius:18px;border:1px solid rgba(255,215,0,.45);background:rgba(8,5,18,.82);backdrop-filter:blur(14px);box-shadow:0 0 60px rgba(255,165,0,.22)}
-.login-form .two{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
-.login-form .btn{width:100%}.link{border:0;background:none;color:var(--gold-l);text-decoration:underline;cursor:pointer;padding:.4rem}
+.seal-wrap{position:relative;width:min(450px,100%);padding:14px}
+.seal-corner{position:absolute;width:64px;height:64px;border:2px solid #d4af37;filter:drop-shadow(0 0 6px rgba(212,175,55,.6))}.tl{left:0;top:0;border-width:2px 0 0 2px}.tr{right:0;top:0;border-width:2px 2px 0 0}.bl{left:0;bottom:0;border-width:0 0 2px 2px}.br{right:0;bottom:0;border-width:0 2px 2px 0}
+.seal-wrap .card{padding:2rem;border:1px solid rgba(201,162,39,.45);background:rgba(8,5,18,.86);backdrop-filter:blur(14px);box-shadow:0 0 60px rgba(201,162,39,.2)}
+.card .two{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}.card .btn{width:100%}.link{border:0;background:none;color:var(--gold-l);text-decoration:underline;cursor:pointer;padding:.4rem}
+@media(max-width:560px){.home-logo span{display:none}}
 </style>{% endblock %}
+{% block nav %}<div class="home-logo"><img src="{% static 'images/logo.png' %}" alt=""><span>IDEASPELL</span></div>{% endblock %}
 {% block wrap %}scene{% endblock %}{% block messages %}{% endblock %}
-{% block content %}
-<canvas id="canvas"></canvas>
-<div class="crystal-bg" aria-hidden="true">
-<div class="magic-circle circle-outer"></div><div class="magic-circle circle-middle"></div><div class="magic-circle circle-inner"></div>
-<div class="runes runes-outer">{% for r in '✶✦◈⬢✧◇⬡✦' %}<span class="rune" style="--i:{{ forloop.counter0 }}">{{ r }}</span>{% endfor %}</div>
-<div class="runes runes-middle">{% for r in '◆⬟◈✧⬣◇' %}<span class="rune" style="--i:{{ forloop.counter0 }}">{{ r }}</span>{% endfor %}</div>
-<div class="center-glow"></div></div>
-<div class="login-form">
+{% block content %}<canvas id="canvas"></canvas>
+<div class="crystal-bg" aria-hidden="true"><div class="magic-circle circle-outer"></div><div class="magic-circle circle-middle"></div><div class="magic-circle circle-inner"></div>
+<div class="runes runes-outer">{% for r in '✶✦◈⬢✧◇⬡✦' %}<span class="rune" style="--i:{{ forloop.counter0 }}">{{ r }}</span>{% endfor %}</div><div class="runes runes-middle">{% for r in '◆⬟◈✧⬣◇' %}<span class="rune" style="--i:{{ forloop.counter0 }}">{{ r }}</span>{% endfor %}</div><div class="center-glow"></div></div>
+<div class="seal-wrap"><div class="seal-corner tl"></div><div class="seal-corner tr"></div><div class="seal-corner bl"></div><div class="seal-corner br"></div><div class="card">
 {% for message in messages %}<div class="msg {{ message.tags }}" role="alert">{{ message }}</div>{% endfor %}
-<div id="loginForm"{% if show_register %} hidden{% endif %}><h1>{% trans 'Кіру' %}</h1>
-<form method="post" action="{% url 'login' %}">{% csrf_token %}
-<label>{% trans 'Ник' %}<input class="field" name="username" autocomplete="username" required></label>
-<label>{% trans 'Құпия сөз' %}<input class="field" type="password" name="password" autocomplete="current-password" required></label>
-<button class="btn main">{% trans 'Кіру' %}</button></form>
+<div id="loginForm"{% if show_register %} hidden{% endif %}><h1>{% trans 'Кіру' %}</h1><form method="post" action="{% url 'login' %}">{% csrf_token %}
+<label>{% trans 'Ник' %}<input class="field" name="username" autocomplete="username" required></label><label>{% trans 'Құпия сөз' %}<input class="field" type="password" name="password" autocomplete="current-password" required></label><button class="btn main">{% trans 'Кіру' %}</button></form>
 <p class="center">{% trans 'Аккаунт жоқ па?' %} <button class="link" type="button" data-show="registerForm">{% trans 'Тіркелу' %}</button></p></div>
-<div id="registerForm"{% if not show_register %} hidden{% endif %}><h1>{% trans 'Тіркелу' %}</h1>
-<form method="post" action="{% url 'register' %}">{% csrf_token %}
-<div class="two"><label>{% trans 'Аты' %}<input class="field" name="first_name" value="{{ form.first_name }}" autocomplete="given-name" required></label>
-<label>{% trans 'Жөні' %}<input class="field" name="last_name" value="{{ form.last_name }}" autocomplete="family-name" required></label></div>
+<div id="registerForm"{% if not show_register %} hidden{% endif %}><h1>{% trans 'Тіркелу' %}</h1><form method="post" action="{% url 'register' %}">{% csrf_token %}
+<div class="two"><label>{% trans 'Аты' %}<input class="field" name="first_name" value="{{ form.first_name }}" autocomplete="given-name" required></label><label>{% trans 'Жөні' %}<input class="field" name="last_name" value="{{ form.last_name }}" autocomplete="family-name" required></label></div>
 <label>{% trans 'Ник' %}<input class="field" name="nickname" value="{{ form.nickname }}" autocomplete="username" minlength="3" maxlength="50" required></label>
-<div class="two"><label>{% trans 'Туған күні' %}<input class="field" type="date" name="birthdate" value="{{ form.birthdate }}" autocomplete="bday"></label>
-<label>{% trans 'Кәсібі' %}<input class="field" name="profession" value="{{ form.profession }}"></label></div>
+<div class="two"><label>{% trans 'Туған күні' %}<input class="field" type="date" name="birthdate" value="{{ form.birthdate }}" autocomplete="bday"></label><label>{% trans 'Кәсібі' %}<input class="field" name="profession" value="{{ form.profession }}"></label></div>
 <label>{% trans 'Телефон' %}<input class="field" type="tel" name="phone" value="{{ form.phone }}" autocomplete="tel"></label>
-<div class="two"><label>{% trans 'Құпия сөз' %}<input class="field" type="password" name="password" autocomplete="new-password" minlength="6" required></label>
-<label>{% trans 'Қайталаңыз' %}<input class="field" type="password" name="password2" autocomplete="new-password" minlength="6" required></label></div>
-<button class="btn main">{% trans 'Тіркелу' %}</button></form>
-<p class="center">{% trans 'Аккаунт бар ма?' %} <button class="link" type="button" data-show="loginForm">{% trans 'Кіру' %}</button></p></div>
-</div>{% endblock %}
-{% block extra_js %}<script>
-document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => {
-  for (const id of ['loginForm', 'registerForm']) document.getElementById(id).hidden = id !== b.dataset.show;
-}));
-// Көтерілетін ұшқындар
-const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
-const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
-size(); addEventListener('resize', size);
-class Particle {
-  constructor() { this.reset(); this.y = Math.random() * canvas.height; }
-  reset() {
-    this.x = Math.random() * canvas.width; this.y = canvas.height + 20; this.size = Math.random() * 3 + 1;
-    this.speedY = -(Math.random() * 1.2 + .5); this.speedX = (Math.random() - .5) * .6;
-    this.opacity = Math.random() * .8 + .2; this.hue = 35 + Math.random() * 20;
-  }
-  step() {
-    this.y += this.speedY; this.x += this.speedX; this.opacity -= .002;
-    if (this.y < -20 || this.opacity <= 0) this.reset();
-    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-    ctx.fillStyle = `hsla(${this.hue},100%,55%,${this.opacity})`; ctx.fill();
-  }
-}
-const particles = Array.from({ length: 120 }, () => new Particle());
-(function animate() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  particles.forEach(p => p.step());
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(animate);
-})();
-</script>{% endblock %}
+<div class="two"><label>{% trans 'Құпия сөз' %}<input class="field" type="password" name="password" autocomplete="new-password" minlength="6" required></label><label>{% trans 'Қайталаңыз' %}<input class="field" type="password" name="password2" autocomplete="new-password" minlength="6" required></label></div>
+<button class="btn main">{% trans 'Тіркелу' %}</button></form><p class="center">{% trans 'Аккаунт бар ма?' %} <button class="link" type="button" data-show="loginForm">{% trans 'Кіру' %}</button></p></div></div></div>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/embers.js' %}"></script>{% endblock %}
