@@ -2,6 +2,8 @@
 
 Веб-платформа в магическом стиле, где идеи оформляются как «заклинания»: проверяются, получают QR-код и свидетельство, а затем развиваются по версиям.
 
+Видео и подробное описание: [portfolio.mindrelay.tech/p/ideaspell](https://portfolio.mindrelay.tech/p/ideaspell)
+
 **Стек:** Python · Django 5.2 · SQLite · HTML / CSS / JavaScript
 
 ![Главная](docs/screenshots/main.jpg)
@@ -17,11 +19,15 @@
 
 Заклинание «Теневая личность» скрывает имя автора. Страница создания идеи переведена на казахский, русский и английский.
 
-| Новая идея | Ассоциация |
+| Проверка | Ассоциация |
 |---|---|
-| ![](docs/screenshots/create.jpg) | ![](docs/screenshots/back.jpg) |
-| **Развитие** | **Доска эволюции** |
-| ![](docs/screenshots/modify.jpg) | ![](docs/screenshots/board1.jpg) |
+| ![](docs/screenshots/check.jpg) | ![](docs/screenshots/association.jpg) |
+| **QR-печать** | **Развитие** |
+| ![](docs/screenshots/qr.jpg) | ![](docs/screenshots/develop.jpg) |
+
+**Цепочка версий**
+
+![](docs/screenshots/versions.jpg)
 
 ## Запуск
 
