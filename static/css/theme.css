@@ -127,3 +127,18 @@ html{--nav:56px}
 .fr.back::before{content:'';position:absolute;inset:0;border:0 solid transparent;border-image:url(../images/frame_back_side.webp) 0 206 fill/0 15.653cqh stretch;
 -webkit-mask:linear-gradient(90deg,#000 calc(50% - var(--mid)),transparent 0 calc(50% + var(--mid)),#000 0);mask:linear-gradient(90deg,#000 calc(50% - var(--mid)),transparent 0 calc(50% + var(--mid)),#000 0)}
 .fr.back::after{content:'';position:absolute;inset:0;background:url(../images/frame_back_mid.webp) center/auto 100% no-repeat}
+
+/* Ашылған идея картасы: алмасу бетінде де (кішірейтіліп), «Идея алдыңыз» бетінде де дәл осы. Биіктігі --card.
+   Мәтіні жазу бетіндегідей (create_idea.html): атауы жоғарыда, мәтіні сол жақтан, сол қаріп пен жоларалық */
+:root{--card:clamp(440px,calc(100vh - 168px),740px)}
+@media(max-width:900px){:root{--card:min(133vw,640px)}}
+.icard{position:relative;width:calc(var(--card)*var(--ar));height:var(--card);display:flex;flex-direction:column;border-radius:16px;padding:calc(var(--card)*.115) calc(var(--card)*.083) calc(var(--card)*.085) calc(var(--card)*.092);text-align:left}
+.icard>:not(.fr){position:relative}
+.icard h2{flex:none;margin-bottom:.6rem;text-align:center;font-size:1.22rem;font-weight:600;letter-spacing:1px;line-height:1.35;color:rgb(var(--k));text-wrap:balance;overflow-wrap:anywhere}
+.icard .sb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:.4rem}
+.icard .tx{font:400 19px/1.75 'Crimson Text',serif;color:rgba(240,220,160,.95);white-space:pre-wrap;overflow-wrap:anywhere}.k-shadow .tx{color:#c9adff}
+.icard .as{display:block;width:min(320px,100%);height:auto;margin:1.3rem auto 0;border:1px solid rgba(var(--k),.5);border-radius:8px}
+@media(max-width:900px){.icard h2{letter-spacing:.3px}.icard .sb{overscroll-behavior:auto}}
+/* Таңдалған карта бір беттен екіншісіне үзіліссіз ұшып өтеді */
+::view-transition-group(idea-card){animation-duration:.75s;animation-timing-function:cubic-bezier(.77,0,.175,1)}
+::view-transition-old(idea-card),::view-transition-new(idea-card){animation-duration:.75s;height:100%}

@@ -12,7 +12,17 @@ window.Fx = (function () {
     x.fillStyle = g; x.fillRect(0, 0, 32, 32);
     return c;
   }
-  var GOLD = glow('255,214,110'), LILAC = glow('190,150,255'), WHITE = glow('235,230,255'), FIRE = glow('255,120,30'), ASH = glow('150,140,150');
+  var GOLD = glow('255,214,110'), LILAC = glow('190,150,255'), WHITE = glow('235,230,255'), FIRE = glow('255,120,30'), FLAKE = flake();
+  // Күл қиқымы: қараған қағаз, бір шеті әлі қызарып тұр
+  function flake() {
+    var c = document.createElement('canvas'), x = c.getContext('2d'), g = x.createLinearGradient(0, 32, 0, 0);
+    c.width = c.height = 32;
+    g.addColorStop(0, '#ff8a2a'); g.addColorStop(.22, '#6b3a2c'); g.addColorStop(.5, '#4d4653'); g.addColorStop(1, '#7d7484');
+    x.fillStyle = g; x.beginPath();
+    [[4, 13], [11, 4], [19, 7], [28, 3], [27, 15], [30, 24], [19, 22], [13, 29], [8, 22]].forEach(function (p) { x.lineTo(p[0], p[1]); });
+    x.fill();
+    return c;
+  }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function dpr() { return Math.min(devicePixelRatio || 1, 2); }
 
@@ -67,8 +77,13 @@ window.Fx = (function () {
         b.x += b.vx * dt; b.y += b.vy * dt;
         var k = b.life / b.max, r = b.r * (b.ash ? 1 : .4 + .6 * k);
         tx.globalCompositeOperation = b.ash ? 'source-over' : 'lighter';
-        tx.globalAlpha = Math.min(1, k * 1.6) * (b.ash ? .5 : 1);
-        tx.drawImage(b.g, b.x - r, b.y - r, r * 2, r * 2);
+        tx.globalAlpha = Math.min(1, k * 1.6) * (b.ash ? .85 : 1);
+        if (!b.ash) { tx.drawImage(b.g, b.x - r, b.y - r, r * 2, r * 2); return true; }
+        // Күл айналып, аударылып, жан-жаққа тербеліп ұшады
+        var a = b.life * b.spin + b.max * 9, cs = Math.cos(a), sn = Math.sin(a), flat = Math.sin(a * 1.7), q = dpr();
+        b.x += Math.sin(a * .9) * 26 * dt;
+        tx.setTransform(cs * q, sn * q, -sn * flat * q, cs * flat * q, b.x * q, b.y * q);
+        tx.drawImage(b.g, -r, -r, r * 2, r * 2); tx.setTransform(q, 0, 0, q, 0, 0);
         return true;
       });
       if (bits.length) requestAnimationFrame(step); else { top.remove(); top = null; }
@@ -76,7 +91,7 @@ window.Fx = (function () {
   }
   function bit(x, y, a, v, o) {
     var life = o.life || rnd(.7, 1.5);
-    return { x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: o.r || rnd(3, 8), g: o.g, life: life, max: life, wait: o.wait || 0, drag: o.drag == null ? 1.8 : o.drag, grav: o.grav == null ? 120 : o.grav, ash: o.ash };
+    return { x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: o.r || rnd(3, 8), g: o.g, life: life, max: life, wait: o.wait || 0, drag: o.drag == null ? 1.8 : o.drag, grav: o.grav == null ? 120 : o.grav, ash: o.ash, spin: rnd(-3, 3) };
   }
   function burst(x, y, n, wait) {
     var gs = [GOLD, GOLD, LILAC, WHITE];
@@ -86,50 +101,78 @@ window.Fx = (function () {
     [[.24, .3, .15], [.76, .26, .45], [.5, .16, .8], [.14, .5, 1.15], [.86, .5, 1.4]].forEach(function (p) { burst(innerWidth * p[0], innerHeight * p[1], 55, p[2]); });
   }
 
-  /* Canvas-тағы сбитокты төменнен жоғары қарай өртейді */
+  /* Қайталанатын жұмсақ шу, N×N: оттың шеті мен жалынның тілдері осыдан шығады */
+  var N = 256;
+  function noise(cells) {
+    var out = new Float32Array(N * N), amp = .55, sum = 0;
+    cells.forEach(function (c) {
+      var v = Array.from({ length: c * c }, Math.random);
+      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+        var u = i / N * c, q = j / N * c, a = Math.floor(u), b = Math.floor(q), a1 = (a + 1) % c, b1 = (b + 1) % c * c;
+        u -= a; q -= b; u = u * u * (3 - 2 * u); q = q * q * (3 - 2 * q); b *= c;
+        out[j * N + i] += amp * ((v[b + a] * (1 - u) + v[b + a1] * u) * (1 - q) + (v[b1 + a] * (1 - u) + v[b1 + a1] * u) * q);
+      }
+      sum += amp; amp *= .55;
+    });
+    return out.map(function (v) { return v / sum; });
+  }
+
+  /* Canvas-тағы картаны төменнен жоғары қарай өртейді. Қағаз қараяды, шеті қызарады, жалын картадан асып ирелеңдейді */
   function burn(card, ms) {
     return new Promise(function (done) {
       if (calm) { card.style.opacity = 0; return done(); }
-      var w = card.width, h = card.height, x = card.getContext('2d'), src = document.createElement('canvas');
-      src.width = w; src.height = h; src.getContext('2d').drawImage(card, 0, 0);
-      var gw = 110, gh = Math.round(gw * h / w), mask = document.createElement('canvas'), edge = document.createElement('canvas');
-      mask.width = edge.width = gw; mask.height = edge.height = gh;
-      var mx = mask.getContext('2d'), ex = edge.getContext('2d'), mi = mx.createImageData(gw, gh), ei = ex.createImageData(gw, gh);
-      // Бірнеше деңгейлі шу: оттың шеті тегіс емес, тілденіп шығады
-      var f = new Float32Array(gw * gh), seeds = [7, 15, 34].map(function (n) { return { n: n, v: Array.from({ length: (n + 2) * (n * 2 + 4) }, Math.random) }; });
-      for (var j = 0; j < gh; j++) for (var i = 0; i < gw; i++) {
-        var v = 0, amp = .55;
-        seeds.forEach(function (s) {
-          var u = i / gw * s.n, q = j / gw * s.n, a = Math.floor(u), b = Math.floor(q), fu = u - a, fq = q - b, R = s.n + 2;
-          fu = fu * fu * (3 - 2 * fu); fq = fq * fq * (3 - 2 * fq);
-          v += amp * ((s.v[b * R + a] * (1 - fu) + s.v[b * R + a + 1] * fu) * (1 - fq) + (s.v[(b + 1) * R + a] * (1 - fu) + s.v[(b + 1) * R + a + 1] * fu) * fq);
-          amp *= .55;
-        });
-        f[j * gw + i] = (1 - j / gh) * .72 + v * .42;
-      }
-      var t0 = performance.now(), prev = t0;
+      var box = card.getBoundingClientRect(), w = card.width, h = card.height, x = card.getContext('2d'), src = document.createElement('canvas');
+      src.width = w; src.height = h; src.getContext('2d').drawImage(card, 0, 0); x.resetTransform();
+      // gw×gh — карта торы, FW×FH — жалын торы: жан-жағынан артық жері бар
+      var gw = Math.min(240, Math.round(box.width * .55)), gh = Math.round(gw * h / w), cell = box.width / gw;
+      var side = Math.round(gw * .14), over = Math.round(gh * .2), under = 6, FW = gw + side * 2, FH = gh + over + under;
+      function layer(a, b) { var c = document.createElement('canvas'); c.width = a; c.height = b; var q = c.getContext('2d'); return { c: c, x: q, i: q.createImageData(a, b) }; }
+      var mask = layer(gw, gh), soot = layer(gw, gh), fire = layer(FW, FH), paper = noise([7, 15, 38]), tongue = noise([12, 26]), f = new Float32Array(FW * FH);
+      for (var j = 0; j < FH; j++) for (var i = 0; i < FW; i++)
+        f[j * FW + i] = (1 - (j - over) / gh) * .72 + paper[(j % N) * N + i % N] * .46 - .02;
+      fire.c.style.cssText = 'position:fixed;pointer-events:none;z-index:9400;mix-blend-mode:screen;left:' + (box.left - side * cell) + 'px;top:' + (box.top - over * cell) + 'px;width:' + FW * cell + 'px;height:' + FH * cell + 'px';
+      document.body.appendChild(fire.c);
+      var t0 = performance.now(), prev = t0, y0 = scrollY, F = fire.i.data, M = mask.i.data, S = soot.i.data;
       requestAnimationFrame(function step(now) {
-        var k = Math.min(1, (now - t0) / ms), line = -.08 + k * 1.3, box = card.getBoundingClientRect(), front = [];
-        for (var p = 0; p < f.length; p++) {
-          var d = f[p] - line, o = p * 4;
-          mi.data[o + 3] = Math.max(0, Math.min(1, d / .025)) * 255;
-          var e = Math.max(0, 1 - Math.abs(d - .02) / .075), dark = Math.max(0, 1 - Math.abs(d - .1) / .1);
-          ei.data[o] = 255 * e; ei.data[o + 1] = (60 + 170 * e * e) * e; ei.data[o + 2] = 50 * e * e * e;
-          ei.data[o + 3] = Math.max(e, dark * .75) * 255;
-          if (e > .8 && Math.random() < .02) front.push(p);
+        var t = (now - t0) / 1000, k = Math.min(1, t * 1000 / ms), line = .02 + k * 1.09, lit = Math.min(1, k * 9), front = [];
+        for (var j = 0, p = 0; j < FH; j++) {
+          var y = j - over, sway = Math.sin(t * 5 + j * .09) * 3 + Math.sin(t * 8.3 + j * .21) * 1.6;
+          for (var i = 0; i < FW; i++, p++) {
+            var d = f[p] - line, o = p * 4, X = i - side, on = X >= 0 && X < gw && y >= 0 && y < gh, heat = 0;
+            if (d > -.05 && d < .26) {
+              // Екі қабат шу әр жылдамдықпен жоғары ағады: жалын бір орында тұрмайды
+              var n = tongue[(((j * .5 + t * 62) | 0) % N) * N + (((i * 1.3 + sway + N) | 0) % N)] * .62 + tongue[((j + t * 150 | 0) % N) * N + (((i * 2.4 + sway + 90) | 0) % N)] * .38;
+              heat = d < 0 ? 1 + d / .03 - (on ? 0 : 1) : Math.max((1 - d / .26) * 1.3 + (n - .5) * 3 - .62, .42 - d * 4.6);
+              // Картадан тыс жерде қағаз жоқ: жалын тек жиегінен сәл асады, үстінен тіл болып созылады
+              if (!on) heat = y >= gh ? 0 : heat - Math.pow(Math.max(-X, X - gw, 0) / side, .7) * 1.5 - Math.max(0, -y) / over * 1.2;
+              if (on) { var rim = 1 - Math.abs(d - .008) / .022; if (rim > 0) heat = Math.max(heat, rim * (.62 + n * .6)); }
+              heat = Math.max(0, Math.min(1.15, heat * lit));
+              if (on && d > 0 && d < .02 && Math.random() < .012) front.push(p);
+            }
+            F[o] = 255 * Math.min(1, heat * 2.1); F[o + 1] = 255 * Math.max(0, Math.min(1, heat * 1.35 - .3)); F[o + 2] = 255 * Math.max(0, heat * 1.7 - 1.15); F[o + 3] = 255 * Math.min(1, heat * 1.5);
+            if (on) {
+              var c = (y * gw + X) * 4;
+              M[c + 3] = 255 * Math.max(0, Math.min(1, d / .012));
+              var s = Math.max(0, Math.min(1, 1 - (d - .02) / .13));
+              S[c] = 34 * (1 - s); S[c + 1] = 10 * (1 - s); S[c + 3] = 238 * s * s * (3 - 2 * s);
+            }
+          }
         }
-        mx.putImageData(mi, 0, 0); ex.putImageData(ei, 0, 0);
+        fire.c.style.transform = 'translateY(' + (y0 - scrollY) + 'px)';
+        fire.x.putImageData(fire.i, 0, 0); mask.x.putImageData(mask.i, 0, 0); soot.x.putImageData(soot.i, 0, 0);
         x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.drawImage(src, 0, 0);
-        x.drawImage(edge, 0, 0, w, h);
-        x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0, w, h);
-        if (now - prev > 30) {
+        x.globalCompositeOperation = 'source-atop'; x.drawImage(soot.c, 0, 0, w, h);
+        x.globalCompositeOperation = 'destination-in'; x.drawImage(mask.c, 0, 0, w, h);
+        if (now - prev > 34 && front.length) {
           prev = now;
-          spray(front.slice(0, 9).map(function (p, n) {
-            var px = box.left + (p % gw) / gw * box.width, py = box.top + Math.floor(p / gw) / gh * box.height, ash = n % 3 === 0;
-            return bit(px, py, rnd(-2.3, -.8), rnd(20, 110), { g: ash ? ASH : FIRE, ash: ash, r: ash ? rnd(1.5, 4) : rnd(3, 9), grav: ash ? -14 : -60, drag: .7, life: rnd(.8, 2) });
+          var r = fire.c.getBoundingClientRect();
+          spray(Array.from({ length: 7 }, function (_, n) {
+            var p = front[Math.floor(Math.random() * front.length)], ash = n < 3, size = box.width / 400;
+            return bit(r.left + p % FW * cell, r.top + Math.floor(p / FW) * cell, rnd(-2.4, -.7), rnd(30, ash ? 90 : 190), { g: ash ? FLAKE : n < 5 ? FIRE : GOLD, ash: ash, r: (ash ? rnd(2, 8.5) : rnd(2, 6)) * size, grav: ash ? -26 : -90, drag: ash ? .5 : .8, life: ash ? rnd(1.6, 3.2) : rnd(.7, 1.9) });
           }));
         }
-        if (k < 1) requestAnimationFrame(step); else { card.style.opacity = 0; done(); }
+        if (k < 1) return requestAnimationFrame(step);
+        fire.c.remove(); card.style.opacity = 0; done();
       });
     });
   }

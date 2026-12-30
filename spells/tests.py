@@ -76,6 +76,29 @@ class FlowTests(TestCase):
         self.create(OTHER, drawing=SimpleUploadedFile('d.png', b'not an image'))
         self.assertFalse(Idea.objects.get(content=OTHER).image)
 
+    def test_cards_show_only_the_picture(self):
+        from PIL import Image
+        png = BytesIO()
+        Image.new('RGB', (90, 70)).save(png, 'PNG')
+        self.create(drawing=SimpleUploadedFile('d.png', png.getvalue()))
+        idea = Idea.objects.get()
+        self.client.force_login(self.berik)
+        self.client.post(reverse('create_idea'), {'title': 'Аялдама', 'content': OTHER}, **AJAX)
+        page = self.client.get(reverse('exchange'))
+        self.assertContains(page, f'class="ph" src="{idea.image.url}"', count=1)
+        for secret in (idea.title, 'кіреберіске', 'aida', str(idea.pk), idea.serial_number):
+            self.assertNotContains(page, secret)
+        data = self.client.post(reverse('exchange_pick', args=[0])).json()      # таңдаған соң ғана ашылады
+        self.assertEqual((data['title'], data['content']), (idea.title, idea.content))
+
+    def test_card_without_picture_keeps_logo(self):
+        self.create()
+        self.client.force_login(self.berik)
+        self.client.post(reverse('create_idea'), {'title': 'Аялдама', 'content': OTHER}, **AJAX)
+        page = self.client.get(reverse('exchange'))
+        self.assertContains(page, 'class="lg"', count=1)
+        self.assertNotContains(page, 'class="ph"')
+
     def test_give_to_receive(self):
         self.create()
         self.client.force_login(self.berik)

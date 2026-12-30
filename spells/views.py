@@ -302,20 +302,23 @@ def create_capsule(request):
 
 @login_required
 def exchange(request):
-    """Үш жабық карта. Идея алу үшін алдымен өз идеяңды беру керек."""
+    """Үш жабық карта, артында авторының суреті. Идея алу үшін алдымен өз идеяңды беру керек."""
     pending = _pending(request.user)
     if pending:
         return redirect('receive_idea', pk=pending.idea_id)
     last = Idea.objects.filter(original_author=request.user, scheduled_at__isnull=True).order_by('-created_at').first()
-    ids = []
+    ideas = []
     if _credits(request.user) > 0:
-        ids = [str(pk) for pk in _pool_for(request.user).order_by('?').values_list('pk', flat=True)[:3]]
-        state = 'cards' if ids else 'empty'
+        ideas = list(_pool_for(request.user).order_by('?').only('pk', 'image')[:3])
+        state = 'cards' if ideas else 'empty'
     else:
         state = 'need_idea'
-    request.session['offer'] = ids
+    request.session['offer'] = [str(i.pk) for i in ideas]
     burn = bool(state == 'cards' and last and request.session.pop('burn', False))
-    return render(request, 'spells/exchange.html', {'state': state, 'burn': burn, 'cards': range(len(ids)), 'last': last})
+    return render(request, 'spells/exchange.html', {
+        'state': state, 'burn': burn, 'last': last,
+        # Таңдағанға дейін бетке тек сурет беріледі: атауы, мәтіні, авторы шықпайды
+        'cards': [i.image.url if i.image else '' for i in ideas]})
 
 
 @login_required
@@ -336,7 +339,7 @@ def exchange_pick(request, index):
             # Бастапқы идеялар таусылмауы үшін пулға көшірмесі қайтады
             Idea.objects.create(title=idea.title, content=idea.content, original_author=idea.original_author,
                                 current_owner=idea.original_author, status='in_pool', is_validated=True)
-    return JsonResponse({'status': 'ok', 'title': idea.title, 'content': idea.content[:180], 'kind': idea.kind,
+    return JsonResponse({'status': 'ok', 'title': idea.title, 'content': idea.content, 'kind': idea.kind,
                          'redirect_url': reverse('receive_idea', args=[idea.pk])})
 
 

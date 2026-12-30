@@ -2,36 +2,47 @@
 {% block title %}{% trans "Идея алмасу" %} — IdeaSpell{% endblock %}
 {% block content %}
 <style>
-.xc{position:relative;z-index:2;min-height:100vh;min-height:100dvh;padding:calc(var(--nav) + 18px) 1rem 1.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+/* --ch: өртенетін және ашылған картаның биіктігі, --dh: таңдауға шыққан үш картанікі. Ені әрқашан --ar арқылы шығады */
+.xc{overflow-x:clip;--vh:100vh;--ch:min(clamp(340px,calc(var(--vh) - 264px),600px),calc((100vw - 2rem)/var(--ar)));--gap:clamp(.5rem,2.6vw,2.8rem);--dh:min(calc(var(--ch)*.82),calc((100vw - 1rem - 2*var(--gap))/3/var(--ar)));position:relative;z-index:2;min-height:var(--vh);padding:calc(var(--nav) + 12px) 1rem 1.1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+@supports(height:1dvh){.xc{--vh:100dvh}}
 .xc h1{font-size:var(--h1);font-weight:600;letter-spacing:.12em;color:#d4af37;text-shadow:0 0 30px rgba(212,175,55,.5)}
-.hint{min-height:1.6em;margin-top:.45rem;font:1.18rem 'Crimson Text',serif;color:rgba(245,225,175,.95);transition:opacity .35s}.hint.off{opacity:0}
-.table{position:relative;display:grid;place-items:center;width:100%;min-height:360px;margin:1.2rem 0;perspective:1400px}.table>*{grid-area:1/1}
-#own{width:240px;height:348px;filter:drop-shadow(0 0 30px rgba(212,175,55,.4));animation:ownIn .8s cubic-bezier(.22,1,.36,1) both}
-@keyframes ownIn{from{opacity:0;transform:translateY(40px) scale(.9)}}
+.hint{min-height:1.6em;margin-top:.3rem;font:1.18rem 'Crimson Text',serif;color:rgba(245,225,175,.95);transition:opacity .35s}.hint.off{opacity:0}
+.table{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;width:100%;min-height:var(--ch);margin:.8rem 0 1rem;perspective:1600px}.table>*{grid-area:1/1}
+.own,.hero{position:relative;width:calc(var(--ch)*var(--ar));height:var(--ch);transform-style:preserve-3d}
+.own{animation:ownIn .8s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes ownIn{from{opacity:0;transform:translateY(40px) scale(.94)}}
+.own canvas{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.own canvas+canvas{transform:rotateY(180deg)}
+.halo{width:calc(var(--ch)*var(--ar)*1.5);height:calc(var(--ch)*1.25);margin:calc(var(--ch)*-.125) 0;background:radial-gradient(closest-side,rgba(212,175,55,.3),rgba(120,70,220,.14) 60%,transparent);pointer-events:none;transition:opacity 1.4s;animation:rise 1s both}
+.halo.off{opacity:0}
 .sigil{width:150px;opacity:0;pointer-events:none;filter:drop-shadow(0 0 26px rgba(255,215,0,.9)) drop-shadow(0 0 60px rgba(150,80,255,.8))}
 .sigil.on{animation:sig 1.5s cubic-bezier(.4,0,.2,1) both}
 @keyframes sig{0%{opacity:0;transform:scale(.55) rotate(-12deg)}45%{opacity:1;transform:scale(1.08)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
-.deck{display:flex;flex-wrap:wrap;justify-content:center;gap:2rem}.deck[hidden]{display:none}
-.mc{position:relative;width:206px;height:320px;padding:0;border:0;background:none;color:inherit;cursor:pointer;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .6s;animation:ash 1.05s cubic-bezier(.22,1,.36,1) both}
+.deck{display:flex;justify-content:center;gap:var(--gap)}.deck[hidden]{display:none}
+.mc{position:relative;flex:none;width:calc(var(--dh)*var(--ar));height:var(--dh);padding:0;border:0;background:none;color:inherit;cursor:pointer;transition:transform .35s cubic-bezier(.23,1,.32,1),opacity .5s cubic-bezier(.23,1,.32,1),filter .5s;animation:ash 1.05s cubic-bezier(.22,1,.36,1) both}
 .mc:nth-child(2){animation-delay:.16s}.mc:nth-child(3){animation-delay:.32s}
 @keyframes ash{from{transform:translateY(120px) scale(.72) rotateX(38deg);opacity:0;filter:brightness(2.6) blur(6px)}}
-.mc.ready{animation:none}.mc.sel{transform:rotateY(180deg) scale(1.1);z-index:3}.mc.out{opacity:0;transform:scale(.8) translateY(24px);pointer-events:none}
-@media(hover:hover){.mc.ready:not(.sel,.out):hover{transform:translateY(-12px) scale(1.04)}.mc.ready:not(.sel,.out):hover .a{box-shadow:0 0 60px rgba(180,110,255,.8),0 20px 50px rgba(0,0,0,.6)}}
-.mc:focus-visible{outline:0}.mc:focus-visible .a{border-color:#ffd95e;box-shadow:0 0 0 3px #ffd95e}
-.fc{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(212,175,55,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem}
-.fc.a{background:url('{% static "images/card_back_bg.jpg" %}') center/104% 100%;box-shadow:0 0 34px rgba(160,90,255,.45),0 20px 50px rgba(0,0,0,.6);transition:box-shadow .3s}
-.fc.a img{width:92px;filter:drop-shadow(0 0 18px rgba(244,207,103,.85))}
-.fc.b{justify-content:flex-start;transform:rotateY(180deg);padding:2.6rem 1.9rem;background:linear-gradient(rgba(4,8,30,.55),rgba(4,8,30,.55)),url('{% static "images/scroll_bg.webp" %}') center/100% 100%;box-shadow:0 0 60px rgba(var(--k,212,175,55),.7)}
-.fc.b b{font:600 1.02rem/1.3 Cinzel,serif;color:rgb(var(--k,244,207,103));overflow-wrap:anywhere}.fc.b span{align-self:stretch;text-align:left;font:1.06rem/1.5 'Crimson Text',serif;color:rgba(245,228,185,.97);overflow-wrap:anywhere;overflow:hidden}
+.mc.ready{animation:none}.mc.up{transform:translateY(-14px) scale(1.03)}
+.mc.sel{visibility:hidden;transition:none}
+.mc.out{opacity:0;filter:blur(7px);transform:translate(var(--away),26px) rotate(var(--tilt)) scale(.9);pointer-events:none}
+@media(hover:hover) and (pointer:fine){.mc.ready:not(.up,.out):hover{transform:translateY(-10px) scale(1.02)}.mc.ready:not(.up,.out):hover .fc{box-shadow:0 0 60px rgba(180,110,255,.8),0 20px 50px rgba(0,0,0,.6)}}
+.mc:focus-visible{outline:0}.mc:focus-visible .fc{box-shadow:0 0 0 3px #ffd95e}
+/* Картаның бір беті. .a — авторының суреті, .b — ашылған идея */
+.fc{position:absolute;inset:0;border-radius:3.6%/2.46%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 34px rgba(160,90,255,.4),0 20px 50px rgba(0,0,0,.6);transition:box-shadow .3s}
+.fc.b{transform:rotateY(180deg);box-shadow:0 0 60px rgba(var(--k,212,175,55),.45),0 22px 60px rgba(0,0,0,.6)}
+.fc .icard{transform-origin:0 0;border-radius:0}.fc .icard .sb{overflow:hidden}
+.fc .lg{position:absolute;inset:0;margin:auto;width:44%;filter:drop-shadow(0 0 18px rgba(244,207,103,.7))}
+/* Сурет толық көрінеді (contain), бос қалған жері картаның өз түсімен бірдей болғандықтан жиегі білінбейді */
+.pic .fr{background:#0d1629}.pic .ph{position:absolute;left:12%;top:8.6%;width:76%;height:81.8%;object-fit:contain}
 .box{max-width:540px;margin:1.4rem 0 1.2rem;padding:1.4rem 1.6rem;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(8,4,20,.75);font:1.14rem/1.55 'Crimson Text',serif;color:rgba(245,228,185,.96)}
-.lnk{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:.4rem}
-@media(max-width:760px){.table{min-height:300px}.deck{gap:.6rem;flex-wrap:nowrap;width:100%}.mc{flex:0 1 170px;width:auto;height:min(52vw,270px)}.mc.sel{position:absolute;left:50%;top:0;width:225px;height:340px;margin-left:-112px;transform:rotateY(180deg)}.table:has(.sel){min-height:360px}.fc.a img{width:56%}.fc.b{padding:2.2rem 1.6rem}.btn-line{padding:0 18px;font-size:.8rem;letter-spacing:1px}}
+.lnk{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem}
+@media(max-width:760px){.xc{padding-inline:.5rem}.btn-line{padding:0 18px;font-size:.8rem;letter-spacing:1px}}
 </style>
 <main class="xc"><h1>{% trans "ИДЕЯ АЛМАСУ" %}</h1>
 {% if state == 'cards' %}<p class="hint" id="hint" role="status">{% if burn %}{% trans "Сбитогың жолға шықты…" %}{% else %}{% trans "Сен үшін идеялар таңдалуда…" %}{% endif %}</p>
-<div class="table">{% if burn %}<canvas id="own" width="480" height="696" data-bg="{% static 'images/scroll_bg.webp' %}" aria-hidden="true"></canvas>{% endif %}
+<div class="table" id="table">{% if burn %}<div class="halo" id="halo"></div><div class="own" id="own" aria-hidden="true" data-front="{% static 'images/frame_front.webp' %}" data-side="{% static 'images/frame_back_side.webp' %}" data-mid="{% static 'images/frame_back_mid.webp' %}"{% if last.image %} data-pic="{{ last.image.url }}"{% endif %}></div>{% endif %}
 <img class="sigil" id="sigil" src="{% static 'images/logo.png' %}" alt="">
-<div class="deck" id="deck" hidden>{% for i in cards %}<button type="button" class="mc" data-url="{% url 'exchange_pick' i %}" aria-label="{% trans "Жабық карта" %} {{ forloop.counter }}"><span class="fc a"><img src="{% static 'images/logo.png' %}" alt=""></span><span class="fc b"><b></b><span></span></span></button>{% endfor %}</div></div>
+<div class="deck" id="deck" hidden>{% for pic in cards %}<button type="button" class="mc" data-url="{% url 'exchange_pick' forloop.counter0 %}" aria-label="{% trans "Жабық карта" %} {{ forloop.counter }}"><span class="fc a{% if pic %} pic{% endif %}"><i class="fr back"></i>{% if pic %}<img class="ph" src="{{ pic }}" alt="">{% else %}<img class="lg" src="{% static 'images/logo.png' %}" alt="">{% endif %}</span></button>{% endfor %}</div></div>
 {% csrf_token %}{% if burn %}{{ last.title|json_script:"own-title" }}{{ last.content|json_script:"own-text" }}{% endif %}
 {% elif state == 'need_idea' %}<div class="box">{% trans "Идея алу үшін алдымен өз идеяңды беру керек. Бір идея берсең, бір идея аласың." %}</div><a class="btn-gold" style="margin-bottom:1rem" href="{% url 'create_idea' %}">{% trans "ИДЕЯ ЖАЗУ" %}</a>
 {% else %}<div class="box">{% trans "Идеяң платформаға енді. Пулда саған лайық жаңа идея әзірге жоқ, кейінірек қайта кір." %}</div><a class="btn-gold" style="margin-bottom:1rem" href="{% url 'exchange' %}">{% trans "ҚАЙТА ҚАРАУ" %}</a>{% endif %}
@@ -39,37 +50,98 @@
 {% endblock %}
 {% block extra_js %}{% if state == 'cards' %}<script>
 document.addEventListener('DOMContentLoaded',function(){
-  var $=function(id){return document.getElementById(id);},hint=$('hint'),own=$('own'),deck=$('deck'),cards=[].slice.call(document.querySelectorAll('.mc')),ready=false,picked=false;
-  function say(t){hint.classList.add('off');setTimeout(function(){hint.textContent=t;hint.classList.remove('off');},300);}
+  var $=function(id){return document.getElementById(id);},hint=$('hint'),own=$('own'),deck=$('deck'),table=$('table'),cards=[].slice.call(document.querySelectorAll('.mc')),ready=false,picked=false;
+  var MOVE='cubic-bezier(.77,0,.175,1)';
+  function say(t){hint.classList.add('off');setTimeout(function(){hint.textContent=t;hint.classList.remove('off');},Fx.calm?0:300);}
   function wait(ms){return new Promise(function(r){setTimeout(r,Fx.calm?0:ms);});}
-  function paint(){return new Promise(function(done){
-    var img=new Image();img.onerror=done;
-    img.onload=function(){
-      var x=own.getContext('2d'),title=JSON.parse($('own-title').textContent),text=JSON.parse($('own-text').textContent),y=130;
-      function put(t,font,color,lh,max,left){
-        x.textAlign=left?'left':'center';var at=left?88:240;x.font=font;x.fillStyle=color;var line='',n=0;
-        t.split(/\s+/).forEach(function(w){if(n>=max)return;if(x.measureText(line+w).width>300&&line){x.fillText(line,at,y);y+=lh;n++;line='';}line+=w+' ';});
-        if(n<max&&line){x.fillText(line,at,y);y+=lh;}
-      }
-      x.drawImage(img,0,0,480,696);
-      put(title,'600 30px Cinzel, serif','#f4cf67',38,3);y+=20;put(text,'28px "Crimson Text", serif','rgba(245,228,185,.95)',40,9,true);done();
-    };img.src=own.dataset.bg;});}
-  (own?document.fonts.ready.then(paint).then(function(){return wait(1000);}).then(function(){say('{% trans "Идеяң күлге айналып жатыр…" %}');return Fx.burn(own,2300);}):wait(500))
-  .then(function(){if(own)own.remove();$('sigil').classList.add('on');say('{% trans "Бөгде заклинание табылды…" %}');return wait(1050);})
-  .then(function(){deck.hidden=false;var b=deck.getBoundingClientRect();if(b.width)Fx.burst(b.left+b.width/2,b.top+b.height/2,46);return wait(1450);})
+  function load(src){return new Promise(function(r){var i=new Image();i.onload=function(){r(i);};i.onerror=function(){r(null);};if(src)i.src=src;else r(null);});}
+  // Файлы жоғалған сурет: орнына логотип
+  cards.forEach(function(c){var ph=c.querySelector('.ph');if(!ph)return;function lost(){ph.className='lg';ph.src=$('sigil').src;ph.parentNode.classList.remove('pic');ph.onerror=null;}if(ph.complete&&!ph.naturalWidth)lost();else ph.onerror=lost;});
+
+  /* Менің картам: екі беті де canvas-қа экранның нақты пикселімен салынады. Өлшем бірлігі: ені 500, биіктігі 732 */
+  function sheet(){
+    var c=document.createElement('canvas'),x=c.getContext('2d'),q=Math.min(devicePixelRatio||1,2);
+    c.width=Math.round(own.offsetWidth*q);c.height=Math.round(own.offsetHeight*q);x.scale(c.width/500,c.height/732);
+    x.beginPath();x.roundRect(0,0,500,732,18);x.clip();x.imageSmoothingQuality='high';own.appendChild(c);return x;
+  }
+  function front(frame){
+    var x=sheet(),g=x.createRadialGradient(250,256,0,250,256,480),title=JSON.parse($('own-title').textContent),text=JSON.parse($('own-text').textContent),y=106;
+    g.addColorStop(0,'#0a1a45');g.addColorStop(.55,'#060f30');g.addColorStop(1,'#040a22');x.fillStyle=g;x.fillRect(0,0,500,732);
+    if(frame)x.drawImage(frame,0,0,500,732);
+    function put(t,font,color,lh,max,left){
+      var lines=[],W=360;x.font=font;x.fillStyle=color;x.textAlign=left?'left':'center';
+      t.split('\n').forEach(function(par){var line='';par.split(/\s+/).forEach(function(w){
+        if(line&&x.measureText(line+' '+w).width>W){lines.push(line);line='';}
+        line=line?line+' '+w:w;
+        while(x.measureText(line).width>W){var n=line.length;while(x.measureText(line.slice(0,n)).width>W)n--;lines.push(line.slice(0,n));line=line.slice(n);}
+      });lines.push(line);});
+      if(lines.length>max){lines.length=max;lines[max-1]=lines[max-1].slice(0,-2)+'\u2026';}
+      lines.forEach(function(l){x.fillText(l,left?72:250,y);y+=lh;});
+    }
+    put(title,'600 25px Cinzel, serif','#f4cf67',34,3);y+=10;
+    put(text,'22px "Crimson Text", serif','rgba(240,220,160,.95)',34,Math.floor((672-y)/34),true);
+  }
+  function back(pic,side,mid){
+    var x=sheet(),cut=732*.15653,m=732*.10334;x.fillStyle='#0d1629';x.fillRect(0,0,500,732);
+    if(side&&mid){
+      x.save();x.beginPath();x.rect(0,0,250-m,732);x.rect(250+m,0,250-m,732);x.clip();
+      x.drawImage(side,0,0,206,side.height,0,0,cut,732);x.drawImage(side,206,0,2,side.height,cut,0,500-2*cut,732);x.drawImage(side,208,0,206,side.height,500-cut,0,cut,732);
+      x.restore();var w=mid.width*732/mid.height;x.drawImage(mid,250-w/2,0,w,732);
+    }
+    var k=Math.min(380/pic.width,599/pic.height);x.drawImage(pic,250-pic.width*k/2,363-pic.height*k/2,pic.width*k,pic.height*k);
+  }
+  function show(){
+    var d=own.dataset,words=$('own-title').textContent+$('own-text').textContent;
+    return Promise.all([load(d.front),load(d.pic),load(d.side),load(d.mid),document.fonts.load('600 25px Cinzel','Ққ A'+JSON.parse($('own-title').textContent)),document.fonts.load('22px "Crimson Text"','Ққ A'+words)].map(function(p){return p.catch(function(){});})).then(function(r){
+      front(r[0]);if(r[1])back(r[1],r[2],r[3]);
+      return wait(1500).then(function(){
+        if(!r[1]||Fx.calm)return;
+        // Артындағы суретті көрсету үшін бір рет аударылады, сосын сол беті өртенеді
+        return own.animate([{transform:'none'},{transform:'scale(1.04) rotateY(90deg)',offset:.5},{transform:'rotateY(180deg)'}],{duration:1000,easing:MOVE,fill:'forwards'}).finished.then(function(a){
+          own.firstChild.remove();a.cancel();own.firstChild.style.transform='none';return wait(1100);});
+      });
+    }).then(function(){$('halo').classList.add('off');say('{% trans "Идеяң күлге айналып жатыр…" %}');return Fx.burn(own.lastChild,3600);});
+  }
+  (own?show():wait(500))
+  .then(function(){if(own){own.remove();$('halo').remove();}$('sigil').classList.add('on');say('{% trans "Бөгде заклинание табылды…" %}');return wait(1050);})
+  .then(function(){deck.hidden=false;var b=deck.getBoundingClientRect();Fx.burst(b.left+b.width/2,b.top+b.height/2,46);return wait(1450);})
   .then(function(){ready=true;cards.forEach(function(c){c.classList.add('ready');});say('{% trans "Бір картаны таңда" %}');});
+
+  function face(cls){var f=document.createElement('span');f.className='fc '+cls;return f;}
+  /* Таңдалған карта: үлкен көшірмесі кіші картаның дәл үстінен басталып, ортаға ұшып келіп аударылады */
+  function reveal(card,d){
+    var hero=document.createElement('div'),flip=document.createElement('div'),a=card.querySelector('.a').cloneNode(true),b=face('b k-'+d.kind),pic=card.querySelector('.ph'),r=card.getBoundingClientRect();
+    b.innerHTML='<div class="icard"><i class="fr"></i><h2></h2><div class="sb"><div class="tx"></div></div></div>';
+    b.querySelector('h2').textContent=d.title;b.querySelector('.tx').textContent=d.content;
+    if(pic){pic=pic.cloneNode();pic.className='as';b.querySelector('.sb').appendChild(pic);}
+    hero.className='hero';hero.id='hero';flip.style.cssText='position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg)';
+    flip.append(a,b);hero.append(flip);table.append(hero);
+    var h=hero.getBoundingClientRect(),in_=b.firstChild,s=r.width/h.width,from='translate('+(r.left+r.width/2-h.left-h.width/2)+'px,'+(r.top+r.height/2-h.top-h.height/2)+'px) scale('+s+')';
+    in_.style.transform='scale('+hero.offsetHeight/in_.offsetHeight+')';
+    var at=cards.indexOf(card);
+    cards.forEach(function(c,i){
+      if(c===card){c.classList.add('sel');return;}
+      c.style.setProperty('--away',(i<at?-56:56)+'px');c.style.setProperty('--tilt',(i<at?-7:7)+'deg');c.classList.add('out');
+      var q=c.getBoundingClientRect();Fx.burst(q.left+q.width/2,q.top+q.height/2,16);
+    });
+    if(Fx.calm)return Promise.resolve();
+    hero.animate([{transform:from},{transform:'none'}],{duration:1050,easing:MOVE});
+    return flip.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}],{duration:1000,delay:180,easing:MOVE,fill:'backwards'}).finished.then(function(){
+      Fx.burst(h.left+h.width/2,h.top+h.height/2,80);});
+  }
   cards.forEach(function(card){card.addEventListener('click',function(){
     if(!ready||picked)return;
-    picked=true;
+    picked=true;card.classList.add('up');
     fetch(card.dataset.url,{method:'POST',headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value}})
       .then(function(r){return r.json();})
       .then(function(d){
         if(d.status!=='ok'){location.href=d.redirect_url;return;}
-        card.classList.add('k-'+d.kind);card.querySelector('.b b').textContent=d.title;card.querySelector('.b span').textContent=d.content;
-        cards.forEach(function(c){c.classList.add(c===card?'sel':'out');});
-        var b=card.getBoundingClientRect();setTimeout(function(){Fx.burst(b.left+b.width/2,b.top+b.height/2,80);},380);
-        say('{% trans "Бұл идея енді сенің қолыңда" %}');
-        setTimeout(function(){location.href=d.redirect_url;},2700);
+        return wait(200).then(function(){say('{% trans "Бұл идея енді сенің қолыңда" %}');return reveal(card,d);}).then(function(){
+          setTimeout(function(){
+            // Келесі бет картаны дәл осы жерден алып кетеді (view transition)
+            $('hero').style.viewTransitionName='idea-card';sessionStorage.setItem('card',d.redirect_url);location.replace(d.redirect_url);
+          },1500);
+        });
       }).catch(function(){location.reload();});
   });});
 });
