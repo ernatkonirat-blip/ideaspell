@@ -369,6 +369,21 @@ body{
   </div>
 </div>
 
+<template id="done-tpl"><div id="success-screen" role="dialog" aria-modal="true">
+<h2 class="dn-h"><span>{% trans "Идеяң мөрленіп жатыр…" %}</span><span>{% trans "ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!" %}</span></h2>
+<div class="seal"></div>
+<div class="dn-r"><h3 id="dn-title"></h3>{% include 'spells/_kind.html' with kind='original' %}{% include 'spells/_kind.html' with kind='shadow' %}
+<p>№ <b id="dn-num"></b> · <b id="dn-date"></b> · <span class="dn-me">{{ request.user.username }}</span><span class="dn-an">{% trans "Анонимді" %}</span></p>
+<div class="dn-b"><a class="btn-gold" id="idea-share-btn" href="#">{% trans "ИДЕЯ АЛМАСУ" %}</a><button type="button" class="btn-line" id="qr-dl-btn">{% trans "QR ЖҮКТЕУ" %}</button><a class="btn-line" id="dn-proof" href="#">{% trans "КУӘЛІК" %}</a></div></div>
+</div></template>
+<style>
+#success-screen{--s:min(330px,74vw);position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.2rem;padding:1.4rem 1rem;overflow:auto;text-align:center;background:radial-gradient(circle at 50% 42%,rgba(52,26,98,.97),rgba(6,2,16,.985) 62%);animation:idCounterIn .5s ease both}
+.dn-h{display:grid;font-size:clamp(1.1rem,3.4vw,1.9rem);font-weight:600;letter-spacing:clamp(1px,.4vw,4px);color:#f4cf67;text-shadow:0 0 34px rgba(212,175,55,.6)}.dn-h span{grid-area:1/1;transition:opacity .5s}.dn-h span+span,.ready .dn-h span{opacity:0}.ready .dn-h span+span{opacity:1}
+.dn-r{display:flex;flex-direction:column;align-items:center;gap:.7rem;opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .6s .15s,transform .6s .15s cubic-bezier(.22,1,.36,1)}.ready .dn-r{opacity:1;transform:none;visibility:visible}
+.dn-r h3{max-width:30ch;font-size:1.25rem;font-weight:600;color:rgb(var(--k,244,207,103));overflow-wrap:anywhere;text-wrap:balance}.dn-r p{font:1.15rem 'Crimson Text',serif;color:rgba(240,225,185,.85)}.dn-r p b{font-weight:600;color:#f0cf74}.dn-r .kind[hidden]{display:none}
+.dn-an,.k-shadow .dn-me{display:none}.k-shadow .dn-an{display:inline}
+.dn-b{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:.5rem}
+</style>
 <div class="ftoa" id="ftoa"></div>
 
 <!-- REFERENCE SPELL PREVIEW -->
@@ -828,49 +843,30 @@ function onFile(inp){if(inp.files[0]){var fn=document.getElementById('fileName')
 function showSuccessScreen(frm) {
     var L = window.IS_LANG;
     if (document.getElementById('success-screen')) return;
-    // Fireworks overlay
-    var fw = document.createElement('div');
-    fw.id = 'success-screen';
-    fw.style.cssText = 'position:fixed;inset:0;background:rgba(2,0,8,0.96);z-index:30000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:idCounterIn 0.5s ease forwards;';
-
-    // Particles
-    for (var pi = 0; pi < 40; pi++) {
-        var p = document.createElement('div');
-        var hue = Math.random() > 0.5 ? (40 + Math.random() * 20) : (0 + Math.random() * 360);
-        p.style.cssText = 'position:absolute;width:' + (3+Math.random()*5) + 'px;height:' + (3+Math.random()*5) + 'px;border-radius:50%;background:hsl(' + hue + ',100%,60%);left:' + (10+Math.random()*80) + '%;top:' + (10+Math.random()*80) + '%;--fx:' + ((-50+Math.random()*100)*2) + 'px;--fy:' + ((-50+Math.random()*100)*2) + 'px;animation:idFirework ' + (0.8+Math.random()*1.5) + 's ease-out ' + (Math.random()*1.5) + 's forwards;opacity:0;';
-        fw.appendChild(p);
-    }
-
-    fw.innerHTML +=
-        '<div style="position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.5rem;animation:idHeroIn 0.7s ease 0.3s both;">' +
-            '<div style="font-family:Cinzel,serif;color:#d4af37;font-size:0.82rem;letter-spacing:.5em;opacity:.6;">✦ IDEASPELL ✦</div>' +
-            '<div style="font-family:Cinzel,serif;color:#f4cf67;font-size:1.5rem;letter-spacing:.2em;text-shadow:0 0 40px rgba(212,175,55,.6);animation:idHeroPulse 2s ease-in-out infinite;">'+L.DONE+'</div>' +
-            '<div id="qr-box" style="width:160px;height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;">' +
-                '<img id="qr-img" src="" style="width:140px;height:140px;border-radius:8px;" alt="QR"/>' +
-            '</div>' +
-            '<div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">' +
-                '<button id="idea-share-btn" style="padding:.75rem 1.8rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67);border:none;border-radius:25px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:3px;font-size:0.82rem;">✦ '+L.SHARE+'</button>' +
-                '<button id="qr-dl-btn" style="padding:.75rem 1.4rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:25px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:600;cursor:pointer;letter-spacing:2px;font-size:0.82rem;">↓ QR</button>' +
-            '</div>' +
-        '</div>';
-
+    var fw = document.getElementById('done-tpl').content.firstElementChild.cloneNode(true), seal = fw.querySelector('.seal');
     document.body.appendChild(fw);
+    Fx.ring(seal, 'IDEASPELL \u2726 IDEASPELL \u2726 IDEASPELL \u2726 IDEASPELL \u2726 '); seal.classList.add('wait');
 
     // AJAX save: мәтін, ассоциация суреті және Reference файлы
-    var body = new FormData(frm), ref = document.getElementById('refFileInput').files[0];
+    var body = new FormData(frm), ref = document.getElementById('refFileInput').files[0], title = document.getElementById('t-inp').value.trim();
     if (ref) body.append('attachment', ref);
+    var pause = new Promise(function(r){ setTimeout(r, Fx.calm ? 0 : 1100); });
     drawingBlob().then(function(png) {
         if (png) body.append('drawing', png, 'drawing.png');
         return fetch(window.location.href, { method:'POST', body:body, headers:{'X-Requested-With':'XMLHttpRequest'} });
-    }).then(function(r){ return r.json(); })
+    }).then(function(r){ return r.json(); }).then(function(d){ return pause.then(function(){ return d; }); })
         .then(function(data) {
             if (data.status !== 'ok') { fw.remove(); backToText(); showToast(data.error || L.SAVE_ERR); return; }
-            document.getElementById('qr-img').src = data.qr;
-            document.getElementById('idea-share-btn').addEventListener('click', function() { window.location.href = data.redirect_url; });
-            document.getElementById('qr-dl-btn').addEventListener('click', function() {
-                var a = document.createElement('a');
-                a.href = data.qr; a.download = 'ideaspell-qr.png'; a.click();
-            });
+            var s = data.seal;
+            document.getElementById('dn-num').textContent = s.number;
+            document.getElementById('dn-date').textContent = s.date + ' ' + s.time;
+            document.getElementById('dn-title').textContent = title;
+            fw.querySelectorAll('.kind').forEach(function(k){ k.hidden = !k.classList.contains('k-' + s.kind); });
+            fw.classList.add('k-' + s.kind);
+            document.getElementById('idea-share-btn').href = data.redirect_url;
+            document.getElementById('dn-proof').href = data.proof_url;
+            document.getElementById('qr-dl-btn').onclick = function() { Fx.sealFile(s, title); };
+            Fx.seal(seal, s, 0).then(function() { fw.classList.add('ready'); Fx.fireworks(); document.getElementById('idea-share-btn').focus({preventScroll:true}); });
         })
         .catch(function() { fw.remove(); showToast(L.SAVE_ERR); });
 }

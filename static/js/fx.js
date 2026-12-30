@@ -134,6 +134,85 @@ window.Fx = (function () {
     });
   }
 
+  /* QR-мөр. Модульдер жан-жақтан ұшып келіп, орнына қонады, соңында мөр басылады */
+  function palette(el) { return getComputedStyle(el).getPropertyValue('--k').trim() || '244,207,103'; }
+  function plate(x, s, k) {
+    var c = k.split(',').map(function (v) { return Math.round(+v + (255 - v) * .45); });
+    x.fillStyle = 'rgb(' + c + ')'; x.beginPath(); x.roundRect(0, 0, s, s, s * .04); x.fill();
+  }
+  function modules(x, s, rows) {
+    var n = rows.length, m = s / (n + 4);
+    x.fillStyle = '#12061f';
+    rows.forEach(function (r, j) { for (var i = 0; i < n; i++) if (r[i] === '1') x.fillRect(Math.floor((i + 2) * m), Math.floor((j + 2) * m), Math.ceil(m), Math.ceil(m)); });
+  }
+  var ids = 0;
+  function ring(el, text) {
+    var id = 'ring' + (++ids), t = '';
+    for (var a = 0; a < 72; a++) t += '<path d="M150 ' + (a % 6 ? 6 : 1) + 'V11" transform="rotate(' + a * 5 + ' 150 150)" stroke="rgba(var(--k),' + (a % 6 ? .45 : .95) + ')"/>';
+    el.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true"><defs><path id="' + id + '" d="M150 150m-126 0a126 126 0 1 1 252 0a126 126 0 1 1 -252 0"/></defs><g class="r2">' + t + '</g><circle cx="150" cy="150" r="139"/><circle cx="150" cy="150" r="120" stroke-dasharray="2 6"/><g class="r1"><text><textPath href="#' + id + '" textLength="780"></textPath></text></g></svg><canvas role="img" aria-label="QR"></canvas>';
+    el.querySelector('textPath').textContent = text;
+  }
+  function seal(el, s, delay) {
+    var rows = s.matrix.split('/'), n = rows.length, one = 'IDEASPELL \u2726 ' + s.number + ' \u2726 ' + s.date + ' \u2726 ';
+    el.classList.remove('wait'); el.classList.add('k-' + s.kind);
+    if (!el.querySelector('canvas')) ring(el, '');
+    el.querySelector('textPath').textContent = one + one;
+    var c = el.querySelector('canvas'), x = c.getContext('2d'), S = c.width = c.height = (n + 4) * 12, k = palette(el);
+    function finish() { x.globalAlpha = 1; x.clearRect(0, 0, S, S); plate(x, S, k); modules(x, S, rows); }
+    if (calm) { finish(); return Promise.resolve(); }
+    var m = 12, bits = [];
+    rows.forEach(function (r, j) { for (var i = 0; i < n; i++) if (r[i] === '1') {
+      var a = rnd(0, 6.283), d = rnd(.45, .95) * S, far = Math.hypot(i - n / 2, j - n / 2) / n;
+      bits.push({ x: (i + 2) * m, y: (j + 2) * m, fx: S / 2 + Math.cos(a) * d, fy: S / 2 + Math.sin(a) * d, w: far * .55 + rnd(0, .16) });
+    } });
+    return new Promise(function (done) {
+      var t0 = performance.now() + (delay || 0);
+      requestAnimationFrame(function step(now) {
+        var t = Math.max(0, (now - t0) / 1500), p = Math.max(0, Math.min(1, (t - .72) / .28));
+        x.clearRect(0, 0, S, S);
+        x.globalAlpha = p; plate(x, S, k);
+        bits.forEach(function (b) {
+          var q = Math.max(0, Math.min(1, (t - b.w * .6) / .5)), e = 1 - Math.pow(1 - q, 3);
+          if (!q) return;
+          var w = m * (1.5 - .5 * e), X = b.fx + (b.x - b.fx) * e, Y = b.fy + (b.y - b.fy) * e;
+          x.globalAlpha = Math.min(1, q * 2); x.fillStyle = 'rgb(' + k + ')'; x.fillRect(X, Y, w, w);
+          if (p) { x.globalAlpha = p; x.fillStyle = '#12061f'; x.fillRect(X, Y, w, w); }
+        });
+        if (t < 1) return requestAnimationFrame(step);
+        finish(); el.classList.add('done');
+        var box = el.getBoundingClientRect(); burst(box.left + box.width / 2, box.top + box.height / 2, 54);
+        done();
+      });
+    });
+  }
+  /* Жүктеп алатын мөр: атауы, нөмірі және QR бір суретте */
+  function sealFile(s, title) {
+    var c = document.createElement('canvas'), x = c.getContext('2d'), k = palette(document.querySelector('.seal')), rows = s.matrix.split('/'), g, line = '', y = 150;
+    c.width = 900; c.height = 1200;
+    g = x.createRadialGradient(450, 640, 60, 450, 640, 800); g.addColorStop(0, '#2a1650'); g.addColorStop(1, '#070312');
+    x.fillStyle = g; x.fillRect(0, 0, 900, 1200);
+    x.strokeStyle = 'rgb(' + k + ')'; x.lineWidth = 3; x.strokeRect(36, 36, 828, 1128); x.lineWidth = 1; x.strokeRect(50, 50, 800, 1100);
+    x.textAlign = 'center'; x.fillStyle = 'rgb(' + k + ')'; x.font = '600 46px Cinzel, serif';
+    title.split(/\s+/).forEach(function (w) { if (line && x.measureText(line + w).width > 700 && y < 260) { x.fillText(line.trim(), 450, y); y += 58; line = ''; } line += w + ' '; });
+    while (x.measureText(line).width > 720) line = line.slice(0, -4) + '\u2026';
+    x.fillText(line.trim(), 450, y);
+    x.save(); x.translate(180, 340); plate(x, 540, k); modules(x, 540, rows); x.restore();
+    x.fillStyle = 'rgb(' + k + ')'; x.font = '600 40px Cinzel, serif'; x.fillText(s.number + '  \u2726  ' + s.date, 450, 975);
+    x.font = '600 30px Cinzel, serif'; x.fillText('IDEASPELL', 450, 1060); x.font = '26px "Crimson Text", serif'; x.fillText(location.host, 450, 1102);
+    var a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ideaspell-' + s.number + '.png'; a.click();
+  }
+  /* Сөздер бірінен соң бірі сиядай сіңіп шығады */
+  function ink(el, delay) {
+    if (calm) return;
+    var parts = el.textContent.split(/(\s+)/), n = parts.length / 2, gap = Math.min(55, 1300 / n);
+    el.textContent = '';
+    parts.forEach(function (w, i) {
+      if (!w.trim()) { el.appendChild(document.createTextNode(w)); return; }
+      var s = document.createElement('span'); s.textContent = w; s.style.display = 'inline-block'; s.style.maxWidth = '100%'; el.appendChild(s);
+      s.animate([{ opacity: 0, filter: 'blur(7px)', transform: 'translateY(7px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 520, delay: delay + i / 2 * gap, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    });
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sky); else sky();
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.toasts li').forEach(function (li) {
@@ -141,5 +220,5 @@ window.Fx = (function () {
       if (!li.classList.contains('error')) setTimeout(function () { li.style.opacity = 0; setTimeout(function () { li.remove(); }, 400); }, 5000);
     });
   });
-  return { burst: burst, fireworks: fireworks, burn: burn, calm: calm };
+  return { seal: seal, ring: ring, sealFile: sealFile, ink: ink, burst: burst, fireworks: fireworks, burn: burn, calm: calm };
 })();

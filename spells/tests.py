@@ -10,7 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Exchange, Idea, Notification
+from .models import Exchange, Idea, IdeaVersion, Notification
 
 AJAX = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
 TEXT = 'Әр кіреберіске ортақ кітап сөресін қойып, көршілер кітап алмасатын болсын.'
@@ -55,7 +55,9 @@ class FlowTests(TestCase):
 
     def test_create(self):
         data = self.create().json()
-        self.assertTrue(data['qr'].startswith('data:image/png;base64,'))
+        rows = data['seal']['matrix'].split('/')
+        self.assertEqual({len(r) for r in rows}, {len(rows)})
+        self.assertEqual(data['seal']['kind'], 'original')
         self.assertEqual(data['redirect_url'], reverse('exchange'))
         self.assertEqual(self.create().status_code, 400)                      # қайталанған идея
         self.assertEqual(self.create('Қысқа').status_code, 400)
@@ -178,6 +180,16 @@ class FlowTests(TestCase):
         self.client.force_login(self.aida)
         self.client.post(url, {'save': 'password', 'old_password': 'kupia-soz-1', 'new_password1': 'jana-soz-77', 'new_password2': 'jana-soz-77'})
         self.assertTrue(self.client.login(username='aida', password='jana-soz-77'))
+
+    def test_kinds(self):
+        idea = self.give_and_pick()
+        self.assertContains(self.client.get(reverse('receive_idea', args=[idea.pk])), 'k-original')
+        self.client.post(reverse('modify_idea', args=[idea.pk]), {'content': idea.content + ' Апта сайын жаңартса.'})
+        self.assertEqual(Idea.objects.get(pk=idea.pk).kind, 'developed')
+        IdeaVersion.objects.create(idea=idea, version_number=3, title='x', content='x')
+        self.assertEqual(idea.kind, 'collab')
+        idea.is_anonymous = True
+        self.assertEqual(idea.kind, 'shadow')
 
     def test_languages(self):
         for lang, word in (('kk', 'ИДЕЯ АЛМАСУ'), ('ru', 'ОБМЕН ИДЕЯМИ'), ('en', 'IDEA EXCHANGE')):

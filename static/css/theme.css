@@ -78,3 +78,26 @@ a.rowc:hover{border-color:rgba(244,207,103,.65);background:rgba(28,16,56,.8)}
 }
 @media(max-width:380px){.topnav{padding:0 .4rem}.tn-brand img{width:34px}.tn-i{width:30px;height:30px}.tn-right{gap:.2rem}.tn-lang button{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* Идея түрлері */
+.k-original{--k:244,207,103}.k-developed{--k:104,204,255}.k-collab{--k:112,236,164}.k-shadow{--k:192,146,255}.k-capsule{--k:255,150,205}
+.kind{display:inline-flex;align-items:center;gap:.45rem;padding:.34rem .85rem .34rem .6rem;border-radius:20px;border:1px solid rgba(var(--k),.55);background:rgba(var(--k),.11);color:rgb(var(--k));white-space:nowrap}
+.kind svg{width:17px;height:17px;flex:none}.kind b{font:600 .88rem Cinzel,serif;letter-spacing:.5px}
+.kind-t{font:1.08rem/1.35 'Crimson Text',serif;color:rgba(240,225,185,.82)}
+
+/* QR-мөр */
+:where(.seal){--k:244,207,103}
+.seal{position:relative;display:grid;place-items:center;width:var(--s,264px);aspect-ratio:1;flex:none}
+.seal>*{grid-area:1/1}
+.seal svg{width:100%;height:100%;overflow:visible}.seal .r1,.seal .r2{transform-origin:50% 50%}
+.seal .r1{animation:turn 60s linear infinite}.seal .r2{animation:turn 44s linear infinite reverse}
+.seal.wait .r1{animation-duration:5s}.seal.wait .r2{animation-duration:3.500s}
+@keyframes turn{to{transform:rotate(1turn)}}
+.seal text{font:600 11.500px Cinzel,serif;fill:rgb(var(--k))}.seal circle{fill:none;stroke:rgba(var(--k),.6)}
+.seal::before{content:'';grid-area:1/1;width:86%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(var(--k),.34),rgba(var(--k),.08) 58%,transparent 72%);animation:breathe2 4s ease-in-out infinite}
+@keyframes breathe2{50%{opacity:.55;transform:scale(1.05)}}
+.seal canvas{width:57.500%;height:auto;aspect-ratio:1;z-index:1;border-radius:7px}
+.seal.done canvas{animation:stamp .5s cubic-bezier(.22,1,.36,1)}
+@keyframes stamp{0%{transform:scale(1.22)}55%{transform:scale(.96)}100%{transform:none}}
+.seal.done::after{content:'';grid-area:1/1;width:62%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(var(--k),.9);animation:wave 1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes wave{to{transform:scale(2.100);opacity:0}}

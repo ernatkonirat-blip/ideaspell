@@ -19,7 +19,6 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Idea, UserProfile, Exchange, Notification, IdeaVersion
-import base64
 import hashlib
 import json
 import random
@@ -28,14 +27,15 @@ import uuid
 from io import BytesIO
 
 
-def _qr_png(url):
+def _seal(request, idea):
+    """QR-мөр: модульдер матрицасы. Суретін браузер өзі салады, сондықтан ол ұшқыннан жинала алады."""
     import qrcode
-    qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=10, border=4)
-    qr.add_data(url)
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0)
+    qr.add_data(request.build_absolute_uri(reverse('idea_proof', args=[idea.pk])))
     qr.make(fit=True)
-    buffer = BytesIO()
-    qr.make_image(fill_color="#1a0a00", back_color="#ffd700").save(buffer, format='PNG')
-    return base64.b64encode(buffer.getvalue()).decode()
+    return {'matrix': '/'.join(''.join('1' if x else '0' for x in row) for row in qr.get_matrix()),
+            'number': idea.serial_number, 'date': timezone.localtime(idea.created_at).strftime('%d.%m.%Y'),
+            'time': timezone.localtime(idea.created_at).strftime('%H:%M'), 'kind': idea.kind}
 
 
 def _json_for_script(data):
@@ -266,7 +266,7 @@ def create_idea(request):
         request.session['burn'] = True  # алмасу бетінде сбиток бір рет өртенеді
         if ajax:
             return JsonResponse({'status': 'ok', 'redirect_url': reverse('exchange'), 'id': str(idea.pk),
-                                 'qr': 'data:image/png;base64,' + _qr_png(request.build_absolute_uri(f'/proof/{idea.pk}/'))})
+                                 'proof_url': reverse('idea_proof', args=[idea.pk]), 'seal': _seal(request, idea)})
         messages.success(request, _t('Идея қабылданды!'))
         return redirect('exchange')
 
@@ -331,7 +331,7 @@ def exchange_pick(request, index):
             # Бастапқы идеялар таусылмауы үшін пулға көшірмесі қайтады
             Idea.objects.create(title=idea.title, content=idea.content, original_author=idea.original_author,
                                 current_owner=idea.original_author, status='in_pool', is_validated=True)
-    return JsonResponse({'status': 'ok', 'title': idea.title, 'content': idea.content[:180],
+    return JsonResponse({'status': 'ok', 'title': idea.title, 'content': idea.content[:180], 'kind': idea.kind,
                          'redirect_url': reverse('receive_idea', args=[idea.pk])})
 
 
@@ -376,7 +376,7 @@ def profile(request):
 
 
 def rules(request):
-    return render(request, 'spells/rules.html')
+    return render(request, 'spells/rules.html', {'kinds': ('original', 'developed', 'collab', 'shadow', 'capsule')})
 
 
 @login_required
@@ -443,7 +443,7 @@ def receive_idea(request, pk):
     idea = _visible_idea(request.user, pk)
     first = idea.versions.filter(version_number=1).first()
     return render(request, 'spells/receive_idea.html', {
-        'idea': idea, 'pending': pending, 'short_id': str(idea.pk).replace('-', '')[:6].upper(),
+        'idea': idea, 'pending': pending, 'seal': _seal(request, idea), 'version_count': max(1, idea.versions.count()),
         'attachment': first.changes.get('attachment') if first else ''})
 
 
@@ -586,7 +586,7 @@ def idea_proof(request, pk):
     sha256_hash = hashlib.sha256(
         f"{idea.id}{idea.title}{idea.content}{idea.created_at}".encode()
     ).hexdigest()
-    return render(request, 'spells/idea_proof.html', {'idea': idea, 'sha256_hash': sha256_hash})
+    return render(request, 'spells/idea_proof.html', {'idea': idea, 'sha256_hash': sha256_hash, 'seal': _seal(request, idea)})
 
 
 def idea_proof_pdf(request, pk):

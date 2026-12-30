@@ -90,6 +90,7 @@ body {
 .btn-pdf:hover { box-shadow: 0 0 24px rgba(201,162,39,0.3); }
 .footer { text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(201,162,39,0.1); }
 .footer p { font-size: 0.81rem; letter-spacing: 2px; color: rgba(255,255,255,.66); line-height: 1.8; }
+@media(max-width:560px){body{padding:1rem .6rem}.certificate{padding:2rem 1.1rem}.field-row{grid-template-columns:1fr;gap:.1rem}.logo h1{letter-spacing:4px}}
 </style>
 </head>
 <body>
@@ -105,6 +106,9 @@ body {
   <div class="verified">{% trans "IDEASPELL РЕЕСТРІНДЕ ТІРКЕЛГЕН" %}</div>
 
   <hr class="divider">
+
+  <div style="display:grid;justify-items:center;gap:.8rem;margin-bottom:1.5rem"><div class="seal" id="seal"></div>{% include 'spells/_kind.html' with kind=idea.kind %}</div>
+  {{ seal|json_script:"seal-data" }}
 
   <div class="idea-title-box">
     <label>{% trans "ИДЕЯ АТАУЫ" %}</label>
@@ -150,5 +154,8 @@ body {
     <p>IdeaSpell Registry © {{ idea.created_at|date:"Y" }} | {{ request.get_host }}</p>
   </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('seal');Fx.ring(b,'');Fx.seal(b,JSON.parse(document.getElementById('seal-data').textContent),500);});
+</script>
 </body>
 </html>

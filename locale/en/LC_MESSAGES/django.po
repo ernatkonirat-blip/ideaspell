@@ -606,13 +606,6 @@ msgstr "HISTORY"
 msgid "КУӘЛІК"
 msgstr "CERTIFICATE"
 
-msgid ""
-"Қабылдасаң, идея сенікі болады. Дамытсаң, жаңа нұсқасы пулға қайтады. Бас "
-"тартсаң, басқа карта таңдайсың."
-msgstr ""
-"Accept it and the idea is yours. Develop it and the new version goes back to"
-" the pool. Decline it and you choose another card."
-
 msgid "Күні"
 msgstr "Date"
 
@@ -761,3 +754,54 @@ msgstr "The idea is developed!"
 
 msgid "Өзгеріс жоқ."
 msgstr "No changes."
+
+msgid "Бастапқы"
+msgstr "Original"
+
+msgid "Автордың алғашқы сөзі, әлі ешкім өзгертпеген."
+msgstr "The author’s first words, no one has changed them yet."
+
+msgid "Бір рет дамытылған, екінші нұсқасы."
+msgstr "Developed once, this is the second version."
+
+msgid "Екі немесе одан көп рет дамытылған, бірнеше адамның ойы қосылған."
+msgstr "Developed two or more times, with thoughts from several people."
+
+msgid "Көлеңке"
+msgstr "Shadow"
+
+msgid "Авторы атын заклинаниемен жасырған."
+msgstr "The author hid their name with a spell."
+
+msgid "Капсула"
+msgstr "Capsule"
+
+msgid "Уақыт капсуласынан ашылған идея."
+msgstr "An idea opened from a time capsule."
+
+msgid "Куәлікті ашу"
+msgstr "Open the certificate"
+
+msgid "Нұсқа"
+msgstr "Version"
+
+msgid "Идея сенікі болады, бірақ өзгерте алмайсың"
+msgstr "The idea becomes yours, but you cannot change it"
+
+msgid "Өз ойыңды қосасың, жаңа нұсқасы пулға қайтады"
+msgstr "Add your thought, the new version goes back to the pool"
+
+msgid "Идея пулға қайтады, басқа карта таңдайсың"
+msgstr "The idea goes back to the pool and you choose another card"
+
+msgid "QR ЖҮКТЕУ"
+msgstr "DOWNLOAD QR"
+
+msgid "Идеяң мөрленіп жатыр…"
+msgstr "Your idea is being sealed…"
+
+msgid "ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!"
+msgstr "THE IDEA IS ON THE PLATFORM!"
+
+msgid "Идея түрлері"
+msgstr "Kinds of ideas"

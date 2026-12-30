@@ -95,6 +95,18 @@ class Idea(models.Model):
             return 'Анонимді'
         return self.original_author.username
 
+    @property
+    def kind(self):
+        """Идеяның түрі: белгісі мен түсі _kind.html және theme.css ішінде."""
+        if self.is_anonymous:
+            return 'shadow'
+        versions = self.versions.count()
+        if versions > 2:
+            return 'collab'
+        if versions == 2:
+            return 'developed'
+        return 'capsule' if self.scheduled_at else 'original'
+
     def seal(self):
         if not self.is_sealed:
             self.is_sealed = True
