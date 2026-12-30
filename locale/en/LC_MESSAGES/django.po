@@ -152,9 +152,6 @@ msgstr "This idea is in your hands now"
 msgid "Алмасу тарихы"
 msgstr "Exchange history"
 
-msgid "Сен дамыттың, жаңа нұсқасы пулға қайтты"
-msgstr "You developed it, the new version went back to the pool"
-
 msgid "Сен қабылдадың"
 msgstr "You accepted it"
 
@@ -287,26 +284,8 @@ msgstr "DOWNLOAD PDF"
 msgid "Бұл жазба IdeaSpell платформасында тіркелген."
 msgstr "This record is registered on the IdeaSpell platform."
 
-msgid "ЖАҢА ҚОСЫЛДЫ"
-msgstr "ADDED"
-
-msgid "ӨШІРІЛДІ"
-msgstr "REMOVED"
-
-msgid "БАСТАПҚЫ"
-msgstr "ORIGINAL"
-
-msgid "Жаңа қосылған"
-msgstr "Added"
-
-msgid "Өшірілген"
-msgstr "Removed"
-
 msgid "ЖАБУ"
 msgstr "CLOSE"
-
-msgid "ИДЕЯЛАР ТАҚТАСЫ"
-msgstr "IDEA BOARD"
 
 msgid "Бастапқы нұсқа"
 msgstr "First version"
@@ -396,14 +375,8 @@ msgstr "DEVELOP"
 msgid "ИДЕЯНЫ ДАМЫТУ"
 msgstr "DEVELOP THE IDEA"
 
-msgid "Мәтінді өзгерт, қос, белгі қалдыр. Жаңа нұсқа пулға қайтады."
-msgstr "Edit, add, leave notes. The new version goes back to the pool."
-
 msgid "ЖАҢА"
 msgstr "NEW"
-
-msgid "ӨЗГЕРІС"
-msgstr "CHANGE"
 
 msgid "ӨШІРІЛГЕН"
 msgstr "REMOVED"
@@ -414,9 +387,6 @@ msgstr "ADDED"
 msgid "ӨЗГЕРТІЛГЕН"
 msgstr "CHANGED"
 
-msgid "БАСТАПҚЫ НҰСҚА"
-msgstr "ORIGINAL VERSION"
-
 msgid "РЕДАКТОР"
 msgstr "EDITOR"
 
@@ -426,23 +396,11 @@ msgstr "Write the idea here..."
 msgid "Spell Note қос"
 msgstr "Add a Spell Note"
 
-msgid "НҰСҚАЛАР ТАРИХЫ"
-msgstr "VERSION HISTORY"
-
-msgid "ТОЛЫҚ ТАРИХЫ"
-msgstr "FULL HISTORY"
-
-msgid "Тарих жоқ"
-msgstr "No history"
-
 msgid "ФАЙЛ / СУРЕТ ҚОСУ"
 msgstr "ADD A FILE / IMAGE"
 
 msgid "Файлды сүйреп немесе бас"
 msgstr "Drag a file here or click"
-
-msgid "Не өзгерткеніңді қысқаша жаз"
-msgstr "Briefly say what you changed"
 
 msgid "белгі"
 msgstr "notes"
@@ -640,11 +598,6 @@ msgstr "Give one idea, get one idea."
 msgid "Қабылдасаң, идея сенікі болады, бірақ оны өзгерте алмайсың."
 msgstr "If you accept, the idea is yours, but you cannot change it."
 
-msgid "Дамытсаң, жаңа нұсқасы пулға қайтады, авторына хабарлама барады."
-msgstr ""
-"If you develop it, the new version goes back to the pool and the author is "
-"notified."
-
 msgid "Бас тартсаң, идея пулға қайтады."
 msgstr "If you decline, the idea goes back to the pool."
 
@@ -749,9 +702,6 @@ msgstr "The new passwords do not match or are too simple"
 msgid "Идея сіздікі болды!"
 msgstr "The idea is yours now!"
 
-msgid "Идея сәтті дамытылды!"
-msgstr "The idea is developed!"
-
 msgid "Өзгеріс жоқ."
 msgstr "No changes."
 
@@ -788,9 +738,6 @@ msgstr "Version"
 msgid "Идея сенікі болады, бірақ өзгерте алмайсың"
 msgstr "The idea becomes yours, but you cannot change it"
 
-msgid "Өз ойыңды қосасың, жаңа нұсқасы пулға қайтады"
-msgstr "Add your thought, the new version goes back to the pool"
-
 msgid "Идея пулға қайтады, басқа карта таңдайсың"
 msgstr "The idea goes back to the pool and you choose another card"
 
@@ -805,3 +752,251 @@ msgstr "THE IDEA IS ON THE PLATFORM!"
 
 msgid "Идея түрлері"
 msgstr "Kinds of ideas"
+
+msgid "Коммит"
+msgstr "Commit"
+
+msgid "Тармақ"
+msgstr "Branch"
+
+msgid "ЖАҢА КОММИТ"
+msgstr "NEW COMMIT"
+
+msgid "ИДЕЯҒА ӨТУ"
+msgstr "VIEW THE IDEA"
+
+msgid "ҚАРАП ШЫҒУ"
+msgstr "REVIEW"
+
+msgid "Бұл сенің тармағың. Автор біріктіргенше жалғастыра бере аласың."
+msgstr ""
+"This is your branch. You can keep working on it until the author merges it."
+
+msgid "ТАҒЫ КОММИТ"
+msgstr "ADD A COMMIT"
+
+msgid "Тармақтар"
+msgstr "Branches"
+
+msgid "Коммиттер"
+msgstr "Commits"
+
+msgid "Кім жазды"
+msgstr "Who wrote it"
+
+msgid "негізгі"
+msgstr "main"
+
+msgid "Үлкейту"
+msgstr "Zoom in"
+
+msgid "Кішірейту"
+msgstr "Zoom out"
+
+msgid "Толық көру"
+msgstr "Fit to view"
+
+msgid "Идеяға арналған Git қалай жұмыс істейді?"
+msgstr "How does Git for ideas work?"
+
+msgid ""
+"Идеяның сақталған бір қадамы. Мәтіні, хабары, авторы және өзіне ғана тән "
+"коды болады."
+msgstr ""
+"One saved step of an idea. It has its text, a message, an author and its own"
+" unique code."
+
+msgid "Тармақ (branch)"
+msgstr "Branch"
+
+msgid ""
+"Идеяның қатар өсіп жатқан көшірмесі. Онда кез келген нәрсені байқап көруге "
+"болады, негізгі идея өзгермейді."
+msgstr ""
+"A copy of the idea growing side by side. You can try anything in it, the "
+"main idea stays the same."
+
+msgid "Айырма (diff)"
+msgstr "Diff"
+
+msgid "Екі коммиттің арасында қай сөз қосылғанын, қайсысы өшкенін көрсетеді."
+msgstr ""
+"Shows which words were added and which were removed between two commits."
+
+msgid "Біріктіру (merge)"
+msgstr "Merge"
+
+msgid ""
+"Автор ұнаған тармақты негізгі идеяға қосады. Екеуі бір сөйлемді өзгертсе, "
+"қайшылықты автор шешеді."
+msgstr ""
+"The author adds a branch they like to the main idea. If both changed the "
+"same sentence, the author resolves the conflict."
+
+msgid "Қайтару (revert)"
+msgstr "Revert"
+
+msgid "Ескі нұсқаға оралу. Тарих өшпейді, үстіне жаңа коммит қосылады."
+msgstr ""
+"Going back to an old version. History is not erased, a new commit is added "
+"on top."
+
+msgid "Кім жазды (blame)"
+msgstr "Blame"
+
+msgid "Әр сөзді кім қосқанын және әр адамның үлесін көрсетеді."
+msgstr "Shows who added each word and each person’s share."
+
+msgid "ОСЫ НҰСҚАҒА ҚАЙТАРУ"
+msgstr "REVERT TO THIS VERSION"
+
+msgid "ТОЛЫҚ МӘТІНІ"
+msgstr "FULL TEXT"
+
+msgid "АЙЫРМАСЫ"
+msgstr "DIFF"
+
+msgid "алдыңғысы"
+msgstr "parent"
+
+msgid "Негізгі идеяның мәтіні осы нұсқаға қайтады. Жалғастырасың ба?"
+msgstr "The main idea will go back to this version. Continue?"
+
+msgid "Біріктіру"
+msgstr "Merge"
+
+msgid "Қайтару"
+msgstr "Revert"
+
+msgid "Тармақты біріктіру"
+msgstr "Merge the branch"
+
+msgid "Қайшылық"
+msgstr "Conflict"
+
+msgid "Негізгідегі нұсқа"
+msgstr "Version in main"
+
+msgid "(бұл жер өшірілген)"
+msgstr "(this part was removed)"
+
+msgid "Тармақтағы нұсқа"
+msgstr "Version in the branch"
+
+msgid "Екеуі де қалсын"
+msgstr "Keep both"
+
+msgid "Алдымен негізгідегі, артынан тармақтағы мәтін тұрады"
+msgstr "The text from main goes first, then the text from the branch"
+
+msgid "Қайшылық жоқ, бірден біріктіруге болады."
+msgstr "No conflicts, you can merge right away."
+
+msgid "Біріктірген соң идея осындай болады"
+msgstr "After the merge the idea will look like this"
+
+msgid "БІРІКТІРУ"
+msgstr "MERGE"
+
+msgid "ТАРМАҚТЫ ЖАБУ"
+msgstr "CLOSE THE BRANCH"
+
+msgid ""
+"Тармақты жабасың ба? Коммиттері тарихта қалады, бірақ идеяға қосылмайды."
+msgstr ""
+"Close the branch? Its commits stay in the history but do not go into the "
+"idea."
+
+msgid "Бұл сенің идеяң: коммит бірден негізгі тармаққа түседі."
+msgstr "This is your idea: the commit goes straight to main."
+
+msgid "Өз тармағыңды жалғастырып жатырсың."
+msgstr "You are continuing your own branch."
+
+msgid ""
+"Өзгерісің бөлек тармаққа жазылады. Авторы қарап, негізгі идеяға біріктіреді."
+msgstr ""
+"Your changes go to a separate branch. The author reviews it and merges it "
+"into the main idea."
+
+msgid "Қай тармақтан бастайсың?"
+msgstr "Which branch do you start from?"
+
+msgid "АЙЫРМА (DIFF)"
+msgstr "DIFF"
+
+msgid "Коммит хабары: не өзгерттің?"
+msgstr "Commit message: what did you change?"
+
+msgid "Мысалы: құны мен мерзімін қостым"
+msgstr "For example: added the cost and dates"
+
+msgid "Тармақ атауы"
+msgstr "Branch name"
+
+msgid "КОММИТ"
+msgstr "COMMIT"
+
+msgid "Бұл тармаққа жаңа коммит түсіпті. Мәтініңді соған қарап қайта сақта"
+msgstr ""
+"There is a new commit in this branch. Check your text and save it again"
+
+msgid "Мәтін бос болмауы керек"
+msgstr "The text cannot be empty"
+
+msgid "Коммит сақталды!"
+msgstr "Commit saved!"
+
+msgid "Тармақ жабылды. Ол тарихта қалады"
+msgstr "The branch is closed. It stays in the history"
+
+msgid "Тармақ жаңарып кетті, қайта қарап шық"
+msgstr "The branch has changed, review it again"
+
+msgid "Мәтін 5000 таңбадан асты"
+msgstr "The text is over 5000 characters"
+
+msgid "Әр қайшылықта бір нұсқаны таңда"
+msgstr "Choose a version in every conflict"
+
+msgid "Тармақ негізгі идеяға біріктірілді!"
+msgstr "The branch is merged into the main idea!"
+
+msgid "Ескі нұсқа қайтарылды"
+msgstr "The old version is back"
+
+msgid ""
+"Дамытсаң, өзгерісің бөлек тармаққа жазылады. Авторы ұнатса, оны негізгі "
+"идеяға біріктіреді."
+msgstr ""
+"If you develop it, your changes go to a separate branch. If the author likes"
+" it, they merge it into the main idea."
+
+msgid "Өз тармағыңды ашасың, авторы оны идеяға біріктіре алады"
+msgstr "You open your own branch, the author can merge it into the idea"
+
+msgid "Ашық тармақ"
+msgstr "Open branches"
+
+msgid "Сен дамыттың, тармағың ашылды"
+msgstr "You developed it, your branch is open"
+
+msgid "Тармағың негізгі идеяға біріктірілді"
+msgstr "Your branch was merged into the main idea"
+
+msgid "Автор тармағыңды жапты"
+msgstr "The author closed your branch"
+
+msgid ""
+"%(who)s идеяңды дамытты, коммит саны: %(n)s. Қарап шығып, негізгі идеяға "
+"қосасың ба?"
+msgstr ""
+"%(who)s developed your idea, commits: %(n)s. Will you review it and add it "
+"to main?"
+
+msgid ""
+"Қайшылық: %(n)s. Бір жерді сен де, тармақ авторы да өзгерткен. Әрқайсысында "
+"қай нұсқа қалатынын таңда."
+msgstr ""
+"Conflicts: %(n)s. You and the branch author changed the same place. Choose "
+"which version stays in each."

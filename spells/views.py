@@ -18,7 +18,8 @@ from django.contrib.auth import login, authenticate, logout, update_session_auth
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib import messages
 from django.contrib.auth.models import User
-from .models import Idea, UserProfile, Exchange, Notification, IdeaVersion
+from . import git
+from .models import Branch, Idea, UserProfile, Exchange, Notification, IdeaVersion
 import hashlib
 import json
 import random
@@ -36,11 +37,6 @@ def _seal(request, idea):
     return {'matrix': '/'.join(''.join('1' if x else '0' for x in row) for row in qr.get_matrix()),
             'number': idea.serial_number, 'date': timezone.localtime(idea.created_at).strftime('%d.%m.%Y'),
             'time': timezone.localtime(idea.created_at).strftime('%H:%M'), 'kind': idea.kind}
-
-
-def _json_for_script(data):
-    # Идея мәтініндегі «</script>» бетті бұзбауы үшін
-    return json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
 
 
 STARTER = 'ideaspell'  # бастапқы идеялардың иесі — платформаның өзі (seed_ideas командасы)
@@ -106,6 +102,13 @@ def _pool_for(user):
 
 def _sealed(idea):
     return bool(idea.scheduled_at and idea.scheduled_at > timezone.now())
+
+
+def _uuid(text):
+    try:
+        return uuid.UUID(str(text))
+    except ValueError:
+        return None
 
 
 def _visible_idea(user, pk):
@@ -255,10 +258,12 @@ def create_idea(request):
             try:
                 with transaction.atomic():
                     idea = Idea.objects.create(**fields)
-                    IdeaVersion.objects.create(idea=idea, version_number=1, title=title, content=content,
+                    first = IdeaVersion.objects.create(idea=idea, version_number=1, title=title, content=content,
                                                modified_by=None if anonymous else request.user,
-                                               changes={'commit': 'Бастапқы нұсқа', 'anonymous': anonymous,
+                                               changes={'commit': 'Бастапқы нұсқа', 'anonymous': anonymous, 'real_author': request.user.username,
                                                         'attachment': attachment})
+                    first.sha = git.seal_sha(first)
+                    first.save(update_fields=['sha'])
                 break
             except IntegrityError:  # екі адам бір сәтте сақтаса, нөмір қайталанып қалуы мүмкін
                 if attempt == 4:
@@ -383,17 +388,20 @@ def rules(request):
 def my_ideas(request):
     now = timezone.now()
     
-    # 1. Өзгерістер — versions > 1 болған идеялар
+    # 1. Өзгерістер — біреу тармақ ашқан не бірнеше коммиті бар идеялар
     changed_ideas = []
     for idea in Idea.objects.filter(original_author=request.user).order_by('-updated_at'):
         ver_count = idea.versions.count()
         if ver_count > 1:
+            last = idea.versions.select_related('modified_by').last()
             changed_ideas.append({
                 'idea': idea,
                 'ver_count': ver_count,
-                'last_author': idea.versions.order_by('version_number').last().modified_by.username if idea.versions.last() and idea.versions.last().modified_by else '',
+                'open_count': idea.branches.filter(status='open').count(),
+                'last_author': last.modified_by.username if last.modified_by else _t('Анонимді'),
             })
-    
+    changed_ideas.sort(key=lambda x: -x['open_count'])
+
     # 2. Менің идеяларым — өз + current_owner идеялары
     my_ideas_list = []
     for idea in Idea.objects.filter(
@@ -443,7 +451,8 @@ def receive_idea(request, pk):
     idea = _visible_idea(request.user, pk)
     first = idea.versions.filter(version_number=1).first()
     return render(request, 'spells/receive_idea.html', {
-        'idea': idea, 'pending': pending, 'seal': _seal(request, idea), 'version_count': max(1, idea.versions.count()),
+        'idea': idea, 'pending': pending, 'seal': _seal(request, idea), 'version_count': max(1, idea.versions.filter(branch=None).count()),
+        'open_count': idea.branches.filter(status='open').count(), 'people': _shares(idea)[0] if idea.versions.exists() else [],
         'attachment': first.changes.get('attachment') if first else ''})
 
 
@@ -479,84 +488,162 @@ def reject_idea(request, pk):
     return redirect('exchange')
 
 
+def _maintains(user, idea):
+    """Негізгі тармаққа автор ғана жаза алады. Идея жаңа иесіне өткен соң ешкім өзгертпейді."""
+    return idea.original_author_id == user.pk and idea.status != 'owned' and not _sealed(idea)
+
+
+def _clean_notes(raw):
+    try:
+        notes = json.loads(raw[:20000] or '[]')
+    except ValueError:
+        return []
+    if not isinstance(notes, list):
+        return []
+    # Ник-ат сақталмайды: анонимді белгіде ол сыртқа шығып кетер еді
+    return [{'quote': str(n.get('quote', ''))[:300], 'text': str(n.get('text', ''))[:1000]}
+            for n in notes[:30] if isinstance(n, dict)]
+
+
+def _tell(user, kind, title, message, idea, sender=None):
+    if user and user.username != STARTER:
+        Notification.objects.create(user=user, notification_type=kind, title=title, message=message,
+                                    related_idea=idea, related_user=sender)
+
+
 @login_required
 def modify_idea(request, pk):
-    # Дамыта алатындар: картадан алған адам және идеясы пулда тұрған автордың өзі
+    """Коммит жазу. Автор негізгі тармаққа, қалғандар өз тармағына жазады."""
     idea = get_object_or_404(Idea, pk=pk)
-    item = Exchange.objects.filter(receiver=request.user, idea=idea, status='pending').first()
-    revealed = idea.scheduled_at and not _sealed(idea)
-    if not item and not (idea.original_author_id == request.user.pk and (idea.status == 'in_pool' or revealed)):
+    user = request.user
+    item = Exchange.objects.filter(receiver=user, idea=idea, status='pending').first()
+    mine = idea.branches.filter(owner=user, status='open')
+    branch = None
+    if request.GET.get('branch'):
+        branch = mine.filter(pk=_uuid(request.GET['branch'])).first()
+        if not branch:
+            raise Http404
+    elif not item and not _maintains(user, idea):
         raise Http404
+    if _sealed(idea) or (branch and idea.status == 'owned'):
+        raise Http404
+    to_main = not item and not branch
+    git.root(idea)
+    # Жаңа тармақты негізгіден де, басқа ашық тармақтан да бастауға болады
+    heads = [{'branch': b, 'commit': git.head(idea, b)} for b in [None, *idea.branches.filter(status='open')]]
+    base = git.head(idea, branch)
+    if item and not branch:
+        wanted = _uuid(request.POST.get('base') or request.GET.get('base') or '')
+        base = next((h['commit'] for h in heads if h['commit'].pk == wanted), base)
+
+    def page(draft=None):
+        return render(request, 'spells/modify_idea.html', {
+            'idea': idea, 'base': base, 'draft': base.content if draft is None else draft, 'to_main': to_main,
+            'branch': branch, 'heads': heads if item and not branch else [], 'message': request.POST.get('commit_message', ''),
+            'base_name': branch.name if branch else next((h['branch'].name for h in heads if h['branch'] and h['commit'] == base), '')})
+
+    if request.method != 'POST':
+        return page()
+    content = (request.POST.get('content') or '').replace('\r\n', '\n').strip()[:5000]
+    message = (request.POST.get('commit_message') or '').strip()[:200] or 'Өзгеріс'
+    anonymous = request.POST.get('is_anonymous') == '1' or bool(branch and branch.is_anonymous) or (to_main and idea.is_anonymous)
+    notes = _clean_notes(request.POST.get('comments_json', '[]'))
+    if (branch or to_main) and str(base.pk) != request.POST.get('base'):
+        messages.error(request, _t('Бұл тармаққа жаңа коммит түсіпті. Мәтініңді соған қарап қайта сақта'))
+        return page(content)
+    if not content or BAD_WORDS.search(content + ' ' + message):
+        messages.error(request, _t('Боқтық сөздер табылды!') if content else _t('Мәтін бос болмауы керек'))
+        return page(content)
+    attachment = ''
+    if request.FILES.get('attachment'):
+        attachment = _save_attachment(request.FILES['attachment'])
+        if not attachment:
+            messages.error(request, _t('Файл түрі жарамайды немесе 10 МБ-тан үлкен'))
+            return page(content)
+    if content == base.content.strip() and not notes and not attachment:
+        messages.info(request, _t('Өзгеріс жоқ.'))
+        return page(content)
+    with transaction.atomic():
+        if item and not branch:
+            branch = git.new_branch(idea, base, user, anonymous, request.POST.get('branch_name', ''))
+        saved = git.commit(idea, base, content, user, anonymous, message, branch, comments=notes, attachment=attachment)
+        if item:
+            # Дамытқан адам идеяны өзіне ала алмайды: идея пулға қайтады, тармақ авторын күтеді
+            item.status = 'developed'
+            item.save()
+            Idea.objects.filter(pk=idea.pk).update(status='in_pool', development_count=F('development_count') + 1)
+            idea.refresh_from_db()
+            _notify(idea, 'idea_developed', 'Идеяңыз дамытылды', f'«{idea.title}»: {branch.name}', user, anonymous)
+            if not idea.original_author or idea.original_author.username == STARTER:
+                # Қарап шығатын автор жоқ: қайшылық болмаса, тармақ бірден біріктіріледі
+                ready = git.resolve(git.plan(branch)[2])
+                if ready:
+                    git.merge(branch, ready, idea.original_author, False)
+        elif branch:
+            _notify(idea, 'idea_developed', 'Идеяңыз дамытылды', f'«{idea.title}»: {branch.name}', user, anonymous)
+    messages.success(request, _t('Коммит сақталды!'))
+    return redirect(reverse('idea_board', args=[idea.pk]) + '?new=' + saved.sha[:7])
+
+
+@login_required
+def merge_branch(request, pk, branch_pk):
+    """Автор тармақты қарап шығады: біріктіреді не жабады."""
+    idea = get_object_or_404(Idea, pk=pk)
+    branch = get_object_or_404(Branch.objects.select_related('owner'), pk=branch_pk, idea=idea)
+    if not _maintains(request.user, idea):
+        raise Http404
+    if branch.status != 'open':
+        return redirect('idea_board', pk=pk)
+    ours, theirs, parts, base = git.plan(branch)
+    conflicts = sum(isinstance(p, dict) for p in parts)
+    author = None if idea.is_anonymous else request.user
     if request.method == 'POST':
-        new_content = (request.POST.get('content') or '').strip()[:5000]
-        commit_msg  = (request.POST.get('commit_message') or 'Өзгеріс').strip()[:200]
-        is_anon     = request.POST.get('is_anonymous') == '1'
-        attachment  = request.FILES.get('attachment')
-        comments_raw = request.POST.get('comments_json', '[]')
-        try:
-            comments_list = json.loads(comments_raw[:20000]) if comments_raw else []
-        except ValueError:
-            comments_list = []
-        if not isinstance(comments_list, list):
-            comments_list = []
-        attachment_name = ''
-        if attachment:
-            attachment_name = _save_attachment(attachment)
-            if not attachment_name:
-                messages.error(request, _t('Файл түрі жарамайды немесе 10 МБ-тан үлкен'))
-                return redirect('modify_idea', pk=idea.pk)
-        has_change = new_content and new_content != (idea.content or '').strip()
-        has_notes  = bool(comments_list)
-        has_file   = bool(attachment_name)
-        if has_change or has_notes or has_file:
-            last_v  = idea.versions.order_by('-version_number').first()
-            new_num = (last_v.version_number + 1) if last_v else 2
-            if not last_v:
-                # Бастапқы мәтін жоғалмауы үшін 1-нұсқаны сақтап аламыз
-                first = IdeaVersion.objects.create(idea=idea, version_number=1, title=idea.title,
-                                                   content=idea.content, modified_by=None if idea.is_anonymous else idea.original_author,
-                                                   changes={'commit': 'Бастапқы нұсқа', 'anonymous': idea.is_anonymous})
-                IdeaVersion.objects.filter(pk=first.pk).update(created_at=idea.created_at)
-            IdeaVersion.objects.create(
-                idea=idea,
-                version_number=new_num,
-                title=idea.title,
-                content=new_content or idea.content,
-                modified_by=None if is_anon else request.user,
-                changes={
-                    'commit': commit_msg,
-                    'anonymous': is_anon,
-                    'real_author': request.user.username,
-                    'comments': comments_list,
-                    'attachment': attachment_name,
-                }
-            )
-            if has_change:
-                idea.content = new_content
-                idea.version = new_num
-                idea.save()
-            if item:
-                # Дамытқан адам идеяны өзіне ала алмайды — ол жаңа нұсқасымен пулға қайтады
-                item.status = 'developed'
-                item.save()
-                Idea.objects.filter(pk=idea.pk).update(status='in_pool', development_count=idea.development_count + 1)
-                who = 'Анонимді пайдаланушы' if is_anon else request.user.username
-                _notify(idea, 'idea_developed', 'Идеяңыз дамытылды',
-                        f'{who} «{idea.title}» идеяңызды дамытты', request.user, is_anon)
-            messages.success(request, _t('Идея сәтті дамытылды!'))
-            return redirect('idea_detail', pk=idea.pk)
+        if request.POST.get('action') == 'close':
+            branch.close('closed')
+            _tell(branch.owner, 'branch_closed', 'Тармағың жабылды', f'«{idea.title}»: {branch.name}', idea, author)
+            messages.info(request, _t('Тармақ жабылды. Ол тарихта қалады'))
+            return redirect('idea_board', pk=pk)
+        if request.POST.get('heads') != f'{ours.sha}:{theirs.sha}':
+            messages.error(request, _t('Тармақ жаңарып кетті, қайта қарап шық'))
+            return redirect('merge_branch', pk=pk, branch_pk=branch_pk)
+        content = git.resolve(parts, {n: request.POST.get(f'c{n}') for n in range(conflicts)})
+        if not content or len(content) > 5000:
+            messages.error(request, _t('Мәтін 5000 таңбадан асты') if content else _t('Әр қайшылықта бір нұсқаны таңда'))
+            return redirect('merge_branch', pk=pk, branch_pk=branch_pk)
+        with transaction.atomic():
+            saved = git.merge(branch, content, request.user, idea.is_anonymous)
+            _tell(branch.owner, 'branch_merged', 'Тармағың біріктірілді', f'«{idea.title}»: {branch.name}', idea, author)
+        messages.success(request, _t('Тармақ негізгі идеяға біріктірілді!'))
+        return redirect(reverse('idea_board', args=[pk]) + '?new=' + saved.sha[:7])
+    n, view = 0, []
+    for part in parts:
+        if isinstance(part, dict):
+            view.append({'n': n, **part})
+            n += 1
         else:
-            messages.info(request, _t('Өзгеріс жоқ.'))
-            return redirect('modify_idea', pk=idea.pk)
-    v1 = idea.versions.filter(version_number=1).first()
-    original_content = v1.content if v1 else (idea.content or '')
-    return render(request, 'spells/modify_idea.html', {
-        'idea': idea,
-        'original_content': original_content,
-    })
+            view.append({'text': part})
+    commits = [_commit_row(c) for c in idea.versions.filter(branch=branch).select_related('modified_by', 'parent')]
+    return render(request, 'spells/idea_merge.html', {
+        'idea': idea, 'branch': branch, 'ours': ours, 'theirs': theirs, 'parts': view, 'conflicts': conflicts, 'commits': commits,
+        'stat': git.stat(base.content, theirs.content)})
 
 
-
+@login_required
+@require_POST
+def revert_idea(request, pk, version_pk):
+    """Ескі нұсқаға қайту. Тарих өшпейді: ескі мәтін жаңа коммит болып қосылады."""
+    idea = get_object_or_404(Idea, pk=pk)
+    if not _maintains(request.user, idea):
+        raise Http404
+    old = get_object_or_404(IdeaVersion, pk=version_pk, idea=idea)
+    current = git.head(idea)
+    if old.content == current.content:
+        messages.info(request, _t('Өзгеріс жоқ.'))
+        return redirect('idea_board', pk=pk)
+    with transaction.atomic():
+        saved = git.commit(idea, current, old.content, request.user, idea.is_anonymous, 'Қайтару', kind='revert', name=old.sha[:7])
+    messages.success(request, _t('Ескі нұсқа қайтарылды'))
+    return redirect(reverse('idea_board', args=[pk]) + '?new=' + saved.sha[:7])
 
 
 @login_required
@@ -747,67 +834,73 @@ def idea_proof_pdf(request, pk):
 
 @login_required
 def ideaspell_board(request):
-    # All ideas board
-    ideas = Idea.objects.filter(original_author=request.user).distinct().order_by('-created_at')
-    ideas_list = []
-    for idea in ideas:
-        last_v = idea.versions.order_by('-version_number').first()
-        first_v = idea.versions.filter(version_number=1).first()
-        ch = last_v.changes if last_v and isinstance(last_v.changes, dict) else {}
-        ideas_list.append({
-            'pk': str(idea.pk),
-            'title': idea.title or '',
-            'content': idea.content or '',
-            'original_content': first_v.content if first_v else (idea.content or ''),
-            'author': idea.author_label,
-            'version': idea.version or 1,
-            'status': idea.status or 'in_pool',
-            'is_anon': ch.get('anonymous', False),
-            'commit': ch.get('commit', ''),
-            'comments': ch.get('comments', []) or [],
-            'ver_count': idea.versions.count(),
-        })
-    return render(request, 'spells/ideaspell_board.html', {
-        'data_json': _json_for_script({'mode': 'all', 'ideas': ideas_list})})
+    return redirect('my_ideas')
+
+
+def _message(v):
+    """Коммит хабары. Дайын мәтіндер қолданушының тіліне аударылады."""
+    ch = v.changes or {}
+    text = _t(ch.get('commit') or 'Өзгеріс')
+    return f"{text}: {ch['name']}" if ch.get('name') else text
+
+
+def _commit_row(v):
+    ch = v.changes or {}
+    hidden = ch.get('anonymous') or not v.modified_by
+    author = _t('Анонимді') if hidden else v.modified_by.username
+    added, removed = git.stat(v.parent.content if v.parent else '', v.content)
+    return {
+        'id': str(v.pk), 'sha': v.sha, 'n': v.version_number, 'message': _message(v), 'author': author,
+        'letter': '?' if hidden else author[:1].upper(), 'kind': ch.get('kind') or ('commit' if v.parent_id else 'root'),
+        'date': timezone.localtime(v.created_at).strftime('%d.%m.%Y %H:%M'), 'added': added, 'removed': removed,
+        'content': v.content, 'parent': str(v.parent_id or ''), 'merge': str(v.merge_parent_id or ''), 'branch': str(v.branch_id or ''),
+        'notes': [{'quote': n.get('quote', ''), 'text': n.get('text', '')} for n in ch.get('comments') or [] if isinstance(n, dict)],
+        'file': default_storage.url('idea_attachments/' + ch['attachment']) if ch.get('attachment') else ''}
+
+
+def _shares(idea):
+    """Мәтіннің әр бөлігін кім жазғаны және авторлардың үлесі."""
+    people, parts = {}, []
+    for word, v in git.blame(idea):
+        ch = v.changes or {}
+        hidden = ch.get('anonymous') or not v.modified_by
+        key = (bool(hidden), ch.get('real_author') or '') if hidden else (False, v.modified_by.username)
+        who = people.setdefault(key, {'n': len(people), 'name': _t('Анонимді') if hidden else v.modified_by.username, 'words': 0})
+        who['words'] += 1
+        if parts and parts[-1]['v'] == v.pk:
+            parts[-1]['text'] += word
+        else:
+            parts.append({'v': v.pk, 'who': who['n'], 'c': who['n'] % 7, 'name': who['name'], 'text': word, 'title': f'{v.sha[:7]} · {who["name"]} · {_message(v)}'})
+    total = sum(p['words'] for p in people.values()) or 1
+    for p in people.values():
+        p['percent'], p['c'], p['letter'] = round(p['words'] * 100 / total), p['n'] % 7, '?' if p['name'] == _t('Анонимді') else p['name'][:1].upper()
+    return sorted(people.values(), key=lambda p: -p['words']), parts
 
 
 @login_required
 def idea_board_pk(request, pk):
-    import json
-    from django.shortcuts import render as dj_render
+    """Идеяның Git беті: тармақтар, коммиттер тізімі және «кім жазды»."""
     idea = _visible_idea(request.user, pk)
-    versions = idea.versions.order_by('version_number')
-    ver_list = []
-    first_v = versions.filter(version_number=1).first()
-    # v1 жоқ болса idea-дан бастапқы нұсқа жасаймыз
-    if not first_v:
-        ver_list.append({
-            'version': 1,
-            'content': idea.content or '',
-            'commit': _t('Бастапқы нұсқа'),
-            'author': idea.author_label,
-            'is_anon': False,
-            'comments': [],
-            'created_at': idea.created_at.strftime('%Y-%m-%d %H:%M') if hasattr(idea, 'created_at') and idea.created_at else '',
-        })
-    for v in versions:
-        ch = v.changes if isinstance(v.changes, dict) else {}
-        ver_list.append({
-            'version': v.version_number,
-            'content': v.content or '',
-            'commit': _t(ch.get('commit') or 'Бастапқы нұсқа'),
-            'author': v.modified_by.username if v.modified_by else '',
-            'is_anon': ch.get('anonymous', False),
-            'comments': ch.get('comments', []),
-            'attachment': default_storage.url('idea_attachments/' + ch['attachment']) if ch.get('attachment') else '',
-            'created_at': v.created_at.strftime('%Y-%m-%d %H:%M') if v.created_at else '',
-        })
-    original_content = ver_list[0]['content'] if ver_list else (idea.content or '')
-    data_json = _json_for_script({
-        'mode': 'single',
-        'pk': str(idea.pk),
-        'title': idea.title or '',
-        'original_content': original_content,
-        'versions': ver_list,
-    })
-    return dj_render(request, 'spells/ideaspell_board.html', {'data_json': data_json})
+    git.root(idea)
+    commits = [_commit_row(v) for v in idea.versions.select_related('modified_by', 'parent').order_by('version_number')]
+    main_head, own, color = git.head(idea), None, {'': 0}
+    pending = Exchange.objects.filter(receiver=request.user, idea=idea, status='pending').exists()
+    branches = []
+    for i, b in enumerate(idea.branches.select_related('owner')):
+        color[str(b.pk)] = i % 6 + 1
+        hidden = b.is_anonymous or not b.owner
+        row = {'id': str(b.pk), 'color': i % 6 + 1, 'name': b.name, 'status': b.status, 'author': _t('Анонимді') if hidden else b.owner.username,
+               'commits': sum(c['branch'] == str(b.pk) for c in commits), 'head': str(git.head(idea, b).pk)}
+        branches.append(row)
+        if b.status == 'open' and b.owner_id == request.user.pk and idea.status != 'owned':
+            own = row
+    names = {b['id']: b['name'] for b in branches}
+    for c in commits:
+        c['color'], c['branch_name'] = color[c['branch']], names.get(c['branch'], '')
+    maintains = _maintains(request.user, idea)
+    people, parts = _shares(idea)
+    return render(request, 'spells/idea_git.html', {
+        'idea': idea, 'commits': list(reversed(commits)), 'branches': branches, 'people': people, 'parts': parts,
+        'open_branches': [b for b in branches if b['status'] == 'open'], 'maintains': maintains, 'own': own, 'pending': pending,
+        'data': {'commits': commits, 'branches': branches, 'head': str(main_head.pk), 'can_revert': maintains, 'new': request.GET.get('new', '')[:7],
+                 'revert_url': reverse('revert_idea', args=[idea.pk, uuid.UUID(int=0)])}})

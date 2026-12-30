@@ -2,7 +2,7 @@
 {% block title %}{% trans "Хабарламалар" %} — IdeaSpell{% endblock %}
 {% block content %}<main class="wrap"><h1>{% trans "ХАБАРЛАМАЛАР" %}</h1>
 {% for n in notifs %}<a class="rowc{% if n.fresh %} new{% endif %}" style="--i:{{ forloop.counter0 }}" href="{% if n.related_idea_id %}{% url 'idea_board' n.related_idea_id %}{% else %}#{% endif %}">
-<b>{% if n.notification_type == 'idea_developed' %}{% trans "Идеяңыз дамытылды" %}{% elif n.notification_type == 'idea_received' %}{% trans "Идеяңыз жаңа иесін тапты" %}{% else %}{{ n.title }}{% endif %}</b>
+<b>{% if n.notification_type == 'idea_developed' %}{% trans "Идеяңыз дамытылды" %}{% elif n.notification_type == 'idea_received' %}{% trans "Идеяңыз жаңа иесін тапты" %}{% elif n.notification_type == 'branch_merged' %}{% trans "Тармағың негізгі идеяға біріктірілді" %}{% elif n.notification_type == 'branch_closed' %}{% trans "Автор тармағыңды жапты" %}{% else %}{{ n.title }}{% endif %}</b>
 <p>{% if n.related_idea %}«{{ n.related_idea.title }}»{% if n.related_user %} · {{ n.related_user.username }}{% endif %}{% else %}{{ n.message }}{% endif %}</p><small>{{ n.created_at|date:"d.m.Y H:i" }}</small></a>
 {% empty %}<div class="void"><p>{% trans "Хабарлама әзірге жоқ. Біреу идеяңды алса немесе дамытса, осында көрінеді." %}</p><a class="btn-gold" href="{% url 'exchange' %}">{% trans "ИДЕЯ АЛМАСУ" %}</a></div>{% endfor %}
 </main>{% endblock %}

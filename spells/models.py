@@ -100,7 +100,7 @@ class Idea(models.Model):
         """Идеяның түрі: белгісі мен түсі _kind.html және theme.css ішінде."""
         if self.is_anonymous:
             return 'shadow'
-        versions = self.versions.count()
+        versions = self.versions.filter(branch=None).count()  # тек негізгі тармақ
         if versions > 2:
             return 'collab'
         if versions == 2:
@@ -121,6 +121,32 @@ class Idea(models.Model):
             self.save()
 
 
+class Branch(models.Model):
+    """Тармақ: біреудің дамытқан нұсқасы. Авторы біріктіргенше негізгі мәтінге тимейді."""
+    STATUS_CHOICES = [('open', 'Ashyq'), ('merged', 'Biriktirildi'), ('closed', 'Zhabyldy')]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    idea = models.ForeignKey(Idea, on_delete=models.CASCADE, related_name='branches')
+    name = models.CharField(max_length=40)
+    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='branches')
+    is_anonymous = models.BooleanField(default=False)
+    base = models.ForeignKey('IdeaVersion', on_delete=models.CASCADE, related_name='+')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open')
+    created_at = models.DateTimeField(auto_now_add=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['created_at']
+        constraints = [models.UniqueConstraint(fields=['idea', 'name'], name='branch_name_per_idea')]
+
+    def __str__(self):
+        return f"{self.idea.serial_number}/{self.name}"
+
+    def close(self, status):
+        self.status = status
+        self.closed_at = timezone.now()
+        self.save(update_fields=['status', 'closed_at'])
+
+
 class IdeaVersion(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     idea = models.ForeignKey(Idea, on_delete=models.CASCADE, related_name='versions')
@@ -130,6 +156,11 @@ class IdeaVersion(models.Model):
     changes = models.JSONField(default=dict, blank=True)
     modified_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Git: branch бос болса — негізгі тармақ
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, null=True, blank=True, related_name='commits')
+    parent = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    merge_parent = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    sha = models.CharField(max_length=40, blank=True, default='', db_index=True)
 
     class Meta:
         ordering = ['version_number']
@@ -178,6 +209,8 @@ class Notification(models.Model):
         ('idea_received', 'Ideya aldynyz'),
         ('idea_developed', 'Ideyangyz damytyldy'),
         ('comment_added', 'Commentariy qosyldy'),
+        ('branch_merged', 'Tarmaq biriktirildi'),
+        ('branch_closed', 'Tarmaq zhabyldy'),
     ]
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')

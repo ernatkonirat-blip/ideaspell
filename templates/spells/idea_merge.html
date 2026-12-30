@@ -1,0 +1,60 @@
+{% extends 'base.html' %}{% load static i18n %}
+{% block title %}{% trans "Біріктіру" %}: {{ branch.name }} — IdeaSpell{% endblock %}
+{% block content %}
+<style>
+.mw{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:100px 1.2rem 3.5rem}
+.mw h1{text-align:center;font-weight:600;font-size:clamp(1.3rem,3.6vw,2.1rem);letter-spacing:2px;color:#f0cf74}
+.join{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.8rem;margin:1rem 0 1.4rem}
+.join i{position:relative;width:96px;height:2px;background:linear-gradient(90deg,rgb(104,204,255),rgb(244,207,103))}.join i::after{content:'';position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px rgba(160,220,255,.85);animation:fly 1.9s cubic-bezier(.6,0,.4,1) infinite}@keyframes fly{0%{opacity:0}15%,80%{opacity:1}100%{transform:translateX(88px);opacity:0}}
+.info{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.4rem;font:1.13rem 'Crimson Text',serif;color:rgba(240,230,200,.86);margin-bottom:1.6rem}
+.cl{list-style:none;margin-bottom:1.6rem}.cl li{display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid rgba(104,204,255,.18);font:1.14rem 'Crimson Text',serif;color:#efe6cc}.cl span.m{flex:1;overflow-wrap:anywhere}
+.res{padding:1.5rem clamp(1.1rem,4vw,2.2rem);border:1px solid rgba(212,175,55,.32);border-radius:14px;background:rgba(5,11,32,.82);font:1.28rem/1.85 'Crimson Text',serif;color:rgba(245,238,215,.95)}
+.lab{margin:1.6rem 0 .7rem;font:600 1rem Cinzel,serif;letter-spacing:1px;color:#ecc95f}
+.warn{margin-bottom:1.4rem;padding:.9rem 1.1rem;border-radius:12px;border:1px solid rgba(255,176,96,.55);background:rgba(255,150,60,.1);font:1.14rem/1.45 'Crimson Text',serif;color:#ffdcb3}.ok{border-color:rgba(112,236,164,.5);background:rgba(70,210,130,.09);color:#c7ffdc}
+.cf{margin:0 0 1rem;padding:0;border:0;display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.cf legend{margin-bottom:.5rem;font:600 .95rem Cinzel,serif;color:#ffb060}
+.cf label{position:relative;display:block;padding:.8rem 1rem;border:1px solid rgba(var(--k),.4);border-radius:12px;background:rgba(var(--k),.06);cursor:pointer;font:1.16rem/1.5 'Crimson Text',serif;color:#f3ead0;transition:border-color .2s,background .2s,box-shadow .2s;overflow-wrap:anywhere}
+.cf label b{display:block;font:600 .84rem Cinzel,serif;color:rgb(var(--k));margin-bottom:.25rem}.cf label:last-child{grid-column:1/-1}.cf input{position:absolute;opacity:0}.cf label:has(:checked){border-color:rgb(var(--k));background:rgba(var(--k),.17);box-shadow:0 0 0 2px rgba(var(--k),.35)}.cf label:has(:focus-visible){outline:2px solid #ffd95e;outline-offset:2px}.cf em{opacity:.6}
+.do{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:1.8rem}.btn-gold:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+@media(max-width:600px){.cf{grid-template-columns:1fr}.do>*{width:100%}}
+</style>
+<main class="mw"><h1>{% trans "Тармақты біріктіру" %}</h1>
+<div class="join"><span class="brn b1" id="from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 4-8 2.5-11.5 7.5"/></svg>{{ branch.name }} <span class="sha">{{ theirs.sha|slice:":7" }}</span></span><i></i><span class="brn b0" id="to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 4-8 2.5-11.5 7.5"/></svg>{% trans "негізгі" %} <span class="sha">{{ ours.sha|slice:":7" }}</span></span></div>
+<div class="info"><span>«{{ idea.title }}»</span><span>{% if branch.is_anonymous or not branch.owner %}{% trans "Анонимді" %}{% else %}{{ branch.owner.username }}{% endif %}</span><span><span class="plus">+{{ stat.0 }}</span> <span class="minus">−{{ stat.1 }}</span></span></div>
+<ul class="cl">{% for c in commits %}<li><span class="ava b1">{{ c.letter }}</span><span class="m">{{ c.message }}{% for n in c.notes %}<br><em>«{{ n.quote|truncatechars:60 }}» — {{ n.text }}</em>{% endfor %}{% if c.file %}<br><a style="color:#9fdcff" href="{{ c.file }}">{% trans "Қосылған файлды жүктеу" %}</a>{% endif %}</span><span class="sha b1">{{ c.sha|slice:":7" }}</span></li>{% endfor %}</ul>
+<form method="post" id="mf">{% csrf_token %}<input type="hidden" name="heads" value="{{ ours.sha }}:{{ theirs.sha }}"><input type="hidden" name="action" id="act" value="merge">
+{% if conflicts %}<p class="warn">{% blocktrans with n=conflicts %}Қайшылық: {{ n }}. Бір жерді сен де, тармақ авторы да өзгерткен. Әрқайсысында қай нұсқа қалатынын таңда.{% endblocktrans %}</p>
+{% for x in parts %}{% if x.text is None or x.theirs is not None %}<fieldset class="cf"><legend>{% trans "Қайшылық" %} {{ x.n|add:1 }}</legend>
+<label class="b0"><input type="radio" name="c{{ x.n }}" value="ours" required><b>{% trans "Негізгідегі нұсқа" %}</b>{% if x.ours %}{{ x.ours }}{% else %}<em>{% trans "(бұл жер өшірілген)" %}</em>{% endif %}</label>
+<label class="b1"><input type="radio" name="c{{ x.n }}" value="theirs"><b>{% trans "Тармақтағы нұсқа" %}</b>{% if x.theirs %}{{ x.theirs }}{% else %}<em>{% trans "(бұл жер өшірілген)" %}</em>{% endif %}</label>
+<label class="b2"><input type="radio" name="c{{ x.n }}" value="both"><b>{% trans "Екеуі де қалсын" %}</b>{% trans "Алдымен негізгідегі, артынан тармақтағы мәтін тұрады" %}</label></fieldset>{% endif %}{% endfor %}
+{% else %}<p class="warn ok">{% trans "Қайшылық жоқ, бірден біріктіруге болады." %}</p>{% endif %}
+<h2 class="lab">{% trans "Біріктірген соң идея осындай болады" %}</h2><div class="res diff" id="res"></div>
+<div class="do"><button class="btn-gold" id="go">{% trans "БІРІКТІРУ" %}</button><button type="button" class="btn-line" id="no">{% trans "ТАРМАҚТЫ ЖАБУ" %}</button><a class="btn-line" href="{% url 'idea_board' idea.pk %}">{% trans "АРТҚА" %}</a></div></form></main>
+{{ parts|json_script:"parts" }}{{ ours.content|json_script:"ours" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/diff.js' %}"></script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var $=function(i){return document.getElementById(i);},parts=JSON.parse($('parts').textContent),ours=JSON.parse($('ours').textContent),f=$('mf'),sent=false;
+  function join(l){return l.filter(Boolean).reduce(function(a,b){return a+(a&&!/\s$/.test(a)?' ':'')+b;},'');}
+  function show(){
+    var ready=true,text=join(parts.map(function(p){
+      if(p.text!==undefined)return p.text;
+      var c=f.querySelector('[name=c'+p.n+']:checked');if(!c){ready=false;return p.ours;}
+      return c.value==='both'?join([p.ours,p.theirs]):p[c.value];
+    })).trim();
+    $('res').innerHTML=Diff.html(ours.trim(),text);$('go').disabled=!ready;
+  }
+  f.addEventListener('change',show);show();
+  $('no').onclick=function(){if(confirm('{% trans "Тармақты жабасың ба? Коммиттері тарихта қалады, бірақ идеяға қосылмайды." %}')){$('act').value='close';sent=true;f.submit();}};
+  // Екі тармақтың белгісі бір-біріне ұшып, бір нүктеде қосылады
+  f.addEventListener('submit',function(e){
+    if(sent||Fx.calm)return;e.preventDefault();sent=true;$('go').disabled=true;
+    scrollTo({top:0,behavior:'smooth'});
+    setTimeout(function(){
+      var a=$('from').getBoundingClientRect(),b=$('to').getBoundingClientRect(),x=(a.left+a.right+b.left+b.right)/4,y=(a.top+a.bottom+b.top+b.bottom)/4;
+      [[$('from'),a],[$('to'),b]].forEach(function(p){p[0].animate([{transform:'none'},{transform:'translate('+(x-p[1].left-p[1].width/2)+'px,'+(y-p[1].top-p[1].height/2)+'px) scale(.35)',opacity:.1}],{duration:750,easing:'cubic-bezier(.6,0,.8,.2)',fill:'forwards'});});
+      setTimeout(function(){Fx.burst(x,y,110);},700);setTimeout(function(){f.submit();},1450);
+    },scrollY>40?450:0);
+  });
+});
+</script>{% endblock %}

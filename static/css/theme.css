@@ -27,7 +27,7 @@
 @font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-ext-500-italic.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
 
 /* lang=kk болғанда латын «i» әрпі «İ» болып кетпеуі үшін */
-html{font-feature-settings:'locl' 0}
+*,::before,::after{font-feature-settings:'locl' 0!important}
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation-duration:.22s}::view-transition-new(root){animation-duration:.38s}
 :focus-visible{outline:2px solid #f4cf67;outline-offset:3px}
@@ -101,3 +101,15 @@ a.rowc:hover{border-color:rgba(244,207,103,.65);background:rgba(28,16,56,.8)}
 @keyframes stamp{0%{transform:scale(1.22)}55%{transform:scale(.96)}100%{transform:none}}
 .seal.done::after{content:'';grid-area:1/1;width:62%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(var(--k),.9);animation:wave 1s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes wave{to{transform:scale(2.100);opacity:0}}
+
+/* Git беттері */
+.diff{white-space:pre-wrap;overflow-wrap:anywhere}
+.diff del{color:#ff9d9d;background:rgba(255,70,70,.17);text-decoration:line-through;text-decoration-color:rgba(255,140,140,.8);border-radius:3px;padding:1px 3px}
+.diff ins{color:#8dffb8;background:rgba(60,220,120,.17);text-decoration:none;border-radius:3px;padding:1px 3px}
+.diff ins.mod{color:#ffdb7a;background:rgba(230,180,50,.19)}
+.sha{font:600 .84rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:0;color:rgb(var(--k,244,207,103))}
+.plus{color:#7dffad}.minus{color:#ff9292}.plus,.minus{font:600 .84rem ui-monospace,Consolas,monospace}
+.ava{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(var(--k,244,207,103),.7);background:rgba(var(--k,244,207,103),.14);color:rgb(var(--k,244,207,103));font:600 .85rem Cinzel,serif}
+.brn{display:inline-flex;align-items:center;gap:.4rem;padding:.26rem .75rem .26rem .55rem;border-radius:20px;border:1px solid rgba(var(--k,244,207,103),.6);background:rgba(var(--k,244,207,103),.12);color:rgb(var(--k,244,207,103));font:600 .84rem ui-monospace,Consolas,monospace;max-width:100%;overflow-wrap:anywhere}
+.brn svg{width:15px;height:15px;flex:none}
+.b0{--k:244,207,103}.b1{--k:104,204,255}.b2{--k:112,236,164}.b3{--k:192,146,255}.b4{--k:255,150,205}.b5{--k:255,176,96}.b6{--k:126,232,224}

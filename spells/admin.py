@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Idea, IdeaVersion, Comment, Exchange, Notification, UserProfile, ValidationLog
+from .models import Branch, Idea, IdeaVersion, Comment, Exchange, Notification, UserProfile, ValidationLog
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
@@ -20,6 +20,11 @@ class IdeaVersionAdmin(admin.ModelAdmin):
     search_fields = ['idea__serial_number', 'title']
     list_filter = ['created_at']
     readonly_fields = ['id', 'created_at']
+
+@admin.register(Branch)
+class BranchAdmin(admin.ModelAdmin):
+    list_display = ['idea', 'name', 'owner', 'status', 'created_at']
+    list_filter = ['status', 'created_at']
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):

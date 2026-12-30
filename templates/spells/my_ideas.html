@@ -204,7 +204,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
         <div class="card-strip"></div>
         <div class="card-hd">
           <span class="card-sn">{{ item.idea.serial_number }}</span>
-          <span class="card-badge badge-changed">{{ item.ver_count }} {% trans "нұсқа" %}</span>
+          {% if item.open_count %}<span class="card-badge badge-scheduled">{% trans "Ашық тармақ" %}: {{ item.open_count }}</span>{% else %}<span class="card-badge badge-changed">{{ item.ver_count }} {% trans "нұсқа" %}</span>{% endif %}
         </div>
         <div class="card-body">
           {% include 'spells/_kind.html' with kind=item.idea.kind %}<div class="card-title">{{ item.idea.title }}</div>

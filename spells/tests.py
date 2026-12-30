@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from . import git
 from .models import Exchange, Idea, IdeaVersion, Notification
 
 AJAX = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
@@ -100,14 +101,91 @@ class FlowTests(TestCase):
         self.assertEqual(idea.status, 'in_pool')
         self.assertFalse(Exchange.objects.exists())
 
-    def test_develop(self):
+    def develop(self, idea, content, **extra):
+        return self.client.post(reverse('modify_idea', args=[idea.pk]), {'content': content, 'commit_message': 'Түзету', **extra})
+
+    def merge(self, idea, branch=None, **choices):
+        """Автор тармақты біріктіреді."""
+        self.client.force_login(self.aida)
+        branch = branch or idea.branches.filter(status='open').first()
+        heads = f'{git.head(idea).sha}:{git.head(idea, branch).sha}'
+        return self.client.post(reverse('merge_branch', args=[idea.pk, branch.pk]), {'action': 'merge', 'heads': heads, **choices})
+
+    def test_develop_opens_branch(self):
         idea = self.give_and_pick()
-        self.client.post(reverse('modify_idea', args=[idea.pk]), {'content': 'Жаңа </script> мәтін', 'commit_message': 'Түзету'})
+        self.develop(idea, 'Жаңа </script> мәтін', branch_name='Баға & мерзім')
         idea.refresh_from_db()
-        self.assertEqual((idea.status, idea.current_owner), ('in_pool', self.aida))
-        self.assertEqual(list(idea.versions.values_list('version_number', 'content')), [(1, TEXT), (2, 'Жаңа </script> мәтін')])
+        branch = idea.branches.get()
+        self.assertEqual((idea.status, idea.current_owner, idea.content), ('in_pool', self.aida, TEXT))   # негізгі мәтін өзгермейді
+        self.assertEqual((branch.name, branch.owner, git.head(idea, branch).content), ('баға-мерзім', self.berik, 'Жаңа </script> мәтін'))
         self.assertNotContains(self.client.get(reverse('idea_board', args=[idea.pk])), 'Жаңа </script>')
         self.assertEqual(Notification.objects.get().notification_type, 'idea_developed')
+        # Берік өз тармағын жалғастыра алады, бірақ негізгіге де, біріктіруге де тиісе алмайды
+        url = reverse('modify_idea', args=[idea.pk])
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.post(f'{url}?branch={branch.pk}', {'content': 'Екінші қадам', 'base': git.head(idea, branch).pk})
+        self.assertEqual(branch.commits.count(), 2)
+        self.assertEqual(self.client.get(reverse('merge_branch', args=[idea.pk, branch.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse('revert_idea', args=[idea.pk, git.root(idea).pk])).status_code, 404)
+
+    def test_merge(self):
+        idea = self.give_and_pick()
+        self.develop(idea, TEXT + ' Апта сайын жаңартса.')
+        self.assertRedirects(self.merge(idea), reverse('idea_board', args=[idea.pk]) + '?new=' + git.head(idea).sha[:7])
+        idea.refresh_from_db()
+        self.assertEqual(idea.content, TEXT + ' Апта сайын жаңартса.')
+        self.assertEqual(idea.branches.get().status, 'merged')
+        last = git.head(idea)
+        self.assertEqual((last.parent, last.merge_parent), (git.root(idea), idea.versions.get(version_number=2)))
+        self.assertEqual({v.modified_by for w, v in git.blame(idea) if w.strip() in ('Апта', 'кіреберіске')}, {self.aida, self.berik})
+        self.assertTrue(Notification.objects.filter(user=self.berik, notification_type='branch_merged').exists())
+        # Ескі нұсқаға қайту тарихты өшірмейді
+        self.client.post(reverse('revert_idea', args=[idea.pk, git.root(idea).pk]))
+        idea.refresh_from_db()
+        self.assertEqual((idea.content, idea.versions.count()), (TEXT, 4))
+
+    def test_merge_conflict(self):
+        idea = self.give_and_pick()
+        self.develop(idea, TEXT + ' Беріктің сөзі.')
+        self.client.force_login(self.aida)
+        self.develop(idea, TEXT + ' Аиданың сөзі.', base=git.head(idea).pk)
+        branch = idea.branches.get()
+        self.assertContains(self.client.get(reverse('merge_branch', args=[idea.pk, branch.pk])), 'name="c0"')
+        self.merge(idea)
+        self.assertEqual(idea.branches.get().status, 'open')      # таңдау жасалмаса, біріктірілмейді
+        self.merge(idea, c0='both')
+        idea.refresh_from_db()
+        self.assertEqual(idea.content, TEXT + ' Аиданың сөзі. Беріктің сөзі.')
+
+    def test_close_branch(self):
+        idea = self.give_and_pick()
+        self.develop(idea, TEXT + ' Артық сөз.', is_anonymous='1', comments_json='[{"quote":"а","text":"б","author":"berik"}]')
+        branch = idea.branches.get()
+        self.client.force_login(self.aida)
+        for url in (reverse('idea_board', args=[idea.pk]), reverse('merge_branch', args=[idea.pk, branch.pk]), reverse('my_ideas')):
+            self.assertNotIn('berik', self.client.get(url).content.decode().lower(), url)
+        self.client.post(reverse('merge_branch', args=[idea.pk, branch.pk]), {'action': 'close'})
+        idea.refresh_from_db()
+        self.assertEqual((idea.branches.get().status, idea.content), ('closed', TEXT))
+
+    def test_starter_idea_merges_itself(self):
+        call_command('seed_ideas', verbosity=0)
+        self.create()
+        self.client.get(reverse('exchange'))
+        self.client.post(reverse('exchange_pick', args=[0]))
+        idea = Exchange.objects.get().idea
+        self.develop(idea, idea.content + ' Жаңа ой.')
+        idea.refresh_from_db()
+        self.assertTrue(idea.content.endswith(' Жаңа ой.'))
+        self.assertEqual(idea.branches.get().status, 'merged')
+
+    def test_merge3(self):
+        base = 'Бірінші ой. Екінші ой. Үшінші ой.'
+        both = git.merge3(base, base.replace('Бірінші', 'Алғашқы'), base.replace('Үшінші', 'Соңғы'))
+        self.assertEqual(git.resolve(both), 'Алғашқы ой. Екінші ой. Соңғы ой.')
+        clash = git.merge3(base, base.replace('Екінші', 'А'), base.replace('Екінші', 'Б'))
+        self.assertIsNone(git.resolve(clash))
+        self.assertEqual(git.resolve(clash, {0: 'theirs'}), 'Бірінші ой. Б ой. Үшінші ой.')
 
     def test_strangers_see_nothing(self):
         pk = self.create().json()['id']
@@ -184,7 +262,9 @@ class FlowTests(TestCase):
     def test_kinds(self):
         idea = self.give_and_pick()
         self.assertContains(self.client.get(reverse('receive_idea', args=[idea.pk])), 'k-original')
-        self.client.post(reverse('modify_idea', args=[idea.pk]), {'content': idea.content + ' Апта сайын жаңартса.'})
+        self.develop(idea, idea.content + ' Апта сайын жаңартса.')
+        self.assertEqual(Idea.objects.get(pk=idea.pk).kind, 'original')   # автор әлі біріктірген жоқ
+        self.merge(idea)
         self.assertEqual(Idea.objects.get(pk=idea.pk).kind, 'developed')
         IdeaVersion.objects.create(idea=idea, version_number=3, title='x', content='x')
         self.assertEqual(idea.kind, 'collab')
@@ -198,7 +278,7 @@ class FlowTests(TestCase):
 
     def test_pages_open(self):
         pk = self.create().json()['id']
-        for name in ('home', 'main', 'create_idea', 'my_ideas', 'ideaspell_board', 'exchange', 'exchange_list', 'notifications', 'rules', 'hall', 'profile'):
+        for name in ('home', 'main', 'create_idea', 'my_ideas', 'exchange', 'exchange_list', 'notifications', 'rules', 'hall', 'profile'):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
         for name in ('receive_idea', 'modify_idea', 'idea_board', 'idea_proof'):
             self.assertEqual(self.client.get(reverse(name, args=[pk])).status_code, 200, name)

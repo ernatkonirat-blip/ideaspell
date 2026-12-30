@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% load i18n %}
 {% block title %}{% trans "Алмасу тарихы" %} — IdeaSpell{% endblock %}
 {% block content %}<main class="wrap"><h1>{% trans "АЛМАСУ ТАРИХЫ" %}</h1>
-{% for ex in exchanges %}<a class="rowc" style="--i:{{ forloop.counter0 }}" href="{% url 'idea_board' ex.idea_id %}"><b>{{ ex.idea.title }}</b><p>{% if ex.status == 'developed' %}{% trans "Сен дамыттың, жаңа нұсқасы пулға қайтты" %}{% else %}{% trans "Сен қабылдадың" %}{% endif %}</p><small>{{ ex.created_at|date:"d.m.Y H:i" }}</small></a>
+{% for ex in exchanges %}<a class="rowc" style="--i:{{ forloop.counter0 }}" href="{% url 'idea_board' ex.idea_id %}"><b>{{ ex.idea.title }}</b><p>{% if ex.status == 'developed' %}{% trans "Сен дамыттың, тармағың ашылды" %}{% else %}{% trans "Сен қабылдадың" %}{% endif %}</p><small>{{ ex.created_at|date:"d.m.Y H:i" }}</small></a>
 {% empty %}<div class="void"><p>{% trans "Әзірге алмасу болған жоқ." %}</p><a class="btn-gold" href="{% url 'exchange' %}">{% trans "ИДЕЯ АЛМАСУ" %}</a></div>{% endfor %}
 </main>{% endblock %}

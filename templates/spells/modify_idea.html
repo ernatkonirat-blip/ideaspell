@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% load i18n %}
+{% extends 'base.html' %}{% load i18n static %}
 {% block title %}{% trans "Дамыту" %} — IdeaSpell{% endblock %}
 {% block content %}
 <style>
@@ -183,7 +183,12 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 @keyframes rune-fall{
   to{transform:translateY(110vh) rotate(360deg);opacity:0;}
 }
+.flow{display:flex;align-items:center;justify-content:center;gap:.7rem;margin-bottom:1.1rem;flex-wrap:wrap}.flow i{position:relative;width:74px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgb(244,207,103),rgb(104,204,255));overflow:visible}.flow i::after{content:'';position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px rgba(160,220,255,.85);animation:fly 1.9s cubic-bezier(.6,0,.4,1) infinite}@keyframes fly{0%{transform:translateX(0);opacity:0}15%,80%{opacity:1}100%{transform:translateX(66px);opacity:0}}
+.bases{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem;margin-bottom:1.2rem;font:1.12rem 'Crimson Text',serif;color:rgba(240,225,185,.85)}.bases a{text-decoration:none;opacity:.66}.bases a.on,.bases a:hover{opacity:1}.bases a.on{box-shadow:0 0 0 2px rgba(var(--k),.35)}
+.dcount{letter-spacing:0}.cm{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-top:1rem}.cm label:only-child{grid-column:1/-1}.cm label{font:1.12rem 'Crimson Text',serif;color:rgba(240,225,185,.88)}.cm .ci{margin-top:.35rem;font:1.12rem 'Crimson Text',serif}
+.ci.need{border-color:#ff8585;animation:need .45s}@keyframes need{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 @media(max-width:800px){
+.cm{grid-template-columns:1fr;gap:.7rem}
 .csd{right:-105vw;width:100vw;min-width:0;max-width:none}
 .dpanel{grid-template-columns:1fr}.dpb{min-height:220px!important}
 .stats{grid-template-columns:1fr 1fr}
@@ -200,14 +205,10 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
   <div class="hd">
     <span class="hd-icon">&#10022;</span>
     <h1 class="hd-title">{% trans "ИДЕЯНЫ ДАМЫТУ" %}</h1>
-    <div class="hd-sub">{% trans "Мәтінді өзгерт, қос, белгі қалдыр. Жаңа нұсқа пулға қайтады." %}</div>
+    <div class="hd-sub">{% if to_main %}{% trans "Бұл сенің идеяң: коммит бірден негізгі тармаққа түседі." %}{% elif branch %}{% trans "Өз тармағыңды жалғастырып жатырсың." %}{% else %}{% trans "Өзгерісің бөлек тармаққа жазылады. Авторы қарап, негізгі идеяға біріктіреді." %}{% endif %}</div>
   </div>
-  <div class="stats">
-    <div class="sc"><span class="sv" id="s0">0</span><span class="sl">{% trans "БАСТАПҚЫ" %}</span></div>
-    <div class="sc"><span class="sv" id="s1">0</span><span class="sl">{% trans "ЖАҢА" %}</span></div>
-    <div class="sc"><span class="sv" id="s2">+0</span><span class="sl">{% trans "ӨЗГЕРІС" %}</span></div>
-    <div class="sc"><span class="sv" style="font-size:13px;color:rgba(167,139,250,.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ idea.title }}">{{ idea.title|truncatechars:16 }}</span><span class="sl">{% trans "ИДЕЯ" %}</span></div>
-  </div>
+  <div class="flow"><span class="brn b0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 4-8 2.500-11.500 7.5"/></svg>{% if base_name %}{{ base_name }}{% else %}{% trans "негізгі" %}{% endif %} <span class="sha">{{ base.sha|slice:":7" }}</span></span><i></i><span class="brn {% if to_main %}b0{% else %}b1{% endif %}" id="flow-to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 4-8 2.500-11.500 7.5"/></svg><span>{% if to_main %}{% trans "негізгі" %}{% elif branch %}{{ branch.name }}{% else %}{{ user.username|lower }}{% endif %}</span></span></div>
+  {% if heads|length > 1 %}<div class="bases"><span>{% trans "Қай тармақтан бастайсың?" %}</span>{% for h in heads %}<a class="brn {% cycle 'b0' 'b1' 'b2' 'b3' 'b4' 'b5' 'b6' %}{% if h.commit == base %} on{% endif %}" href="?base={{ h.commit.pk }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 4-8 2.500-11.500 7.5"/></svg>{% if h.branch %}{{ h.branch.name }}{% else %}{% trans "негізгі" %}{% endif %}</a>{% endfor %}</div>{% endif %}
   <div class="legend">
     <div class="lg"><div class="ld" style="background:#ff8585;box-shadow:0 0 6px rgba(255,80,80,.5)"></div>{% trans "ӨШІРІЛГЕН" %}</div>
     <div class="lg"><div class="ld" style="background:#75ffaa;box-shadow:0 0 6px rgba(75,220,130,.5)"></div>{% trans "ЖАҢА ҚОСЫЛҒАН" %}</div>
@@ -215,8 +216,8 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
   </div>
   <div class="dpanel">
     <div class="dp">
-      <div class="dph"><span>{% trans "БАСТАПҚЫ НҰСҚА" %}</span><span class="bdg bo">V1</span></div>
-      <div class="dpb orig-pane" id="op"></div>
+      <div class="dph"><span>{% trans "АЙЫРМА (DIFF)" %}</span><span class="dcount"><span class="plus" id="dp">+0</span> <span class="minus" id="dm">−0</span></span></div>
+      <div class="dpb orig-pane diff" id="op"></div>
       <div class="dpf"><span id="ol"></span></div>
     </div>
     <div class="dp">
@@ -226,18 +227,9 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
     </div>
   </div>
   <div class="sel-tip" id="sel-tip" onclick="openSidebar()"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> {% trans "Spell Note қос" %}</div>
-  <div class="hist">
-    <div class="ht"><span>{% trans "НҰСҚАЛАР ТАРИХЫ" %}</span><a href="{% url 'idea_detail' idea.pk %}" class="lnk-s">{% trans "ТОЛЫҚ ТАРИХЫ" %}</a></div>
-    {% for v in idea.versions.all|slice:":4" %}
-    <div class="hi"><div class="hdd"></div><div>
-      <div class="ht2">{% if v.changes.commit %}{% trans v.changes.commit %}{% else %}{% trans "Бастапқы нұсқа" %}{% endif %}</div>
-      <div class="hd2">{{ v.created_at|date:"d.m.Y H:i" }} &middot; {{ v.modified_by.username|default:"&mdash;" }}</div>
-    </div></div>{% empty %}
-    <div style="font-size:13.1px;color:var(--tf)">{% trans "Тарих жоқ" %}</div>
-    {% endfor %}
-  </div>
   <form method="POST" action="{% url 'modify_idea' idea.pk %}" id="mf" enctype="multipart/form-data">
     {% csrf_token %}
+    <input type="hidden" name="base" value="{{ base.pk }}"/>
     <input type="hidden" name="content" id="ch"/>
     <input type="hidden" name="is_anonymous" id="ha" value="0"/>
     <input type="hidden" name="comments_json" id="hc" value="[]"/>
@@ -248,11 +240,12 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
       <div class="fic" id="fic"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></div>
       <div class="fht" id="fht">{% trans "Файлды сүйреп немесе бас" %}</div>
     </label>
-    <input type="text" name="commit_message" class="ci" placeholder="{% trans "Не өзгерткеніңді қысқаша жаз" %}" maxlength="200"/>
+    <div class="cm"><label>{% trans "Коммит хабары: не өзгерттің?" %}<input type="text" name="commit_message" id="cmsg" class="ci" value="{{ message }}" placeholder="{% trans "Мысалы: құны мен мерзімін қостым" %}" maxlength="200" autocomplete="off"/></label>
+    {% if not to_main and not branch %}<label>{% trans "Тармақ атауы" %}<input type="text" name="branch_name" id="bname" class="ci" placeholder="{{ user.username|lower }}" maxlength="30" autocomplete="off"/></label>{% endif %}</div>
     <div class="brow">
       <button type="button" class="btn btn-b" onclick="openSidebar()"><span class="bi"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>SPELL NOTE<span class="bs" id="cc">0 {% trans "белгі" %}</span></button>
       <button type="button" class="btn btn-p" id="spell-btn" onclick="castSpell()"><span class="bi">&#10022;</span>{% trans "ЗАКЛИНАНИЕ" %}<span class="bs" id="spell-bs">{% trans "жасырын режим" %}</span></button>
-      <button type="button" class="btn btn-g" onclick="doSave(0)"><span class="bi">&#10022;</span>{% trans "САҚТАУ" %}<span class="bs">{{ request.user.username }}</span></button>
+      <button type="button" class="btn btn-g" onclick="doSave(0)"><span class="bi"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6"/></svg></span>{% trans "КОММИТ" %}<span class="bs" id="save-to"></span></button>
     </div>
     <div class="bot"><a href="{% url 'idea_detail' idea.pk %}" class="lnk">&#8592; {% trans "БОЛДЫРМАУ" %}</a></div>
   </form>
@@ -274,7 +267,8 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
   </div>
 </div>
 
-{{ original_content|json_script:"orig-data" }}
+{{ base.content|json_script:"orig-data" }}{{ draft|json_script:"draft-data" }}
+<script src="{% static 'js/diff.js' %}"></script>
 <script>
 (function(){
 var fin=document.getElementById("fin"),fht=document.getElementById("fht"),fic=document.getElementById("fic"),fdr=document.getElementById("fdr");
@@ -291,63 +285,27 @@ var _od=document.getElementById("orig-data");
 var ORIG=_od?JSON.parse(_od.textContent):"";
 var NOTES=[],lastSel="";
 
-function esc(s){return s?(s+"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"):""}
-
-function wdiff(a,b){
-  var aw=(a+"").split(/([ \t\n]+)/),bw=(b+"").split(/([ \t\n]+)/),m=aw.length,n=bw.length,dp=[],i,j;
-  for(i=0;i<=m;i++){dp[i]=[];for(j=0;j<=n;j++)dp[i][j]=0;}
-  for(i=1;i<=m;i++)for(j=1;j<=n;j++)dp[i][j]=aw[i-1]===bw[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
-  var r=[],ii=m,jj=n;
-  while(ii>0||jj>0){
-    if(ii>0&&jj>0&&aw[ii-1]===bw[jj-1]){r.unshift({t:"=",v:aw[ii-1]});ii--;jj--;}
-    else if(jj>0&&(ii===0||dp[ii][jj-1]>=dp[ii-1][jj])){r.unshift({t:"+",v:bw[jj-1]});jj--;}
-    else{r.unshift({t:"-",v:aw[ii-1]});ii--;}
-  }
-  return r;
-}
-
-function dHTML(a,b){
-  var diff=wdiff(a,b),out=[];
-  for(var i=0;i<diff.length;i++){
-    var cur=diff[i],nxt=diff[i+1];
-    if(cur.t==="="){out.push(esc(cur.v));}
-    else if(cur.t==="-"){
-      if(nxt&&nxt.t==="+"){
-        out.push("<del>"+esc(cur.v)+"</del><ins class=\"mod\">"+esc(nxt.v)+"</ins>");
-        i++;
-      } else {
-        out.push("<del>"+esc(cur.v)+"</del>");
-      }
-    } else {
-      out.push("<ins>"+esc(cur.v)+"</ins>");
-    }
-  }
-  return out.join("").split("\n").join("<br>");
-}
-
+var esc=Diff.esc;
 function renderOrig(){
   var nw=document.getElementById("ep").innerText||"";
-  var html=dHTML(ORIG,nw);
-  document.getElementById("op").innerHTML=html;
+  var html=Diff.html(ORIG,nw.trim());
+  var op=document.getElementById("op"),n=function(q){return [].reduce.call(op.querySelectorAll(q),function(a,e){return a+e.textContent.split(/\s+/).filter(Boolean).length;},0);};
+  op.innerHTML=html;
+  document.getElementById("dp").textContent="+"+n("ins");document.getElementById("dm").textContent="−"+n("del");
 }
 
 function upd(){
   var nw=document.getElementById("ep").innerText||"";
   var ol=ORIG.length,nl=nw.length,d=nl-ol;
-  document.getElementById("s0").textContent=ol;
-  document.getElementById("s1").textContent=nl;
-  var de=document.getElementById("s2");
-  de.textContent=(d>0?"+":"")+d;
-  de.style.color=d>0?"#75ffaa":d<0?"#ff8585":"rgba(255,255,255,.2)";
   document.getElementById("ol").textContent=ol+" {% trans "таңба" %}";
   document.getElementById("el").textContent=nl+" {% trans "таңба" %}";
   document.getElementById("dl").textContent=(d>0?"+":"")+d;
-  document.getElementById("dl").style.color=de.style.color;
+  document.getElementById("dl").style.color=d>0?"#75ffaa":d<0?"#ff8585":"";
   renderOrig();
 }
 
 var ep=document.getElementById("ep");
-if(ORIG){ep.textContent=ORIG;}
+ep.textContent=JSON.parse(document.getElementById("draft-data").textContent);
 ep.addEventListener("input",upd);
 upd();
 
@@ -391,7 +349,7 @@ window.addNote=function(){
   var txt=document.getElementById("cta").value.trim();
   if(!txt){alert("{% trans "Spell Note мәтінін жаз!" %}");return;}
   if(!lastSel){alert("{% trans "Алдымен мәтіннен бөлік белгіле!" %}");return;}
-  NOTES.push({id:Date.now(),quote:lastSel,text:txt,author:"{{ request.user.username }}"});
+  NOTES.push({id:Date.now(),quote:lastSel,text:txt});
   document.getElementById("cta").value="";lastSel="";
   document.getElementById("selbox").textContent="{% trans "Мәтін белгіленбеген..." %}";
   renderList();
@@ -410,11 +368,12 @@ window.castSpell=function(){
     document.getElementById('spell-btn').classList.remove('btn-spell');
     document.getElementById('spell-bs').textContent='{% trans "жасырын режим" %}';
     document.getElementById('rune-rain').innerHTML='';
+    target();
     return;
   }
 
   // Заклинание белсендіру
-  SPELLED=true;
+  SPELLED=true;target();
   var btn=document.getElementById('spell-btn');
   btn.classList.add('btn-spell');
   document.getElementById('spell-bs').textContent='{% trans "белсенді" %}';
@@ -458,7 +417,12 @@ window.castSpell=function(){
   }
 };
 
+var to=document.querySelector("#flow-to span"),bn=document.getElementById("bname"),st=document.getElementById("save-to");
+function target(){if(bn)to.textContent=bn.value.trim().toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu,"-").replace(/^[-_]+|[-_]+$/g,"")||(SPELLED?"көлеңке":bn.placeholder);st.textContent="→ "+to.textContent;}
+if(bn)bn.addEventListener("input",target);target();
 window.doSave=function(anon){
+  var msg=document.getElementById("cmsg");
+  if(!msg.value.trim()){msg.classList.add("need");msg.focus();msg.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(function(){msg.classList.remove("need");},900);return;}
   document.getElementById("ch").value=document.getElementById("ep").innerText||"";
   document.getElementById("ha").value=(SPELLED||anon)?1:0;
   document.getElementById("hc").value=JSON.stringify(NOTES);
