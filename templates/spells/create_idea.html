@@ -151,7 +151,7 @@ body{
 .ptcl-dot{position:absolute;border-radius:50%;width:3px;height:3px;animation:ptfly .9s ease-out forwards;opacity:0;}
 
 /* TOAST */
-.ftoa{position:fixed;bottom:1.8rem;right:1.8rem;z-index:500;background:rgba(6,10,22,.92);border:1px solid var(--p400);border-radius:9px;padding:.55rem .95rem;font-size:.28rem;letter-spacing:2.5px;color:var(--p200);pointer-events:none;opacity:0;transform:translateY(7px);transition:opacity .3s,transform .3s;}
+.ftoa{position:fixed;bottom:1.8rem;right:1.8rem;z-index:500;background:rgba(6,10,22,.92);border:1px solid var(--p400);border-radius:9px;padding:.55rem .95rem;font-size:.95rem;letter-spacing:1px;color:#e6d8ff;pointer-events:none;opacity:0;transform:translateY(7px);transition:opacity .3s,transform .3s;}
 .ftoa.show{opacity:1;transform:translateY(0);}
 
 /* REFERENCE SPELL */
@@ -224,6 +224,13 @@ body{
 @keyframes idShimmer {
     0%   { background-position: -200% center; }
     100% { background-position: 200% center; }
+}
+@media(max-width:700px){
+.page{padding-top:118px!important}
+.hd-title{font-size:1.25rem!important;letter-spacing:4px!important}
+#backBtn{padding:8px 14px!important;letter-spacing:2px!important;left:10px!important;top:10px!important}
+.emoji-panel-outer{width:min(300px,92vw);max-height:80vh;overflow:auto}
+#id-check-modal>div{max-width:94vw}
 }
 </style>
 
@@ -305,7 +312,7 @@ body{
 </div>
 
 
-<div style="display:flex;justify-content:center;gap:12px;margin:20px auto;position:relative;z-index:50;">
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px auto;position:relative;z-index:50;">
         <button type="button" id="finishBtnBottom" onclick="showQROverlay()"
           style="display:none;margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;">
           <span id="finishBtnLabel" style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:5px;color:#0a0618;display:block;">АЯҚТАУ</span>
@@ -371,7 +378,7 @@ body{
   <div id="refFilesGrid" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-start;"></div>
   <button type="button" class="ref-del" onclick="removeReference()" title="Жою" style="align-self:flex-start;margin-left:.4rem;">&#10005;</button>
 </div>
-<input type="file" id="refFileInput" name="attachment" accept="image/*,.pdf,.doc,.docx,.txt,.zip" style="display:none" multiple onchange="onRefFileSelected(this)">
+<input type="file" id="refFileInput" name="attachment" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.txt" style="display:none" onchange="onRefFileSelected(this)">
 
 <script>
 (function(){
@@ -711,6 +718,12 @@ function pickEmoOuter(el,emo){
   updateEmoCenterDisplay();
   document.getElementById('emoPanelOuter').classList.remove('open');
 }
+// Бет жылжыса, эмодзи картамен бірге жылжиды
+['scroll','resize'].forEach(function(ev){window.addEventListener(ev,function(){
+  var d=document.getElementById('emo-center-display');if(!d)return;
+  var r=document.getElementById('drawCanvas').getBoundingClientRect();
+  d.style.top=r.top+'px';d.style.left=r.left+'px';d.style.width=r.width+'px';d.style.height=r.height+'px';
+},{passive:true});});
 function updateEmoCenterDisplay(){
   var canvas=document.getElementById('drawCanvas');
   if(!canvas)return;
@@ -734,7 +747,7 @@ function updateEmoCenterDisplay(){
   layouts[3]=[{x:28,y:30},{x:72,y:30},{x:22,y:68},{x:78,y:68}];
 
   var positions=layouts[Math.min(count-1,4)];
-  var fontSize=sizes[Math.min(count-1,4)];
+  var fontSize=Math.round(sizes[Math.min(count-1,4)]*Math.min(1,canvas.getBoundingClientRect().width/620));
 
   // Create overlay using position:fixed with canvas viewport coords
   var cRect=canvas.getBoundingClientRect();
@@ -845,11 +858,15 @@ function showSuccessScreen(frm) {
 
     document.body.appendChild(fw);
 
-    // AJAX save
-    fetch(window.location.href, { method:'POST', body:new FormData(frm), headers:{'X-Requested-With':'XMLHttpRequest'} })
-        .then(function(r){ return r.json(); })
+    // AJAX save: мәтін, ассоциация суреті және Reference файлы
+    var body = new FormData(frm), ref = document.getElementById('refFileInput').files[0];
+    if (ref) body.append('attachment', ref);
+    drawingBlob().then(function(png) {
+        if (png) body.append('drawing', png, 'drawing.png');
+        return fetch(window.location.href, { method:'POST', body:body, headers:{'X-Requested-With':'XMLHttpRequest'} });
+    }).then(function(r){ return r.json(); })
         .then(function(data) {
-            if (data.status !== 'ok') { fw.remove(); showToast(data.error || L.SAVE_ERR); return; }
+            if (data.status !== 'ok') { fw.remove(); backToText(); showToast(data.error || L.SAVE_ERR); return; }
             document.getElementById('qr-img').src = data.qr;
             document.getElementById('idea-share-btn').addEventListener('click', function() { window.location.href = data.redirect_url; });
             document.getElementById('qr-dl-btn').addEventListener('click', function() {
@@ -858,6 +875,29 @@ function showSuccessScreen(frm) {
             });
         })
         .catch(function() { fw.remove(); showToast(L.SAVE_ERR); });
+}
+// Сервер идеяны қабылдамаса, мәтінді түзету үшін карта алдыңғы бетіне қайтады
+function backToText(){
+  document.getElementById('cardFlipper').classList.remove('flipped');
+  ['finishBtnBottom','emoTriggerOuter'].forEach(function(id){document.getElementById(id).style.display='none';});
+  ['checkBtn','zaklBtn'].forEach(function(id){document.getElementById(id).style.display='';});
+  selEmosOuter=[];updateEmoCenterDisplay();
+  document.querySelectorAll('.emo-item-outer.sel').forEach(function(e){e.classList.remove('sel');});
+}
+// Карта артындағы сызба мен эмодзиді бір суретке біріктіру
+function drawingBlob(){
+  var ink=drawCanvas&&drawCtx.getImageData(0,0,drawCanvas.width,drawCanvas.height).data.some(function(v){return v;});
+  if(!ink&&!selEmosOuter.length)return Promise.resolve(null);
+  var c=document.createElement('canvas'),x=c.getContext('2d'),box=drawCanvas.getBoundingClientRect();
+  c.width=drawCanvas.width;c.height=drawCanvas.height;
+  x.fillStyle='#0d1629';x.fillRect(0,0,c.width,c.height);x.drawImage(drawCanvas,0,0);
+  x.textAlign='center';x.textBaseline='middle';
+  document.querySelectorAll('#emo-center-display > *').forEach(function(e){
+    var r=e.getBoundingClientRect();
+    x.font=parseFloat(getComputedStyle(e).fontSize)*c.width/box.width+'px sans-serif';
+    x.fillText(e.textContent,(r.left+r.width/2-box.left)*c.width/box.width,(r.top+r.height/2-box.top)*c.height/box.height);
+  });
+  return new Promise(function(done){c.toBlob(done,'image/png');});
 }
 function showQROverlay(){showSuccessScreen(document.getElementById('cf'));}
 

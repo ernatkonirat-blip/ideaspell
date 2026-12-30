@@ -97,7 +97,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050d1f;font-family:
   position:absolute;inset:0;z-index:2;
   display:flex;flex-direction:column;
   align-items:center;justify-content:flex-start;
-  padding:80px 76px 36px;gap:12px;overflow:hidden;
+  padding:80px clamp(44px,10vw,76px) 36px;gap:12px;overflow-y:auto;
 }
 .idea-lbl{font-size:11px;letter-spacing:8px;color:rgba(201,162,39,.5);opacity:0;animation:up .4s 1.2s both;}
 .idea-ttl{font-size:clamp(13px,1.8vw,18px);font-weight:600;letter-spacing:3px;color:rgba(245,225,165,.99);text-shadow:0 0 25px rgba(201,162,39,.5);text-align:center;text-shadow:0 0 18px rgba(201,162,39,.22);opacity:0;animation:up .5s 1.4s both;}
@@ -108,7 +108,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050d1f;font-family:
   font-style:italic;line-height:1.85;
   color:rgba(232,212,162,.92);
   text-align:center;
-  white-space:pre-wrap;word-break:break-word;overflow:hidden;display:-webkit-box;-webkit-line-clamp:12;-webkit-box-orient:vertical;
+  white-space:pre-wrap;word-break:break-word;flex-shrink:0;
   text-shadow:0 1px 16px rgba(0,0,0,.65);
   opacity:0;animation:up .8s 1.7s cubic-bezier(.22,1,.36,1) both;
 }
@@ -117,13 +117,21 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050d1f;font-family:
 .idea-seal-t{font-size:clamp(6px,1.2vw,8px);letter-spacing:4px;color:rgba(201,162,39,.25);}
 
 /* BOTTOM META */
+.assoc{display:block;flex-shrink:0;width:min(420px,100%);border:1px solid rgba(201,162,39,.45);border-radius:8px;opacity:0;animation:up .5s 1.8s both}
+.afile{flex-shrink:0;color:#f4cf67;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;flex-shrink:0;position:relative;z-index:3}.acts form{margin:0}
+.acts button,.acts a{display:inline-block;padding:11px 24px;border-radius:26px;border:1px solid rgba(212,175,55,.55);background:rgba(8,4,20,.7);color:#f0cf74;font:700 .78rem Cinzel,serif;letter-spacing:2px;text-decoration:none;cursor:pointer}
+.acts .ok{background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);color:#0a0618}
+.meta-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem 1.2rem}
+@media(max-width:800px){.rlogo{display:none!important}}
+@media(max-width:600px){.bot-meta{padding:.6rem .8rem!important}}
 .bot-meta{text-align:center;flex-shrink:0;opacity:0;animation:up .5s 2s ease forwards;}
 .bot-meta{opacity:0;animation:up .5s 2s ease forwards;}
 .bot-meta .sep{color:rgba(201,162,39,.28);margin:0 6px;}
 </style>
 </head>
 <body>
-<div style="position:fixed;top:16px;right:20px;z-index:10;display:flex;align-items:center;gap:0.5rem;">
+<div class="rlogo" style="position:fixed;top:16px;right:20px;z-index:10;display:flex;align-items:center;gap:0.5rem;">
   <img src="{% static 'images/logo.png' %}" style="width:55px;height:55px;filter:drop-shadow(0 0 12px rgba(212,175,55,0.7));" alt="logo">
   <span style="font-family:Cinzel,serif;color:#d4af37;font-size:1.2rem;letter-spacing:3px;font-weight:700;">IdeaSpell</span>
 </div>
@@ -133,7 +141,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050d1f;font-family:
 <div class="stars" id="stars"></div>
 <div class="parts" id="parts"></div>
 <div class="page">
-  <div class="top-title"><h1>ИДЕЯ ПЛАТФОРМАҒА ЕНГІЗІЛДІ</h1></div>
+  <div class="top-title"><h1>{% if pending %}ИДЕЯ АЛДЫҢЫЗ{% elif idea.original_author_id == user.pk %}ИДЕЯ ПЛАТФОРМАҒА ЕНГІЗІЛДІ{% else %}СІЗДІҢ ИДЕЯҢЫЗ{% endif %}</h1></div>
   <div class="top-div"></div>
   <div class="card">
     <div class="card-bg"></div>
@@ -155,11 +163,17 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050d1f;font-family:
       <div class="idea-ttl">{{ idea.title|upper }}</div>
       <div class="idea-sep"></div>
       <div class="idea-body">{{ idea.content }}</div>
+      {% if idea.image %}<img class="assoc" src="{{ idea.image.url }}" alt="Идея ассоциациясы">{% endif %}
+      {% if attachment %}<a class="afile" href="/media/idea_attachments/{{ attachment }}">Қосылған файлды жүктеу</a>{% endif %}
       
     </div>
   </div>
+  <div class="acts">{% if pending %}<form method="post" action="{% url 'accept_idea' idea.pk %}">{% csrf_token %}<button class="ok">ҚАБЫЛДАУ</button></form>
+  <a href="{% url 'modify_idea' idea.pk %}">ДАМЫТУ</a>
+  <form method="post" action="{% url 'reject_idea' idea.pk %}">{% csrf_token %}<button>БАС ТАРТУ</button></form>
+  {% else %}<a class="ok" href="{% url 'exchange' %}">ИДЕЯ АЛМАСУ</a><a href="{% url 'idea_proof' idea.pk %}">КУӘЛІК</a><a href="{% url 'main' %}">БАСТЫ БЕТ</a>{% endif %}</div>
   <div class="bot-meta" style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;padding:0.8rem 2rem;background:rgba(6,3,15,0.6);border-radius:12px;border:1px solid rgba(212,175,55,0.2);backdrop-filter:blur(10px);box-shadow:0 0 20px rgba(212,175,55,0.08);">
-    <div style="display:flex;align-items:center;gap:1.2rem;">
+    <div class="meta-row">
       <div style="display:flex;align-items:center;gap:0.4rem;">
         <span style="color:rgba(212,175,55,0.45);font-size:0.65rem;letter-spacing:2px;">АВТОР</span>
         <span style="color:#f4cf67;font-family:Cinzel,serif;font-size:0.85rem;letter-spacing:2px;font-weight:600;">{{ idea.author_label|upper }}</span>

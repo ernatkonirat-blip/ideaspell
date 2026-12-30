@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Идея алмасу — IdeaSpell{% endblock %}
+{% block content %}
+<style>
+.xc{position:relative;z-index:10;min-height:100vh;padding:120px 1rem 3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Cinzel,serif}
+.xc h1{margin:0;font-size:clamp(1.4rem,5vw,2.4rem);font-weight:600;letter-spacing:clamp(3px,1vw,10px);color:#d4af37;text-shadow:0 0 30px rgba(212,175,55,.5)}
+.xc .hint{min-height:1.6em;margin:1rem 0 0;font-size:.95rem;letter-spacing:2px;color:rgba(240,215,150,.85)}
+.deck{display:flex;flex-wrap:wrap;justify-content:center;gap:2rem;margin:2.4rem 0;perspective:1400px}
+.mc{position:relative;width:220px;height:340px;padding:0;border:0;background:none;color:inherit;cursor:pointer;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .6s;animation:mcDrop 1s cubic-bezier(.34,1.4,.64,1) both}
+.mc:nth-child(2){animation-delay:.18s}.mc:nth-child(3){animation-delay:.36s}
+@keyframes mcDrop{from{transform:translateY(-110vh) rotate(14deg);opacity:0}}
+.mc.ready{animation:none}.mc.ready:hover,.mc.ready:focus-visible{transform:translateY(-12px) scale(1.04);outline:none}
+.mc.sel,.mc.sel:hover{transform:rotateY(180deg) scale(1.1)}.mc.out,.mc.out:hover{opacity:0;transform:scale(.8) translateY(20px)}
+.fc{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(212,175,55,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem}
+.fc.a{background:url('{% static "images/card_back_bg.jpg" %}') center/104% 100%;box-shadow:0 0 34px rgba(160,90,255,.45),0 20px 50px rgba(0,0,0,.6)}
+.fc.a i{font:normal 600 4rem Cinzel,serif;color:#f4cf67;text-shadow:0 0 26px rgba(244,207,103,.9)}
+.fc.b{transform:rotateY(180deg);padding:2.4rem 1.7rem;background:linear-gradient(rgba(4,8,30,.55),rgba(4,8,30,.55)),url('{% static "images/scroll_bg.png" %}') center/100% 100%;box-shadow:0 0 50px rgba(212,175,55,.6)}
+.fc.b b{font-size:.95rem;letter-spacing:1px;color:#f4cf67;overflow-wrap:anywhere}.fc.b span{font:italic 1rem/1.45 'Crimson Text',serif;color:rgba(240,220,170,.95);overflow-wrap:anywhere;overflow:hidden}
+.xb{display:inline-block;margin:.4rem;padding:13px 30px;border-radius:30px;text-decoration:none;font:700 .85rem Cinzel,serif;letter-spacing:3px;color:#0a0618;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);box-shadow:0 4px 20px rgba(212,175,55,.4)}
+.xb.g{background:none;color:#d4af37;border:1px solid rgba(212,175,55,.5);box-shadow:none}
+.box{max-width:540px;margin:2rem 0 1.4rem;padding:1.8rem;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(8,4,20,.75);font:1.15rem/1.6 'Crimson Text',serif;color:rgba(240,220,170,.95)}
+@media(max-width:560px){.deck{gap:1rem}.mc{width:min(160px,43vw);height:250px}.fc.b{padding:1.6rem 1.1rem;gap:.4rem}.fc.b b{font-size:.78rem}.fc.b span{font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){.mc{animation:none}}
+</style>
+<div class="xc"><h1>ИДЕЯ АЛМАСУ</h1>
+{% if state == 'cards' %}<p class="hint" id="hint" role="status">Сен үшін идеялар таңдалуда…</p>
+<div class="deck">{% for i in cards %}<button type="button" class="mc" data-url="{% url 'exchange_pick' i %}" aria-label="Жабық карта {{ forloop.counter }}"><span class="fc a"><i>?</i></span><span class="fc b"><b></b><span></span></span></button>{% endfor %}</div>
+{% csrf_token %}
+{% elif state == 'need_idea' %}<div class="box">Идея алу үшін алдымен өз идеяңды беру керек. Бір идея берсең, бір идея аласың.</div><div><a class="xb" href="{% url 'create_idea' %}">ИДЕЯ ЖАЗУ</a></div>
+{% else %}<div class="box">Идеяң платформаға енді. Пулда саған лайық жаңа идея әзірге жоқ, кейінірек қайта кір.</div><div><a class="xb" href="{% url 'exchange' %}">ҚАЙТА ҚАРАУ</a></div>{% endif %}
+<div>{% if last %}<a class="xb g" href="{% url 'receive_idea' last.pk %}">МЕНІҢ ИДЕЯМ</a>{% endif %}<a class="xb g" href="{% url 'exchange_list' %}">АЛМАСУ ТАРИХЫ</a><a class="xb g" href="{% url 'main' %}">БАСТЫ БЕТ</a></div></div>
+{% if state == 'cards' %}<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.mc')),hint=document.getElementById('hint'),ready=false,picked=false;
+  setTimeout(function(){ready=true;cards.forEach(function(c){c.classList.add('ready');});hint.textContent='Бір картаны таңда';},1700);
+  cards.forEach(function(card){card.addEventListener('click',function(){
+    if(!ready||picked)return;
+    picked=true;
+    fetch(card.dataset.url,{method:'POST',headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value}})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.status!=='ok'){location.href=d.redirect_url;return;}
+        card.querySelector('.b b').textContent=d.title;card.querySelector('.b span').textContent=d.content;
+        cards.forEach(function(c){c.classList.add(c===card?'sel':'out');});
+        hint.textContent='✓ Идея алмасу аяқталды!';
+        setTimeout(function(){location.href=d.redirect_url;},2300);
+      }).catch(function(){location.reload();});
+  });});
+})();
+</script>{% endif %}
+{% endblock %}

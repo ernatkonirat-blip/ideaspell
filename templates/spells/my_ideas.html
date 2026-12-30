@@ -184,6 +184,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
   0%,100%{opacity:.8;}50%{opacity:1;}
 }
 
+@media(max-width:700px){.nav-user{display:none}.page-title{font-size:22px;letter-spacing:4px}.tabs{gap:0}.tab{font-size:10px;letter-spacing:0;padding:.6rem .5rem;text-align:center;flex:1}.nav-right a{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -232,7 +233,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
     {% if changed_ideas %}
     <div class="grid">
       {% for item in changed_ideas %}
-      <div class="card changed" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'changed')">
+      <div class="card changed" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'{% if item.idea.status == 'in_pool' %}changed{% else %}given{% endif %}')">
         <div class="card-strip"></div>
         <div class="card-hd">
           <span class="card-sn">{{ item.idea.serial_number }}</span>
@@ -259,8 +260,16 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
 
   <!-- SECTION 2: Менің идеяларым -->
   <div class="section" id="sec-mine">
-    {% if received_ideas %}
+    {% if my_ideas_list or received_ideas %}
     <div class="grid">
+      {% for item in my_ideas_list %}
+      <div class="card" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'{% if item.idea.status == 'in_pool' %}mine{% else %}given{% endif %}')">
+        <div class="card-strip card-strip-default"></div>
+        <div class="card-hd"><span class="card-sn">{{ item.idea.serial_number }}</span><span class="card-badge badge-received">{% if item.idea.status == 'owned' %}Жаңа иесінде{% else %}Пулда{% endif %}</span></div>
+        <div class="card-body"><div class="card-title">{{ item.idea.title }}</div><div class="card-preview">{{ item.idea.content|truncatechars:80 }}</div></div>
+        <div class="card-ft"><span class="card-meta">{{ user.username }}</span><span class="card-ver">v{{ item.ver_count }}</span></div>
+      </div>
+      {% endfor %}
       {% for item in received_ideas %}
       <div class="card {% if item.idea.spell == 'anonymous' %}anon-card{% endif %}" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'received')">
         <div class="card-strip card-strip-default"></div>
@@ -288,7 +297,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
     {% else %}
     <div class="empty">
       <div class="empty-icon">✦</div>
-      <div class="empty-text">Қабылданған идея жоқ</div>
+      <div class="empty-text">Әзірге идея жоқ</div>
     </div>
     {% endif %}
   </div>
@@ -319,7 +328,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
         <div class="card-ft">
           <span class="card-timer" id="timer-{{ item.idea.pk }}"
                 data-time="{{ item.scheduled_at|date:'c' }}">
-            {% if item.revealed %}✓ Ашылды{% else %}⏳ ...{% endif %}
+            {% if item.revealed %}✓ Ашылды{% else %}...{% endif %}
           </span>
         </div>
         {% if not item.revealed %}
@@ -333,7 +342,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
     </div>
     {% else %}
     <div class="empty">
-      <div class="empty-icon">⏳</div>
+      <div class="empty-icon">◆</div>
       <div class="empty-text">Кейінге қалдырылған идея жоқ</div>
     </div>
     {% endif %}
@@ -409,10 +418,11 @@ function openModal(pk,title,sn,ver,type){
   document.getElementById('m-meta').textContent='№'+sn+' · v'+ver;
   var btns=document.getElementById('m-btns');
   btns.innerHTML='';
-  if(type==='changed'||type==='mine'||type==='received'||type==='revealed'){
+  if(type==='changed'||type==='mine'||type==='given'||type==='received'||type==='revealed'){
     btns.innerHTML=
+      '<a href="/receive/'+pk+'/" class="btn btn-gold">✦ АШУ</a>'+
       '<a href="/board/'+pk+'/" class="btn btn-blue">◈ ӨЗГЕРІСТЕР ТАРИХЫ</a>'+
-      (type!=='received'?'<a href="/idea/'+pk+'/modify/" class="btn btn-gold">✎ ДАМЫТУ</a>':'')+
+      (type!=='received'&&type!=='given'?'<a href="/idea/'+pk+'/modify/" class="btn btn-gold">✎ ДАМЫТУ</a>':'')+
       '<button class="btn btn-gray" onclick="closeMov()">✕ ЖАБУ</button>';
   }
   document.getElementById('mov').classList.add('show');

@@ -40,6 +40,12 @@ body.spell-anon-bg{
 .alert-dismissible{display:flex;align-items:center;justify-content:space-between;}
 .btn-close{background:none;border:none;color:inherit;cursor:pointer;font-size:.5rem;opacity:.6;}
 .btn-close:hover{opacity:1;}
+@media(max-width:700px){
+.base-nav{padding:0 .8rem!important}.base-nav-brand{font-size:.8rem!important;letter-spacing:2px!important;gap:.4rem!important}.base-nav-brand img{width:32px!important;height:32px!important}
+#lang-switcher{top:62px!important;right:10px!important}
+}
+.alert-error{background:rgba(220,80,80,.12);border:1px solid rgba(220,80,80,.3);color:#ff9d9d}
+.alert{font-size:1rem!important;letter-spacing:.5px!important}
 </style>
 
 {% block extra_css %}{% endblock %}

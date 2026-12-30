@@ -68,6 +68,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(elli
 .footer-link:hover{color:rgba(201,162,39,0.4);}
 @media(max-height:900px){.cards-wrap{transform:translateY(30px) scale(.86);}}
 @media(max-height:800px){.cards-wrap{transform:translateY(38px) scale(.7);}}
+@media(hover:none){html,body{cursor:auto}#cursorCanvas,.cursor-core{display:none}}
+@media(max-width:900px){
+html,body{height:auto;min-height:100%;overflow:auto;overflow-x:hidden}
+html{background:#0a0515}body{background:radial-gradient(ellipse at top,#1a0f2e 0%,#0a0515 60%)}
+.navbar{height:64px;padding:0 1rem}.logo-img{width:46px;height:46px}.logo-text{font-size:1.15rem;letter-spacing:3px}.nav-username{display:none}.nav-right{gap:.5rem}
+.stats-bar{position:absolute;top:78px;gap:.4rem;padding:.5rem .8rem}
+.center{position:relative;inset:auto;padding:160px 1rem 2rem}
+.cards-wrap{flex-direction:column;gap:2.2rem;transform:none}
+.card,.card-present{width:min(270px,72vw);transform:none}
+.footer{position:relative;flex-wrap:wrap;gap:.6rem 1.6rem}.footer-link{color:rgba(230,210,160,.6);padding:.4rem 0}
+.modal{max-height:92vh;overflow:auto;padding:1.6rem 1.2rem}.modal .field textarea,.modal .field input{font-size:16px!important}
+}
 </style>
 </head>
 <body>
@@ -88,7 +100,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(elli
 </nav>
 <div class="stats-bar">
 <div class="stat-pill"><span class="stat-num">{{ ideas_count|default:"0" }}</span><span class="stat-lbl">ИДЕЯ</span></div>
-<div class="stat-pill"><span class="stat-num">{{ exchanges_count|default:"—" }}</span><span class="stat-lbl">АЛМАСУ</span></div>
+<a class="stat-pill" href="{% url 'exchange' %}" title="Идея алмасу" style="text-decoration:none"><span class="stat-num">{{ exchanges_count|default:"—" }}</span><span class="stat-lbl">АЛМАСУ</span></a>
 <div class="stat-pill"><span class="stat-num">{{ user.username|slice:":1"|upper }}</span><span class="stat-lbl">RANK</span></div>
 </div>
 <div class="center">
@@ -104,6 +116,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(elli
 </div>
 </div>
 </div>
+{% csrf_token %}
 <div class="modal-overlay" id="futureModal">
 <div class="modal">
 <button class="modal-close" id="modalClose">✕</button>
@@ -125,8 +138,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(elli
 </div>
 </div>
 <footer class="footer">
-<a href="#" class="footer-link">ЕРЕЖЕЛЕР</a>
-<a href="#" class="footer-link">ҚАЛАЙ ЖҰМЫС ІСТЕЙДІ</a>
+<a href="{% url 'rules' %}" class="footer-link">ЕРЕЖЕЛЕР</a>
+<a href="{% url 'exchange' %}" class="footer-link">ИДЕЯ АЛМАСУ</a>
 <a href="{% url 'my_ideas' %}" class="footer-link">ПРОФИЛЬ</a>
 </footer>
 <script>
@@ -199,12 +212,16 @@ document.getElementById('modalSave').addEventListener('click',()=>{
 const txt=document.getElementById('capsuleText').value.trim();
 const dt=document.getElementById('capsuleDate').value;
 if(!txt||!dt)return;
-const caps=JSON.parse(localStorage.getItem('ideaCapsules')||'[]');
-caps.push({text:txt,openAt:dt,createdAt:new Date().toISOString()});
-localStorage.setItem('ideaCapsules',JSON.stringify(caps));
-const msg=document.getElementById('savedMsg');
+const msg=document.getElementById('savedMsg'),body=new FormData();
+body.append('text',txt);body.append('open_at',dt);
+fetch('{% url "create_capsule" %}',{method:'POST',body:body,headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value}})
+.then(r=>r.json()).catch(()=>({error:'Байланыс қатесі. Қайта көріңіз'}))
+.then(d=>{
+const ok=d.status==='ok';
+msg.textContent=ok?'✦ Идея мөрленді. «Өткен шақ» бөлімінде уақыты келгенде ашылады.':d.error;
 msg.classList.add('show');
-setTimeout(()=>{msg.classList.remove('show');modal.classList.remove('open');document.getElementById('capsuleText').value='';document.getElementById('capsuleDate').value='';},2200);
+setTimeout(()=>{msg.classList.remove('show');if(ok){modal.classList.remove('open');document.getElementById('capsuleText').value='';document.getElementById('capsuleDate').value='';}},2800);
+});
 });
 </script>
 </body>

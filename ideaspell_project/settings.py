@@ -3,13 +3,15 @@ import os
 import secrets
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Дерекқор, файлдар және құпия кілт: серверде кодтан бөлек папкада тұрады
+DATA_DIR = Path(os.environ.get('IDEASPELL_DATA', BASE_DIR))
 
 
 def _secret_key():
     key = os.environ.get('IDEASPELL_SECRET_KEY')
     if key:
         return key
-    path = BASE_DIR / '.secret_key'
+    path = DATA_DIR / '.secret_key'
     if not path.exists():
         path.write_text(secrets.token_urlsafe(50))
     return path.read_text().strip()
@@ -64,7 +66,8 @@ WSGI_APPLICATION = 'ideaspell_project.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
+        'OPTIONS': {'timeout': 20},
     }
 }
 
@@ -92,7 +95,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = DATA_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -104,3 +107,9 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # ── Language settings ─────────────────────────────────────────────────────────
 LANGUAGE_COOKIE_NAME = 'django_language'
 LANGUAGE_COOKIE_AGE  = 365 * 24 * 60 * 60  # 1 year
+
+if not DEBUG:
+    CSRF_TRUSTED_ORIGINS = ['https://' + h for h in ALLOWED_HOSTS]
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024

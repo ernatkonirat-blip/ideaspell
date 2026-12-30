@@ -6,11 +6,12 @@
     {% for ex in exchanges %}
     <div style="background: rgba(255,215,0,0.03); border: 1px solid rgba(255,215,0,0.15); border-radius: 4px; padding: 1.5rem; margin-bottom: 1rem;">
       <p style="color: rgba(255,255,255,0.7);">{{ ex.idea.title }}</p>
-      <small style="color: rgba(255,215,0,0.4); letter-spacing: 2px;">{{ ex.exchange_type|upper }} — {{ ex.created_at|date:"d.m.Y H:i" }}</small>
+      <small style="color: rgba(255,215,0,0.4); letter-spacing: 2px;">{% if ex.status == 'developed' %}ДАМЫТЫЛДЫ{% else %}ҚАБЫЛДАНДЫ{% endif %} — {{ ex.created_at|date:"d.m.Y H:i" }}</small>
     </div>
     {% endfor %}
   {% else %}
     <p style="color: rgba(255,255,255,0.3); letter-spacing: 2px;">Алмасу тарихы жоқ.</p>
   {% endif %}
 </div>
+  <p style="margin-top:2rem"><a style="color:#d4af37" href="{% url 'main' %}">← Басты бет</a></p>
 {% endblock %}

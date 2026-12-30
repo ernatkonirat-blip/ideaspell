@@ -3,6 +3,13 @@ import os
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import Http404, JsonResponse
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from django.db import IntegrityError, transaction
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
@@ -31,12 +38,75 @@ def _json_for_script(data):
     return json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
 
 
-def _available_idea(request, pk):
-    """Пулдағы идея баршаға ашық, иемденілген идея тек иесіне."""
+STARTER = 'ideaspell'  # бастапқы идеялардың иесі — платформаның өзі (seed_ideas командасы)
+ATTACHMENTS = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.doc', '.docx', '.txt')
+FILE_MAX = 10 * 1024 * 1024
+BAD_WORDS = {'боқ', 'мас', 'жаман', 'ақымақ'}
+
+
+def _pending(user):
+    """Картадан шыққан, бірақ әлі шешім қабылданбаған идея."""
+    return Exchange.objects.filter(receiver=user, status='pending').select_related('idea').first()
+
+
+def _pending_or_404(user, pk):
+    return get_object_or_404(Exchange.objects.select_related('idea'), receiver=user, idea_id=pk, status='pending')
+
+
+def _credits(user):
+    """«Бер, сонда аласың»: пулға берген идея саны − алған идея саны."""
+    given = Idea.objects.filter(original_author=user, is_validated=True, scheduled_at__isnull=True).count()
+    return given - Exchange.objects.filter(receiver=user).count()
+
+
+def _pool_for(user):
+    seen = Exchange.objects.filter(receiver=user).values('idea__title')
+    return (Idea.objects.filter(status='in_pool', is_validated=True, scheduled_at__isnull=True)
+            .exclude(original_author=user).exclude(title__in=seen))
+
+
+def _sealed(idea):
+    return bool(idea.scheduled_at and idea.scheduled_at > timezone.now())
+
+
+def _visible_idea(user, pk):
+    """Идеяны авторы, қазіргі иесі және оны алған адам ғана көреді."""
     idea = get_object_or_404(Idea, pk=pk)
-    if idea.status != 'in_pool' and idea.current_owner_id != request.user.pk:
+    allowed = (user.is_staff or user.pk in (idea.original_author_id, idea.current_owner_id)
+               or idea.exchanges.filter(receiver=user).exists())
+    if not allowed or _sealed(idea):
         raise Http404
     return idea
+
+
+def _notify(idea, kind, title, message, sender):
+    if idea.original_author and idea.original_author != sender and idea.original_author.username != STARTER:
+        Notification.objects.create(user=idea.original_author, notification_type=kind, title=title,
+                                    message=message, related_idea=idea)
+
+
+def _clean_image(upload):
+    """Ассоциация суретін қайта сақтаймыз: файл ішінде суреттен басқа ештеңе қалмайды."""
+    from PIL import Image
+    if not upload or upload.size > 4 * 1024 * 1024:
+        return None
+    try:
+        image = Image.open(upload)
+        if image.format != 'PNG' or image.width * image.height > 4_000_000:
+            return None
+        buffer = BytesIO()
+        image.convert('RGB').save(buffer, 'JPEG', quality=88)
+    except Exception:
+        return None
+    return ContentFile(buffer.getvalue(), name=uuid.uuid4().hex + '.jpg')
+
+
+def _save_attachment(upload):
+    """Файл атын қайтарады; түрі не көлемі жарамаса — None."""
+    if not upload.name.lower().endswith(ATTACHMENTS) or upload.size > FILE_MAX:
+        return None
+    name = uuid.uuid4().hex[:8] + '_' + re.sub(r'[^\w.-]+', '_', upload.name)[-80:]
+    return default_storage.save('idea_attachments/' + name, upload).split('/')[-1]
 
 
 def home(request):
@@ -57,13 +127,16 @@ def register(request):
         if not nickname:
             messages.error(request,'Никнейм міндетті!')
             return render(request,'spells/home.html',ctx)
-        if len(password) < 6:
-            messages.error(request,'Құпиясөз кемінде 6 таңба!')
+        if not re.fullmatch(r'[\w.-]{3,30}', nickname):
+            messages.error(request,'Никнейм 3–30 таңба: әріп, сан, _ . -')
+            return render(request,'spells/home.html',ctx)
+        if len(password) < 8:
+            messages.error(request,'Құпиясөз кемінде 8 таңба!')
             return render(request,'spells/home.html',ctx)
         if password != password2:
             messages.error(request,'Құпиясөздер сәйкес емес!')
             return render(request,'spells/home.html',ctx)
-        if User.objects.filter(username=nickname).exists():
+        if User.objects.filter(username__iexact=nickname).exists():
             messages.error(request,'Бұл никнейм алынған!')
             return render(request,'spells/home.html',ctx)
         user = User.objects.create_user(
@@ -106,7 +179,7 @@ def main(request):
     from django.db.models import Q
     return render(request, 'spells/main.html', {
         'ideas_count': Idea.objects.filter(original_author=request.user).count(),
-        'exchanges_count': Exchange.objects.filter(Q(giver=request.user) | Q(receiver=request.user)).count(),
+        'exchanges_count': Exchange.objects.filter(Q(giver=request.user) | Q(receiver=request.user)).exclude(status='pending').count(),
     })
 
 
@@ -159,62 +232,53 @@ def _get_js_lang(request):
 
 @login_required
 def create_idea(request):
-    # SKIP
-    if request.method == 'POST' and (request.POST.get('skip') == '1' or request.POST.get('action') == 'skip'):
-        other = Idea.objects.filter(
-            status='in_pool', is_validated=True
-        ).exclude(original_author=request.user).order_by('?').first()
-        if other:
-            return redirect('receive_idea', pk=other.pk)
-        return redirect('main')
+    if request.method == 'POST' and request.POST.get('skip') == '1':
+        return redirect('exchange')
 
     if request.method == 'POST':
-        title = request.POST.get('title', '')
-        content = request.POST.get('content', '')
-        bad_words = ['боқ', 'мас', 'жаман', 'ақымақ']
-        # Тек толық сөз: «алмасатын» ішіндегі «мас» қате саналмайды
-        words = re.findall(r'\w+', (title + ' ' + content).lower())
+        title = request.POST.get('title', '').strip()
+        content = request.POST.get('content', '').strip()
+        error = ''
+        if not title or len(title) > 200:
+            error = 'Тақырып пен мазмұнды толтырыңыз'
+        elif not 50 <= len(content) <= 5000:
+            error = 'Идея 50 таңбадан кем болмауы керек'
+        elif BAD_WORDS & set(re.findall(r'\w+', (title + ' ' + content).lower())):
+            error = 'Боқтық сөздер табылды!'
+        elif Idea.objects.filter(content__iexact=content).exists():
+            error = 'Мұндай идея бар!'
+        attachment = ''
+        if not error and request.FILES.get('attachment'):
+            attachment = _save_attachment(request.FILES['attachment'])
+            if not attachment:
+                error = 'Файл түрі жарамайды немесе 10 МБ-тан үлкен'
         ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
-        if ajax and (not title.strip() or not content.strip() or len(title) > 200):
-            return JsonResponse({'status': 'error', 'error': 'Тақырып пен мазмұнды толтырыңыз'}, status=400)
-        for word in bad_words:
-            if word in words:
-                if ajax:
-                    return JsonResponse({'status': 'error', 'error': 'Боқтық сөздер табылды!'}, status=400)
-                messages.error(request, 'Боқтық сөздер табылды!')
-                return render(request, 'spells/create_idea.html', {'title': title, 'content': content, 'js_lang': _get_js_lang(request)})
-        if Idea.objects.filter(content__iexact=content).exists():
-            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-                # Duplicate - still save with modified content
-                pass  # allow duplicate for AJAX, will save below
-            else:
-                messages.error(request, 'Мұндай идея бар!')
-                return render(request, 'spells/create_idea.html', {'title': title, 'content': content, 'js_lang': _get_js_lang(request)})
-        spell = request.POST.get('spell', '')
-        is_anon_create = request.POST.get('is_anonymous') == '1'
-        idea = Idea.objects.create(
-            title=title, content=content,
-            original_author=request.user,
-            current_owner=request.user,
-            status='in_pool', is_validated=True,
-            is_anonymous=is_anon_create
-        )
-        if spell:
+        if error:
+            if ajax:
+                return JsonResponse({'status': 'error', 'error': error}, status=400)
+            messages.error(request, error)
+            return render(request, 'spells/create_idea.html', {'title': title, 'content': content, 'js_lang': _get_js_lang(request)})
+        anonymous = request.POST.get('is_anonymous') == '1'
+        fields = dict(title=title, content=content, original_author=request.user, current_owner=request.user,
+                      status='in_pool', is_validated=True, is_anonymous=anonymous,
+                      spell='anonymous' if anonymous else '', image=_clean_image(request.FILES.get('drawing')))
+        for attempt in range(5):
             try:
-                if hasattr(idea, 'spell'):
-                    idea.spell = spell
-                if spell == 'boomerang' and hasattr(idea, 'boomerang'):
-                    idea.boomerang = True
-                    idea.original_owner = request.user
-                idea.save()
-            except Exception:
-                pass
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            _url = request.build_absolute_uri(f'/receive/{idea.pk}/')
-            return JsonResponse({'status': 'ok', 'redirect_url': _url, 'id': str(idea.pk),
+                with transaction.atomic():
+                    idea = Idea.objects.create(**fields)
+                    IdeaVersion.objects.create(idea=idea, version_number=1, title=title, content=content,
+                                               modified_by=None if anonymous else request.user,
+                                               changes={'commit': 'Бастапқы нұсқа', 'anonymous': anonymous,
+                                                        'attachment': attachment})
+                break
+            except IntegrityError:  # екі адам бір сәтте сақтаса, нөмір қайталанып қалуы мүмкін
+                if attempt == 4:
+                    raise
+        if ajax:
+            return JsonResponse({'status': 'ok', 'redirect_url': reverse('exchange'), 'id': str(idea.pk),
                                  'qr': 'data:image/png;base64,' + _qr_png(request.build_absolute_uri(f'/proof/{idea.pk}/'))})
         messages.success(request, 'Идея қабылданды!')
-        return redirect('exchange_list')
+        return redirect('exchange')
 
     return render(request, 'spells/create_idea.html', {'js_lang': _get_js_lang(request)})
 
@@ -224,8 +288,68 @@ def idea_detail(request, pk):
     return redirect('idea_board', pk=pk)
 
 @login_required
+@require_POST
+def create_capsule(request):
+    """Уақыт капсуласы: идея белгіленген уақытқа дейін мөрленеді."""
+    text = request.POST.get('text', '').strip()[:5000]
+    try:
+        when = parse_datetime(request.POST.get('open_at', ''))
+        if when and timezone.is_naive(when):
+            when = timezone.make_aware(when)
+    except (ValueError, OverflowError):
+        when = None
+    if not text or not when or when <= timezone.now():
+        return JsonResponse({'status': 'error', 'error': 'Мәтін мен болашақ уақытты көрсетіңіз'}, status=400)
+    Idea.objects.create(title=text[:60], content=text, original_author=request.user, current_owner=request.user,
+                        status='draft', scheduled_at=when)
+    return JsonResponse({'status': 'ok'})
+
+
+@login_required
+def exchange(request):
+    """Үш жабық карта. Идея алу үшін алдымен өз идеяңды беру керек."""
+    pending = _pending(request.user)
+    if pending:
+        return redirect('receive_idea', pk=pending.idea_id)
+    last = Idea.objects.filter(original_author=request.user, scheduled_at__isnull=True).order_by('-created_at').first()
+    ids = []
+    if _credits(request.user) > 0:
+        ids = [str(pk) for pk in _pool_for(request.user).order_by('?').values_list('pk', flat=True)[:3]]
+        state = 'cards' if ids else 'empty'
+    else:
+        state = 'need_idea'
+    request.session['offer'] = ids
+    return render(request, 'spells/exchange.html', {'state': state, 'cards': range(len(ids)), 'last': last})
+
+
+@login_required
+@require_POST
+def exchange_pick(request, index):
+    offer = request.session.pop('offer', [])
+    again = JsonResponse({'status': 'error', 'redirect_url': reverse('exchange')}, status=409)
+    if _pending(request.user) or index >= len(offer) or _credits(request.user) <= 0:
+        return again
+    with transaction.atomic():
+        # Басқа біреу бұрын алып қойса, update 0 қайтарады
+        if not Idea.objects.filter(pk=offer[index], status='in_pool').update(status='assigned'):
+            return again
+        idea = Idea.objects.get(pk=offer[index])
+        Exchange.objects.create(idea=idea, giver=idea.current_owner or idea.original_author or request.user,
+                                receiver=request.user, status='pending')
+        if idea.original_author and idea.original_author.username == STARTER:
+            # Бастапқы идеялар таусылмауы үшін пулға көшірмесі қайтады
+            Idea.objects.create(title=idea.title, content=idea.content, original_author=idea.original_author,
+                                current_owner=idea.original_author, status='in_pool', is_validated=True)
+    return JsonResponse({'status': 'ok', 'title': idea.title, 'content': idea.content[:180],
+                         'redirect_url': reverse('receive_idea', args=[idea.pk])})
+
+
+def rules(request):
+    return render(request, 'spells/rules.html')
+
+
+@login_required
 def my_ideas(request):
-    from django.utils import timezone
     now = timezone.now()
     
     # 1. Өзгерістер — versions > 1 болған идеялар
@@ -252,7 +376,7 @@ def my_ideas(request):
     # current_owner идеялары (басқа біреудің идеясы)
     received_ideas = []
     for idea in Idea.objects.filter(
-        current_owner=request.user,
+        current_owner=request.user, status='owned',
         scheduled_at__isnull=True
     ).exclude(original_author=request.user).order_by('-created_at'):
         received_ideas.append({
@@ -276,7 +400,7 @@ def my_ideas(request):
         'changed_ideas': changed_ideas,
         'my_ideas_list': my_ideas_list,
         'received_ideas': received_ideas,
-        'received_count': len(received_ideas),
+        'received_count': len(received_ideas) + len(my_ideas_list),
         'scheduled_ideas': scheduled_ideas,
         'now': now,
     })
@@ -284,63 +408,72 @@ def my_ideas(request):
 
 @login_required
 def receive_idea(request, pk):
-    idea = get_object_or_404(Idea, pk=pk)
-    qr_base64 = _qr_png(request.build_absolute_uri(f'/proof/{idea.pk}/'))
-    return render(request, 'spells/receive_idea.html', {'idea': idea, 'qr_base64': qr_base64, 'short_id': str(idea.pk).replace('-','')[:6].upper()})
+    pending = Exchange.objects.filter(receiver=request.user, idea_id=pk, status='pending').exists()
+    idea = _visible_idea(request.user, pk)
+    first = idea.versions.filter(version_number=1).first()
+    return render(request, 'spells/receive_idea.html', {
+        'idea': idea, 'pending': pending, 'short_id': str(idea.pk).replace('-', '')[:6].upper(),
+        'attachment': first.changes.get('attachment') if first else ''})
 
 
 @login_required
+@require_POST
 def accept_idea(request, pk):
-    if request.method == 'POST':
-        idea = _available_idea(request, pk)
+    item = _pending_or_404(request.user, pk)
+    idea = item.idea
+    with transaction.atomic():
+        item.status = 'completed'
+        item.save()
         idea.current_owner = request.user
         idea.status = 'owned'
+        idea.exchange_count += 1
         idea.save()
-        messages.success(request, 'Идея сіздікі болды!')
-        return redirect('main')
-    return redirect('main')
+        _notify(idea, 'idea_received', 'Идеяңыз жаңа иесін тапты',
+                f'{request.user.username} «{idea.title}» идеяңызды қабылдады', request.user)
+    messages.success(request, 'Идея сіздікі болды!')
+    return redirect('my_ideas')
 
 
 @login_required
+@require_POST
 def reject_idea(request, pk):
-    if request.method == 'POST':
-        idea = _available_idea(request, pk)
-        idea.status = 'in_pool'
-        idea.save()
-        messages.info(request, 'Идея pool-ға қайтарылды.')
-        return redirect('main')
-    return redirect('main')
+    item = _pending_or_404(request.user, pk)
+    with transaction.atomic():
+        idea = item.idea
+        if idea.original_author and idea.original_author.username == STARTER:
+            idea.delete()  # көшірмесі пулда бар
+        else:
+            Idea.objects.filter(pk=pk).update(status='in_pool')
+            item.delete()
+    return redirect('exchange')
 
 
 @login_required
 def modify_idea(request, pk):
-    import json
-    idea = _available_idea(request, pk)
+    # Дамыта алатындар: картадан алған адам және идеясы пулда тұрған автордың өзі
+    idea = get_object_or_404(Idea, pk=pk)
+    item = Exchange.objects.filter(receiver=request.user, idea=idea, status='pending').first()
+    revealed = idea.scheduled_at and not _sealed(idea)
+    if not item and not (idea.original_author_id == request.user.pk and (idea.status == 'in_pool' or revealed)):
+        raise Http404
     if request.method == 'POST':
-        new_content = (request.POST.get('content') or '').strip()
-        commit_msg  = (request.POST.get('commit_message') or 'Өзгеріс').strip()
+        new_content = (request.POST.get('content') or '').strip()[:5000]
+        commit_msg  = (request.POST.get('commit_message') or 'Өзгеріс').strip()[:200]
         is_anon     = request.POST.get('is_anonymous') == '1'
         attachment  = request.FILES.get('attachment')
         comments_raw = request.POST.get('comments_json', '[]')
         try:
-            comments_list = json.loads(comments_raw) if comments_raw else []
-        except Exception:
+            comments_list = json.loads(comments_raw[:20000]) if comments_raw else []
+        except ValueError:
             comments_list = []
-        allowed = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.doc', '.docx', '.txt')
-        if attachment and not attachment.name.lower().endswith(allowed):
-            messages.error(request, 'Бұл файл түрін қосуға болмайды')
-            return redirect('modify_idea', pk=idea.pk)
+        if not isinstance(comments_list, list):
+            comments_list = []
         attachment_name = ''
         if attachment:
-            from django.conf import settings
-            upload_dir = os.path.join(settings.MEDIA_ROOT, 'idea_attachments')
-            os.makedirs(upload_dir, exist_ok=True)
-            safe_name = uuid.uuid4().hex[:8] + '_' + attachment.name.replace(' ', '_')
-            save_path = os.path.join(upload_dir, safe_name)
-            with open(save_path, 'wb+') as dest:
-                for chunk in attachment.chunks():
-                    dest.write(chunk)
-            attachment_name = safe_name
+            attachment_name = _save_attachment(attachment)
+            if not attachment_name:
+                messages.error(request, 'Файл түрі жарамайды немесе 10 МБ-тан үлкен')
+                return redirect('modify_idea', pk=idea.pk)
         has_change = new_content and new_content != (idea.content or '').strip()
         has_notes  = bool(comments_list)
         has_file   = bool(attachment_name)
@@ -371,6 +504,14 @@ def modify_idea(request, pk):
                 idea.content = new_content
                 idea.version = new_num
                 idea.save()
+            if item:
+                # Дамытқан адам идеяны өзіне ала алмайды — ол жаңа нұсқасымен пулға қайтады
+                item.status = 'developed'
+                item.save()
+                Idea.objects.filter(pk=idea.pk).update(status='in_pool', development_count=idea.development_count + 1)
+                who = 'Анонимді пайдаланушы' if is_anon else request.user.username
+                _notify(idea, 'idea_developed', 'Идеяңыз дамытылды',
+                        f'{who} «{idea.title}» идеяңызды дамытты', request.user)
             messages.success(request, 'Идея сәтті дамытылды!')
             return redirect('idea_detail', pk=idea.pk)
         else:
@@ -394,7 +535,7 @@ def idea_history(request, pk):
 
 @login_required
 def exchange_list(request):
-    exchanges = Exchange.objects.filter(receiver=request.user).order_by('-created_at')
+    exchanges = Exchange.objects.filter(receiver=request.user).exclude(status='pending').select_related('idea').order_by('-created_at')
     return render(request, 'spells/exchange_list.html', {'exchanges': exchanges})
 
 
@@ -406,11 +547,9 @@ def notifications(request):
 
 
 def idea_proof(request, pk):
-    try:
-        idea = Idea.objects.get(pk=pk)
-    except Exception:
-        from django.http import Http404
-        raise Http404("Идея табылмады")
+    idea = get_object_or_404(Idea, pk=pk)
+    if _sealed(idea):
+        raise Http404
     sha256_hash = hashlib.sha256(
         f"{idea.id}{idea.title}{idea.content}{idea.created_at}".encode()
     ).hexdigest()
@@ -425,10 +564,8 @@ def idea_proof_pdf(request, pk):
     from reportlab.pdfbase.ttfonts import TTFont
     from io import BytesIO
     from django.http import HttpResponse
-    try:
-        idea = Idea.objects.get(pk=pk)
-    except Exception:
-        from django.http import Http404
+    idea = get_object_or_404(Idea, pk=pk)
+    if _sealed(idea):
         raise Http404
     from django.conf import settings
     pdfmetrics.registerFont(TTFont('DejaVu', str(settings.BASE_DIR / 'static/fonts/DejaVuSans.ttf')))
@@ -617,8 +754,7 @@ def like_idea(request, pk):
 def idea_board_pk(request, pk):
     import json
     from django.shortcuts import render as dj_render
-    from django.shortcuts import get_object_or_404
-    idea = get_object_or_404(Idea, pk=pk)
+    idea = _visible_idea(request.user, pk)
     versions = idea.versions.order_by('version_number')
     ver_list = []
     first_v = versions.filter(version_number=1).first()
@@ -642,6 +778,7 @@ def idea_board_pk(request, pk):
             'author': v.modified_by.username if v.modified_by else '',
             'is_anon': ch.get('anonymous', False),
             'comments': ch.get('comments', []),
+            'attachment': default_storage.url('idea_attachments/' + ch['attachment']) if ch.get('attachment') else '',
             'created_at': v.created_at.strftime('%Y-%m-%d %H:%M') if v.created_at else '',
         })
     original_content = ver_list[0]['content'] if ver_list else (idea.content or '')

@@ -149,7 +149,7 @@ class Comment(models.Model):
 
 
 class Exchange(models.Model):
-    STATUS_CHOICES = [('completed', 'Ayaqtaldy')]
+    STATUS_CHOICES = [('pending', 'Kutude'), ('completed', 'Ayaqtaldy'), ('developed', 'Damytyldy')]
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     idea = models.ForeignKey(Idea, on_delete=models.CASCADE, related_name='exchanges')
     giver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='given_exchanges')

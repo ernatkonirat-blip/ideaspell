@@ -139,6 +139,7 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
   cursor:pointer;border-radius:4px;border:1px solid rgba(255,255,255,.15);background:none;
   color:rgba(255,255,255,.5);transition:all .2s;}
 .mb-close-main:hover{border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.85);}
+@media(max-width:700px){.hlog span,.hauth,.hsep2{display:none}.hcenter{flex:1;min-width:0;overflow:hidden}.httl{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:1px!important;font-size:12px!important}.hbtn{flex-shrink:0}}
 </style>
 </head>
 <body>
@@ -268,7 +269,7 @@ function initPos(){
   var n=ITEMS.length;
   if(!n) return;
   var totalW=n*CW+(n-1)*GAP;
-  var startX=Math.max(60,Math.round((BW-totalW)/2));
+  var startX=Math.max(innerWidth<700?24:60,Math.round((BW-totalW)/2));
   var cy=Math.round(BH/2);
   var amp=n<=2?0:n<=4?70:110;
   for(var i=0;i<n;i++){
@@ -412,6 +413,7 @@ function showModal(i){
   var lbl=isO?'Бастапқы нұсқа':(v.type==='enchanted'?'Enchanted':'Collaborative');
   document.getElementById('m-bdg').innerHTML='<span class="m-bdg" style="'+bs+'">'+lbl+'</span>';
   document.getElementById('m-bd').innerHTML=prev?dHTML(prev.content||'',v.content||''):esc(v.content||'').replace(/\n/g,'<br>');
+  if(v.attachment)document.getElementById('m-bd').innerHTML+='<p style="margin-top:1rem"><a style="color:#7dd3fc" href="'+encodeURI(v.attachment)+'">Қосылған файлды жүктеу</a></p>';
   document.getElementById('mov').classList.add('show');
   launchSparks();
 }
@@ -440,6 +442,10 @@ var panning=false,px=0,py=0,ox=0,oy=0;
 var bd=document.getElementById('board');
 bd.addEventListener('mousedown',function(e){if(e.target.closest('.vc')||e.target.closest('.modal'))return;panning=true;px=e.clientX;py=e.clientY;bd.classList.add('grabbing');});
 document.addEventListener('mousemove',function(e){if(!panning)return;ox+=e.clientX-px;oy+=e.clientY-py;inner.style.transform='translate('+ox+'px,'+oy+'px)';px=e.clientX;py=e.clientY;});
+// Телефонда саусақпен жылжыту
+var tx=0,ty=0;
+bd.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+bd.addEventListener('touchmove',function(e){if(e.target.closest('.modal'))return;var t=e.touches[0];ox+=t.clientX-tx;oy+=t.clientY-ty;tx=t.clientX;ty=t.clientY;inner.style.transform='translate('+ox+'px,'+oy+'px)';e.preventDefault();},{passive:false});
 document.addEventListener('mouseup',function(){if(panning){panning=false;bd.classList.remove('grabbing');}});
 
 build();
