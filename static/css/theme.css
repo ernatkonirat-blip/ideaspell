@@ -30,7 +30,7 @@
 *,::before,::after{font-feature-settings:'locl' 0!important}
 html{color-scheme:dark;scrollbar-color:rgba(212,175,55,.45) #0a0618;-webkit-tap-highlight-color:rgba(212,175,55,.18);--nav:60px;--h1:clamp(1.35rem,2.3vw,1.95rem)}
 /* Ноутбукта (биік емес экранда) бәрі сәл ықшам, бір экранға сияды */
-@media(min-width:901px) and (max-width:1700px),(min-width:901px) and (max-height:820px){html{font-size:93.75%}}
+@media(min-width:901px) and (max-width:1700px),(min-width:901px) and (max-height:960px){html{font-size:93.75%}}
 ::selection{background:rgba(212,175,55,.35);color:#fff}
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation-duration:.22s}::view-transition-new(root){animation-duration:.38s}
@@ -119,15 +119,11 @@ html{--nav:56px}
 .brn svg{width:15px;height:15px;flex:none}
 .b0{--k:244,207,103}.b1{--k:104,204,255}.b2{--k:112,236,164}.b3{--k:192,146,255}.b4{--k:255,150,205}.b5{--k:255,176,96}.b6{--k:126,232,224}
 
-/* Рамка. Ою ешқашан созылмайды: бүйірі мен ортадағы белгісі карта биіктігіне қарай үлкейеді,
-   ал ұзаратыны тек арадағы түзу сызық. Картаның ішіне <i class="fr"></i> болып қойылады */
-.fr{--side:18.794cqh;--mid:15.647cqh;--cut:215;position:absolute;inset:0;z-index:0;container-type:size;border-radius:inherit;overflow:hidden;pointer-events:none;
-background:radial-gradient(ellipse at 50% 35%,#0a1a45 0%,#060f30 55%,#040a22 100%)}
-.fr::before{content:'';position:absolute;inset:0;border:0 solid transparent;border-image:url(../images/frame_front_side.webp) 0 var(--cut) fill/0 var(--side) stretch;
+/* Рамка. Идея картасы әрқашан тік: пропорциясы суреттікімен бірдей (--ar), сондықтан ою созылмайды.
+   Картаның ішіне <i class="fr"></i> болып қойылады. Арқа беті тар сурет, оның бүйірі мен ортасы бөлек салынады */
+:root{--ar:.683}
+.fr{position:absolute;inset:0;z-index:0;container-type:size;border-radius:inherit;overflow:hidden;pointer-events:none;background:url(../images/frame_front.webp) center/100% 100%,radial-gradient(ellipse at 50% 35%,#0a1a45 0%,#060f30 55%,#040a22 100%)}
+.fr.back{--mid:10.334cqh;background:radial-gradient(ellipse at 50% 40%,#14233f 0%,#0b1528 70%)}
+.fr.back::before{content:'';position:absolute;inset:0;border:0 solid transparent;border-image:url(../images/frame_back_side.webp) 0 206 fill/0 15.653cqh stretch;
 -webkit-mask:linear-gradient(90deg,#000 calc(50% - var(--mid)),transparent 0 calc(50% + var(--mid)),#000 0);mask:linear-gradient(90deg,#000 calc(50% - var(--mid)),transparent 0 calc(50% + var(--mid)),#000 0)}
-.fr::after{content:'';position:absolute;inset:0;background:url(../images/frame_front_mid.webp) center/auto 100% no-repeat}
-.fr.back{--side:15.653cqh;--mid:10.334cqh;--cut:206;inset:0;background:radial-gradient(ellipse at 50% 40%,#14233f 0%,#0b1528 70%)}
-.fr.back::before{border-image-source:url(../images/frame_back_side.webp)}.fr.back::after{background-image:url(../images/frame_back_mid.webp)}
-/* Телефондағы тік карта: сурет өз пропорциясына жақын, сондықтан тұтас салынады */
-@container (max-aspect-ratio:.7){.fr:not(.back)::before{border-image:none;-webkit-mask:none;mask:none;background:url(../images/frame_front.webp) center/100% 100%}.fr:not(.back)::after{display:none}}
-@container (max-aspect-ratio:.53){.fr.back::before{border-image:none;-webkit-mask:none;mask:none;background:url(../images/frame_back.webp) center/100% 100%}.fr.back::after{display:none}}
+.fr.back::after{content:'';position:absolute;inset:0;background:url(../images/frame_back_mid.webp) center/auto 100% no-repeat}
