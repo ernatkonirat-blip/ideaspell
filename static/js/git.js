@@ -4,22 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var D = JSON.parse($('git-data').textContent), C = D.commits, by = {}, esc = Diff.esc, NS = 'http://www.w3.org/2000/svg';
   var CW = 256, STEP = 318, LANE = 182, CH = 142;
   C.forEach(function (c) { by[c.id] = c; });
-  // Баған — тарихтағы тереңдік: қатар жүрген тармақтар бірінің астында бірі тұрады
-  C.forEach(function (c) { c.i = Math.max(by[c.parent] ? by[c.parent].i + 1 : 0, by[c.merge] ? by[c.merge].i + 1 : 0); });
-  var cols = Math.max.apply(0, C.map(function (c) { return c.i; }));
-
-  /* Әр тармаққа бос жол табылады: 0 — негізгі, сосын төмен, жоғары, төмен… */
-  var lane = { '': 0 }, busy = [];
-  D.branches.forEach(function (b) {
-    var own = C.filter(function (c) { return c.branch === b.id; }); if (!own.length) return;
-    var from = by[own[0].parent] ? by[own[0].parent].i : 0, to = own[own.length - 1].i + .5;
-    C.forEach(function (c) { if (c.merge && by[c.merge] && by[c.merge].branch === b.id) to = Math.max(to, c.i); });
-    for (var n = 1; ; n++) {
-      var l = n % 2 ? (n + 1) / 2 : -n / 2;
-      if (!busy.some(function (x) { return x.l === l && x.from < to && from < x.to; })) { busy.push({ l: l, from: from, to: to }); lane[b.id] = l; break; }
-    }
-  });
-  var used = Object.keys(lane).map(function (k) { return lane[k]; }), low = Math.min.apply(0, used), high = Math.max.apply(0, used);
+  var plan = IdeaPath.layout(D), lane = plan.lane, used = plan.used, low = plan.low, high = plan.high, cols = plan.cols;
   C.forEach(function (c) { c.x = 40 + c.i * STEP; c.y = 60 + (lane[c.branch] - low) * LANE; });
   var width = 80 + cols * STEP + CW, height = 120 + (high - low) * LANE + CH;
 
@@ -64,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
     C.forEach(function (c) {
       var el = document.createElement('button'); el.type = 'button'; el.className = 'cc b' + c.color;
       el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
-      el.innerHTML = '<span class="t"><span class="sha">' + c.sha.slice(0, 7) + '</span>' + tagOf(c) + '</span><span class="m">' + esc(c.message) + '</span><span class="f"><span class="ava">' + esc(c.letter) + '</span><span>' + esc(c.author) + '</span><span class="plus">+' + c.added + '</span><span class="minus">−' + c.removed + '</span></span>';
+      el.innerHTML = '<span class="t"><span class="sha">' + c.sha.slice(0, 7) + '</span>' + tagOf(c) + '</span><span class="m">' + esc(c.message) + '</span><span class="f"><span class="ava">' + esc(c.letter) + '</span><span>' + esc(c.author) + '</span>' + (c.file ? c.picture ? '<img class="th" src="' + esc(c.file) + '" alt="">' : '<svg class="th" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-9 9a6 6 0 0 1-8.500-8.500l8.600-8.600a4 4 0 0 1 5.700 5.700l-8.600 8.500a2 2 0 0 1-2.800-2.800l8-8"/></svg>' : '') + '<span class="plus">+' + c.added + '</span><span class="minus">−' + c.removed + '</span></span>';
       world.appendChild(el); c.el = el;
       if (!Fx.calm) el.animate([{ opacity: 0, transform: 'translateX(-26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: c.i * 110, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
       grab(el, function () { return { x: c.x, y: c.y }; }, function (s, dx, dy) { c.x = s.x + dx / view.k; c.y = s.y + dy / view.k; el.style.left = c.x + 'px'; el.style.top = c.y + 'px'; route(); }, function () { open(c); });
@@ -113,6 +98,11 @@ document.addEventListener('DOMContentLoaded', function () {
     bl.querySelectorAll('span').forEach(function (s) { s.classList.toggle('on', s.dataset.who === b.dataset.who); });
   }; });
 
+  function file(c) {
+    var clip = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+    return '<a class="file' + (c.picture ? ' big' : '') + '" href="' + esc(c.file) + '" target="_blank" rel="noopener">' + (c.picture ? '<img src="' + esc(c.file) + '" alt="">' : clip) + '<span>' + esc(c.file_name) + '</span></a>';
+  }
+
   /* ── Коммит терезесі ── */
   var dlg = $('dlg');
   function open(c) {
@@ -122,9 +112,14 @@ document.addEventListener('DOMContentLoaded', function () {
     [c.parent, c.merge].forEach(function (id) { if (!by[id]) return; var b = document.createElement('button'); b.type = 'button'; b.textContent = L.parent + ' ' + by[id].sha.slice(0, 7); b.onclick = function () { open(by[id]); }; $('d-i').appendChild(b); });
     function body() { $('d-d').innerHTML = full || !p ? esc(c.content) : Diff.html(p.content, c.content); }
     body();
-    $('d-n').innerHTML = c.notes.map(function (n) { return '<div class="note"><q>' + esc(n.quote) + '</q>' + esc(n.text) + '</div>'; }).join('') + (c.file ? '<div class="note"><a style="color:#9fdcff" href="' + esc(c.file) + '">' + L.file + '</a></div>' : '');
+    $('d-n').innerHTML = c.notes.map(function (n) { return '<div class="note"><q>' + esc(n.quote) + '</q>' + esc(n.text) + '</div>'; }).join('') + (c.file ? '<div class="files">' + file(c) + '</div>' : '');
     var acts = $('d-b'); acts.innerHTML = '';
     function add(cls, text, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = function () { fn(b); }; acts.appendChild(b); }
+    // Кез келген коммиттен өзгертуге болады: өз тармағыңның ұшы болса — сол жалғасады, әйтпесе жаңа тармақ ашылады
+    if (D.can_fork) {
+      var tip = D.own && D.branches.some(function (b) { return b.id === D.own && b.head === c.id; }), main = D.can_revert && c.id === D.head;
+      add('btn-gold', tip || main ? L.go : L.fork, function () { location.href = D.modify_url + (tip ? '?branch=' + D.own : main ? '' : '?fork=1&base=' + c.id); });
+    }
     if (p) add('btn-line', L.full, function (b) { full = !full; b.textContent = full ? L.diff : L.full; body(); });
     if (D.can_revert && c.id !== D.head && c.content !== by[D.head].content) add('btn-line', L.revert, function () { if (!confirm(L.sure)) return; var f = $('rv'); f.action = D.revert_url.replace('00000000-0000-0000-0000-000000000000', c.id); f.submit(); });
     if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;

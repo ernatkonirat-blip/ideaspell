@@ -49,6 +49,8 @@ class Idea(models.Model):
     boomerang = models.BooleanField(default=False)
     original_owner = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='boomerang_ideas')
     boomerang_count = models.IntegerField(default=0)
+    # Бас тартқан адамға бұл идея қайта түспейді
+    refused_by = models.ManyToManyField(User, blank=True, related_name='refused_ideas')
 
     # Status
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
@@ -94,6 +96,11 @@ class Idea(models.Model):
         if self.is_anonymous or not self.original_author:
             return 'Анонимді'
         return self.original_author.username
+
+    @property
+    def spells(self):
+        """Идеяға салынған заклинаниелер: anonymous, boomerang, shield."""
+        return [s for s in self.spell.split(',') if s]
 
     @property
     def kind(self):

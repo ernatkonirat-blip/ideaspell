@@ -164,6 +164,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
 }
 
 @media(max-width:700px){.page-title{font-size:22px;letter-spacing:4px}.tabs{gap:0}.tab{font-size:.82rem;letter-spacing:0;padding:.6rem .5rem;text-align:center;flex:1}}
+.card-pic{float:right;width:54px;height:79px;margin:-2.2rem 0 .3rem .7rem;object-fit:cover;border-radius:6px;border:1px solid rgba(212,175,55,.45);background:#0d1629}
 </style>
 </head>
 <body>
@@ -200,14 +201,14 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
     {% if changed_ideas %}
     <div class="grid">
       {% for item in changed_ideas %}
-      <div class="card changed" tabindex="0" role="button" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'{% if item.idea.status == 'in_pool' %}changed{% else %}given{% endif %}')">
+      <div class="card changed" tabindex="0" role="button" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'{% if item.idea.status == 'in_pool' or item.idea.status == 'draft' %}changed{% else %}given{% endif %}')">
         <div class="card-strip"></div>
         <div class="card-hd">
           <span class="card-sn">{{ item.idea.serial_number }}</span>
           {% if item.open_count %}<span class="card-badge badge-scheduled">{% trans "Ашық тармақ" %}: {{ item.open_count }}</span>{% else %}<span class="card-badge badge-changed">{{ item.ver_count }} {% trans "нұсқа" %}</span>{% endif %}
         </div>
         <div class="card-body">
-          {% include 'spells/_kind.html' with kind=item.idea.kind %}<div class="card-title">{{ item.idea.title }}</div>
+          {% include 'spells/_kind.html' with kind=item.idea.kind %}{% if item.idea.image %}<img class="card-pic" src="{{ item.idea.image.url }}" alt="" loading="lazy">{% endif %}<div class="card-title">{{ item.idea.title }}</div>
           <div class="card-preview">{{ item.idea.content|truncatechars:80 }}</div>
         </div>
         <div class="card-ft">
@@ -230,27 +231,27 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
     {% if my_ideas_list or received_ideas %}
     <div class="grid">
       {% for item in my_ideas_list %}
-      <div class="card" tabindex="0" role="button" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'{% if item.idea.status == 'in_pool' %}mine{% else %}given{% endif %}')">
+      <div class="card" tabindex="0" role="button" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'{% if item.idea.status == 'in_pool' or item.idea.status == 'draft' %}mine{% else %}given{% endif %}')">
         <div class="card-strip card-strip-default"></div>
-        <div class="card-hd"><span class="card-sn">{{ item.idea.serial_number }}</span><span class="card-badge badge-received">{% if item.idea.status == 'owned' %}{% trans "Жаңа иесінде" %}{% else %}{% trans "Пулда" %}{% endif %}</span></div>
-        <div class="card-body">{% include 'spells/_kind.html' with kind=item.idea.kind %}<div class="card-title">{{ item.idea.title }}</div><div class="card-preview">{{ item.idea.content|truncatechars:80 }}</div></div>
+        <div class="card-hd"><span class="card-sn">{{ item.idea.serial_number }}</span><span class="card-badge badge-received">{% if item.idea.status == 'owned' %}{% trans "Жаңа иесінде" %}{% elif item.idea.status == 'draft' and item.idea.boomerang %}{% trans "Өзіңе оралды" %}{% else %}{% trans "Пулда" %}{% endif %}</span></div>
+        <div class="card-body">{% include 'spells/_kind.html' with kind=item.idea.kind %}{% if item.idea.image %}<img class="card-pic" src="{{ item.idea.image.url }}" alt="" loading="lazy">{% endif %}<div class="card-title">{{ item.idea.title }}</div><div class="card-preview">{{ item.idea.content|truncatechars:80 }}</div></div>
         <div class="card-ft"><span class="card-meta">{{ user.username }}</span><span class="card-ver">v{{ item.ver_count }}</span></div>
       </div>
       {% endfor %}
       {% for item in received_ideas %}
-      <div class="card {% if item.idea.spell == 'anonymous' %}anon-card{% endif %}" tabindex="0" role="button" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'received')">
+      <div class="card {% if item.idea.is_anonymous %}anon-card{% endif %}" tabindex="0" role="button" onclick="openModal('{{ item.idea.pk }}','{{ item.idea.title|escapejs }}','{{ item.idea.serial_number }}',{{ item.ver_count }},'received')">
         <div class="card-strip card-strip-default"></div>
         <div class="card-hd">
           <span class="card-sn">{{ item.idea.serial_number }}</span>
           <span class="card-badge badge-received">{% trans "Қабылданған" %}</span>
         </div>
         <div class="card-body">
-          {% include 'spells/_kind.html' with kind=item.idea.kind %}<div class="card-title">{{ item.idea.title }}</div>
+          {% include 'spells/_kind.html' with kind=item.idea.kind %}{% if item.idea.image %}<img class="card-pic" src="{{ item.idea.image.url }}" alt="" loading="lazy">{% endif %}<div class="card-title">{{ item.idea.title }}</div>
           <div class="card-preview">{{ item.idea.content|truncatechars:80 }}</div>
         </div>
         <div class="card-ft">
-          <span class="card-meta {% if item.idea.spell == 'anonymous' %}anon-author{% endif %}">
-  {% if item.idea.spell == 'anonymous' %}
+          <span class="card-meta {% if item.idea.is_anonymous %}anon-author{% endif %}">
+  {% if item.idea.is_anonymous %}
     <span class="anon-cipher" data-tooltip="{% trans "Аты заклинаниемен жасырылған" %}">⨂⨂⨂⨂⨂</span>
   {% else %}
     {{ item.idea.author_label }}
@@ -286,7 +287,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
         </div>
         <div class="card-body">
           {% if item.revealed %}
-          <div class="card-title">{{ item.idea.title }}</div>
+          {% if item.idea.image %}<img class="card-pic" src="{{ item.idea.image.url }}" alt="" loading="lazy">{% endif %}<div class="card-title">{{ item.idea.title }}</div>
           <div class="card-preview">{{ item.idea.content|truncatechars:80 }}</div>
           {% else %}
           <div class="card-title" style="filter:blur(4px);user-select:none;">████████████</div>
@@ -367,6 +368,7 @@ function openModal(pk,title,sn,ver,type){
   if(type==='changed'||type==='mine'||type==='given'||type==='received'||type==='revealed'){
     btns.innerHTML=
       '<a href="/receive/'+pk+'/" class="btn btn-gold">{% trans "АШУ" %}</a>'+
+      '<a href="/idea/'+pk+'/journey/" class="btn btn-blue">{% trans "ЖОЛЫН КӨРУ" %}</a>'+
       '<a href="/board/'+pk+'/" class="btn btn-blue">{% trans "ӨЗГЕРІСТЕР ТАРИХЫ" %}</a>'+
       (type!=='received'&&type!=='given'?'<a href="/idea/'+pk+'/modify/" class="btn btn-gold">{% trans "ДАМЫТУ" %}</a>':'')+
       '<button class="btn btn-gray" onclick="closeMov()">{% trans "ЖАБУ" %}</button>';

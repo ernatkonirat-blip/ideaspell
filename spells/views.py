@@ -32,7 +32,10 @@ def _seal(request, idea):
     """QR-мөр: модульдер матрицасы. Суретін браузер өзі салады, сондықтан ол ұшқыннан жинала алады."""
     import qrcode
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0)
-    qr.add_data(request.build_absolute_uri(reverse('idea_proof', args=[idea.pk])))
+    url = request.build_absolute_uri(reverse('idea_proof', args=[idea.pk]))
+    last = idea.versions.filter(branch=None).order_by('-version_number').first()
+    # Идея өзгерген сайын QR да өзгереді: ішінде соңғы нұсқаның коды тұрады
+    qr.add_data(f'{url}?v={last.sha[:7]}' if last and last.parent_id else url)
     qr.make(fit=True)
     return {'matrix': '/'.join(''.join('1' if x else '0' for x in row) for row in qr.get_matrix()),
             'number': idea.serial_number, 'date': timezone.localtime(idea.created_at).strftime('%d.%m.%Y'),
@@ -40,6 +43,7 @@ def _seal(request, idea):
 
 
 STARTER = 'ideaspell'  # бастапқы идеялардың иесі — платформаның өзі (seed_ideas командасы)
+SPELLS = ('anonymous', 'boomerang', 'shield')
 ATTACHMENTS = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.doc', '.docx', '.txt')
 FILE_MAX = 10 * 1024 * 1024
 BAD_WORDS = re.compile(r'\b(ху[йеёяи]|пизд|бля[дт]|[её]б(ан|а[лт]|уч|ну|ло)|муда[кч]|долбо[её]б|қотақ|жәлеп|ақымақ|fuck|shit|bitch|asshole)'
@@ -97,7 +101,7 @@ def _credits(user):
 def _pool_for(user):
     seen = Exchange.objects.filter(receiver=user).values('idea__title')
     return (Idea.objects.filter(status='in_pool', is_validated=True, scheduled_at__isnull=True)
-            .exclude(original_author=user).exclude(title__in=seen))
+            .exclude(original_author=user).exclude(title__in=seen).exclude(refused_by=user))
 
 
 def _sealed(idea):
@@ -250,10 +254,16 @@ def create_idea(request):
                 return JsonResponse({'status': 'error', 'error': error}, status=400)
             messages.error(request, error)
             return render(request, 'spells/create_idea.html', {'title': title, 'content': content})
-        anonymous = request.POST.get('is_anonymous') == '1'
+        spells = [x for x in SPELLS if x in request.POST.get('spell', '').split(',')]
+        if 'shield' in spells and 'boomerang' in spells:
+            spells.remove('boomerang')      # қалқандағы идея дамымайды, демек оралмайды да
+        anonymous = request.POST.get('is_anonymous') == '1' or 'anonymous' in spells
+        if anonymous and 'anonymous' not in spells:
+            spells.insert(0, 'anonymous')
         fields = dict(title=title, content=content, original_author=request.user, current_owner=request.user,
                       status='in_pool', is_validated=True, is_anonymous=anonymous,
-                      spell='anonymous' if anonymous else '', image=_clean_image(request.FILES.get('drawing')))
+                      spell=','.join(spells), boomerang='boomerang' in spells,
+                      original_owner=request.user if 'boomerang' in spells else None, image=_clean_image(request.FILES.get('drawing')))
         for attempt in range(5):
             try:
                 with transaction.atomic():
@@ -309,7 +319,9 @@ def exchange(request):
     last = Idea.objects.filter(original_author=request.user, scheduled_at__isnull=True).order_by('-created_at').first()
     ideas = []
     if _credits(request.user) > 0:
-        ideas = list(_pool_for(request.user).order_by('?').only('pk', 'image')[:3])
+        pool = _pool_for(request.user).order_by('?').only('pk', 'image')
+        # Бастапқы идеялардан бас тартса, басқасы таусылғанша олар қайта шықпайды
+        ideas = list(pool.exclude(original_author__username=STARTER, title__in=request.session.get('refused', []))[:3]) or list(pool[:3])
         state = 'cards' if ideas else 'empty'
     else:
         state = 'need_idea'
@@ -338,7 +350,7 @@ def exchange_pick(request, index):
         if idea.original_author and idea.original_author.username == STARTER:
             # Бастапқы идеялар таусылмауы үшін пулға көшірмесі қайтады
             Idea.objects.create(title=idea.title, content=idea.content, original_author=idea.original_author,
-                                current_owner=idea.original_author, status='in_pool', is_validated=True)
+                                current_owner=idea.original_author, status='in_pool', is_validated=True, image=idea.image.name)
     return JsonResponse({'status': 'ok', 'title': idea.title, 'content': idea.content, 'kind': idea.kind,
                          'redirect_url': reverse('receive_idea', args=[idea.pk])})
 
@@ -452,11 +464,10 @@ def my_ideas(request):
 def receive_idea(request, pk):
     pending = Exchange.objects.filter(receiver=request.user, idea_id=pk, status='pending').exists()
     idea = _visible_idea(request.user, pk)
-    first = idea.versions.filter(version_number=1).first()
     return render(request, 'spells/receive_idea.html', {
-        'idea': idea, 'pending': pending, 'seal': _seal(request, idea), 'version_count': max(1, idea.versions.filter(branch=None).count()),
+        'idea': idea, 'pending': pending, 'files': _files(idea), 'seal': _seal(request, idea), 'version_count': max(1, idea.versions.filter(branch=None).count()),
         'open_count': idea.branches.filter(status='open').count(), 'people': _shares(idea)[0] if idea.versions.exists() else [],
-        'attachment': first.changes.get('attachment') if first else ''})
+        'can_develop': 'shield' not in idea.spells})
 
 
 @login_required
@@ -473,8 +484,7 @@ def accept_idea(request, pk):
         idea.save()
         _notify(idea, 'idea_received', 'Идеяңыз жаңа иесін тапты',
                 f'{request.user.username} «{idea.title}» идеяңызды қабылдады', request.user)
-    messages.success(request, _t('Идея сіздікі болды!'))
-    return redirect('my_ideas')
+    return redirect(reverse('idea_journey', args=[pk]) + '?new=1')
 
 
 @login_required
@@ -484,11 +494,19 @@ def reject_idea(request, pk):
     with transaction.atomic():
         idea = item.idea
         if idea.original_author and idea.original_author.username == STARTER:
+            request.session['refused'] = request.session.get('refused', [])[-20:] + [idea.title]
             idea.delete()  # көшірмесі пулда бар
         else:
             Idea.objects.filter(pk=pk).update(status='in_pool')
+            idea.refused_by.add(request.user)
             item.delete()
     return redirect('exchange')
+
+
+def _release(idea):
+    """Бумеранг: авторына оралған идея барлық тармағы қаралған соң қайта пулға ұшады."""
+    if idea.boomerang and idea.status == 'draft' and not idea.branches.filter(status='open').exists():
+        Idea.objects.filter(pk=idea.pk).update(status='in_pool', boomerang_count=F('boomerang_count') + 1)
 
 
 def _maintains(user, idea):
@@ -521,12 +539,19 @@ def modify_idea(request, pk):
     user = request.user
     item = Exchange.objects.filter(receiver=user, idea=idea, status='pending').first()
     mine = idea.branches.filter(owner=user, status='open')
+    # Идеяға қатысқан адам кез келген коммиттен өз тармағын аша алады
+    fork = (request.POST.get('fork') or request.GET.get('fork')) == '1' and (
+        item or _maintains(user, idea) or idea.branches.filter(owner=user).exists())
     branch = None
+    if 'shield' in idea.spells and not _maintains(user, idea):
+        _visible_idea(user, pk)
+        messages.info(request, _t('Бұл идеяда қалқан тұр: оны қабылдауға не бас тартуға ғана болады.'))
+        return redirect('receive_idea', pk=pk)
     if request.GET.get('branch'):
         branch = mine.filter(pk=_uuid(request.GET['branch'])).first()
         if not branch:
             raise Http404
-    elif not item and not _maintains(user, idea):
+    elif not item and not _maintains(user, idea) and (not fork or idea.status == 'owned'):
         # Идея сақталып қойған (артқа қайтты, екі рет басты): көруге құқығы бар адамды тарих бетіне апарамыз
         _visible_idea(user, pk)
         text = (request.POST.get('content') or '').replace('\r\n', '\n').strip()[:5000]
@@ -535,20 +560,20 @@ def modify_idea(request, pk):
         return redirect('idea_board', pk=pk)
     if _sealed(idea) or (branch and idea.status == 'owned'):
         raise Http404
-    to_main = not item and not branch
+    to_main = not item and not branch and not fork
     git.root(idea)
     # Жаңа тармақты негізгіден де, басқа ашық тармақтан да бастауға болады
     heads = [{'branch': b, 'commit': git.head(idea, b)} for b in [None, *idea.branches.filter(status='open')]]
     base = git.head(idea, branch)
-    if item and not branch:
+    if not to_main and not branch:
         wanted = _uuid(request.POST.get('base') or request.GET.get('base') or '')
-        base = next((h['commit'] for h in heads if h['commit'].pk == wanted), base)
+        base = idea.versions.filter(pk=wanted).first() or base
 
     def page(draft=None):
         return render(request, 'spells/modify_idea.html', {
             'idea': idea, 'base': base, 'draft': base.content if draft is None else draft, 'to_main': to_main,
-            'branch': branch, 'heads': heads if item and not branch else [], 'message': request.POST.get('commit_message', ''),
-            'base_name': branch.name if branch else next((h['branch'].name for h in heads if h['branch'] and h['commit'] == base), '')})
+            'branch': branch, 'heads': [] if to_main or branch else heads, 'fork': fork, 'message': request.POST.get('commit_message', ''),
+            'base_name': branch.name if branch else base.branch.name if base.branch else ''})
 
     if request.method != 'POST':
         return page()
@@ -571,24 +596,28 @@ def modify_idea(request, pk):
     if content == base.content.strip() and not notes and not attachment:
         messages.info(request, _t('Өзгеріс жоқ.'))
         return page(content)
+    if fork and not branch and idea.versions.filter(parent=base, content=content, branch__owner=user).exists():
+        return redirect('idea_board', pk=pk)      # екі рет басылған
+    fresh = not to_main and not branch
     with transaction.atomic():
-        if item and not branch:
+        if fresh:
             branch = git.new_branch(idea, base, user, anonymous, request.POST.get('branch_name', ''))
         saved = git.commit(idea, base, content, user, anonymous, message, branch, comments=notes, attachment=attachment)
         if item:
             # Дамытқан адам идеяны өзіне ала алмайды: идея пулға қайтады, тармақ авторын күтеді
             item.status = 'developed'
             item.save()
-            Idea.objects.filter(pk=idea.pk).update(status='in_pool', development_count=F('development_count') + 1)
+            # Бумеранг салынған идея пулға емес, алдымен авторына оралады
+            back = idea.boomerang and idea.original_author_id
+            Idea.objects.filter(pk=idea.pk).update(status='draft' if back else 'in_pool', development_count=F('development_count') + 1)
             idea.refresh_from_db()
+        if branch:
             _notify(idea, 'idea_developed', 'Идеяңыз дамытылды', f'«{idea.title}»: {branch.name}', user, anonymous)
-            if not idea.original_author or idea.original_author.username == STARTER:
-                # Қарап шығатын автор жоқ: қайшылық болмаса, тармақ бірден біріктіріледі
-                ready = git.resolve(git.plan(branch)[2])
-                if ready:
-                    git.merge(branch, ready, idea.original_author, False)
-        elif branch:
-            _notify(idea, 'idea_developed', 'Идеяңыз дамытылды', f'«{idea.title}»: {branch.name}', user, anonymous)
+        if fresh and (not idea.original_author or idea.original_author.username == STARTER):
+            # Қарап шығатын автор жоқ: қайшылық болмаса, тармақ бірден біріктіріледі
+            ready = git.resolve(git.plan(branch)[2])
+            if ready:
+                git.merge(branch, ready, idea.original_author, False)
     messages.success(request, _t('Коммит сақталды!'))
     return redirect(reverse('idea_board', args=[idea.pk]) + '?new=' + saved.sha[:7])
 
@@ -608,6 +637,7 @@ def merge_branch(request, pk, branch_pk):
     if request.method == 'POST':
         if request.POST.get('action') == 'close':
             branch.close('closed')
+            _release(idea)
             _tell(branch.owner, 'branch_closed', 'Тармағың жабылды', f'«{idea.title}»: {branch.name}', idea, author)
             messages.info(request, _t('Тармақ жабылды. Ол тарихта қалады'))
             return redirect('idea_board', pk=pk)
@@ -620,6 +650,7 @@ def merge_branch(request, pk, branch_pk):
             return redirect('merge_branch', pk=pk, branch_pk=branch_pk)
         with transaction.atomic():
             saved = git.merge(branch, content, request.user, idea.is_anonymous)
+            _release(idea)
             _tell(branch.owner, 'branch_merged', 'Тармағың біріктірілді', f'«{idea.title}»: {branch.name}', idea, author)
         messages.success(request, _t('Тармақ негізгі идеяға біріктірілді!'))
         return redirect(reverse('idea_board', args=[pk]) + '?new=' + saved.sha[:7])
@@ -674,170 +705,69 @@ def notifications(request):
     return render(request, 'spells/notifications.html', {'notifs': notifs})
 
 
+def _digest(idea):
+    return hashlib.sha256(f"{idea.id}{idea.title}{idea.content}{idea.created_at}".encode()).hexdigest()
+
+
+def _path(idea):
+    """Идеяның жолы: коммиттер мен тармақтар. Ашық куәлікке мәтін де, хабарлар да шықпайды."""
+    git.root(idea)
+    commits = list(idea.versions.select_related('modified_by', 'parent').order_by('version_number'))
+    branches, color = [], {'': 0}
+    for i, b in enumerate(idea.branches.all()):
+        color[str(b.pk)] = i % 6 + 1
+        branches.append({'id': str(b.pk), 'name': b.name, 'status': b.status, 'color': i % 6 + 1})
+    rows = [_commit_row(v) for v in commits]
+    for row in rows:
+        row['color'] = color[row['branch']]
+    head = next((row['id'] for row in reversed(rows) if not row['branch']), '')
+    return {'commits': rows, 'branches': branches, 'head': head}
+
+
+def _public_path(idea):
+    path = _path(idea)
+    keep = ('id', 'sha', 'author', 'letter', 'kind', 'date', 'added', 'removed', 'parent', 'merge', 'branch', 'color')
+    path['commits'] = [{k: c[k] for k in keep} for c in path['commits']]
+    return path
+
+
 def idea_proof(request, pk):
     idea = get_object_or_404(Idea, pk=pk)
     if _sealed(idea):
         raise Http404
-    sha256_hash = hashlib.sha256(
-        f"{idea.id}{idea.title}{idea.content}{idea.created_at}".encode()
-    ).hexdigest()
-    return render(request, 'spells/idea_proof.html', {'idea': idea, 'sha256_hash': sha256_hash, 'seal': _seal(request, idea)})
+    path = _public_path(idea)
+    head = next((c['sha'][:7] for c in path['commits'] if c['id'] == path['head']), '')
+    seen, user = request.GET.get('v', '')[:7], request.user
+    member = user.is_authenticated and (user.pk in (idea.original_author_id, idea.current_owner_id) or idea.exchanges.filter(receiver=user).exists())
+    return render(request, 'spells/idea_proof.html', {
+        'idea': idea, 'sha256_hash': _digest(idea), 'seal': _seal(request, idea), 'path': path, 'people': _shares(idea)[0], 'member': member,
+        'version': sum(not c['branch'] for c in path['commits']), 'stale': bool(seen) and seen != head})
 
 
 def idea_proof_pdf(request, pk):
-    from reportlab.pdfgen import canvas
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.colors import HexColor
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
-    from io import BytesIO
     from django.http import HttpResponse
+    from .certificate import build
     idea = get_object_or_404(Idea, pk=pk)
     if _sealed(idea):
         raise Http404
-    from django.conf import settings
-    pdfmetrics.registerFont(TTFont('DejaVu', str(settings.BASE_DIR / 'static/fonts/DejaVuSans.ttf')))
-    F = 'DejaVu'
-    sha256_hash = hashlib.sha256(
-        f"{idea.id}{idea.title}{idea.content}{idea.created_at}".encode()
-    ).hexdigest()
-    author_name = idea.author_label
-    short_id = str(idea.id)[:8].upper()
-    short_title = idea.title[:40] + '...' if len(idea.title) > 40 else idea.title
-    buffer = BytesIO()
-    p = canvas.Canvas(buffer, pagesize=A4)
-    w, h = A4
-    p.setFillColor(HexColor('#050508'))
-    p.rect(0, 0, w, h, fill=1, stroke=0)
-    p.saveState()
-    p.translate(w/2, h/2)
-    p.rotate(45)
-    p.setFillColor(HexColor('#c9a227'))
-    p.setFillAlpha(0.05)
-    p.setFont(F, 52)
-    p.drawCentredString(0, 0, "IDEASPELL")
-    p.restoreState()
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(2)
-    p.rect(25, 25, w-50, h-50, fill=0, stroke=1)
-    p.setLineWidth(0.5)
-    p.rect(32, 32, w-64, h-64, fill=0, stroke=1)
-    p.setFillColor(HexColor('#c9a227'))
-    p.setFont(F, 26)
-    p.drawCentredString(w/2, h-80, "IDEASPELL")
-    p.setFillColor(HexColor('#a0832a'))
-    p.setFont(F, 9)
-    p.drawCentredString(w/2, h-97, "DIGITAL REGISTRY — OFFICIAL OWNERSHIP CERTIFICATE")
-    p.setFillColor(HexColor('#0d2a0d'))
-    p.roundRect(w/2-110, h-130, 220, 24, 4, fill=1, stroke=0)
-    p.setStrokeColor(HexColor('#4CAF50'))
-    p.setLineWidth(0.8)
-    p.roundRect(w/2-110, h-130, 220, 24, 4, fill=0, stroke=1)
-    p.setFillColor(HexColor('#4CAF50'))
-    p.setFont(F, 8)
-    p.drawCentredString(w/2, h-114, "VERIFIED BY IDEASPELL REGISTRY")
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(0.5)
-    p.line(50, h-148, w-50, h-148)
-    p.setFillColor(HexColor('#0a0818'))
-    p.roundRect(50, h-210, w-100, 48, 4, fill=1, stroke=0)
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(0.5)
-    p.roundRect(50, h-210, w-100, 48, 4, fill=0, stroke=1)
-    p.setFillColor(HexColor('#a0832a'))
-    p.setFont(F, 7)
-    p.drawCentredString(w/2, h-168, "IDEA TITLE")
-    p.setFillColor(HexColor('#ffd700'))
-    p.setFont(F, 13)
-    p.drawCentredString(w/2, h-188, short_title)
-    p.setFillColor(HexColor('#0a0818'))
-    p.roundRect(50, h-310, w-100, 85, 4, fill=1, stroke=0)
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(0.3)
-    p.roundRect(50, h-310, w-100, 85, 4, fill=0, stroke=1)
-    rows = [
-        ("Idea ID:", short_id),
-        ("Автор:", author_name),
-        ("Тіркелген күні:", idea.created_at.strftime('%d.%m.%Y')),
-        ("Тіркелген уақыты:", idea.created_at.strftime('%H:%M') + " UTC+5"),
-    ]
-    y_row = h - 238
-    for label, value in rows:
-        p.setFillColor(HexColor('#a0832a'))
-        p.setFont(F, 8)
-        p.drawString(70, y_row, label)
-        p.setFillColor(HexColor('#ffffff'))
-        p.setFont(F, 8)
-        p.drawString(210, y_row, str(value))
-        y_row -= 18
-    p.setFillColor(HexColor('#0a0818'))
-    p.roundRect(50, h-500, w-100, 175, 4, fill=1, stroke=0)
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(0.3)
-    p.roundRect(50, h-500, w-100, 175, 4, fill=0, stroke=1)
-    p.setFillColor(HexColor('#a0832a'))
-    p.setFont(F, 7)
-    p.drawCentredString(w/2, h-338, "РЕСМИ РАСТАУ МӘТІНІ")
-    lines = [
-        "Осы сертификатпен IdeaSpell Digital Registry жүйесі",
-        "Қазақстан Республикасының қолданыстағы заңнамасына сәйкес",
-        f"(ID: {short_id}) бірегей тіркеу нөмірімен тіркелген",
-        f"«{short_title}» атты цифрлық идеяның",
-        f"{author_name} тұлғасына тиесілі екенін",
-        "және IdeaSpell платформасының ішкі интеллектуалдық",
-        "электрондық реестрінде уақыт белгісімен (timestamp)",
-        "ресми түрде бекітілгенін растайды.",
-        "",
-        "Аталған тіркеу жазбасы криптографиялық SHA-256",
-        "бақылау коды арқылы қорғалған және жүйеде",
-        "өзгертілмейтін цифрлық дерек ретінде сақталады.",
-        "",
-        "Бұл құжат IdeaSpell платформасында тіркелген",
-        "цифрлық авторлық құқық фактісін растау мақсатында берілді.",
-    ]
-    y_text = h - 358
-    for line in lines:
-        p.setFillColor(HexColor('#d4c5a0'))
-        p.setFont(F, 8)
-        p.drawCentredString(w/2, y_text, line)
-        y_text -= 13
-    p.setFillColor(HexColor('#0a0818'))
-    p.roundRect(50, h-558, w-100, 42, 4, fill=1, stroke=0)
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(0.3)
-    p.roundRect(50, h-558, w-100, 42, 4, fill=0, stroke=1)
-    p.setFillColor(HexColor('#a0832a'))
-    p.setFont(F, 7)
-    p.drawString(65, h-522, "SHA-256:")
-    p.setFillColor(HexColor('#ffd700'))
-    p.setFont(F, 7)
-    p.drawString(115, h-522, sha256_hash[:45] + "...")
-    p.setFillColor(HexColor('#888888'))
-    p.setFont(F, 6.5)
-    p.drawString(65, h-536, sha256_hash[45:] + "  [INTEGRITY VERIFIED]")
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(1.2)
-    p.circle(w/2, h-615, 38, fill=0, stroke=1)
-    p.circle(w/2, h-615, 33, fill=0, stroke=1)
-    p.setFillColor(HexColor('#c9a227'))
-    p.setFont(F, 8)
-    p.drawCentredString(w/2, h-613, "IDEASPELL")
-    p.setFont(F, 6)
-    p.drawCentredString(w/2, h-623, "DIGITAL REGISTRY")
-    p.setStrokeColor(HexColor('#c9a227'))
-    p.setLineWidth(0.4)
-    p.line(50, 75, w-50, 75)
-    p.setFillColor(HexColor('#a0832a'))
-    p.setFont(F, 7)
-    p.drawCentredString(w/2, 62, "Электрондық верификация: " + request.build_absolute_uri(f'/proof/{idea.pk}/'))
-    p.drawCentredString(w/2, 50, f"IdeaSpell Digital Registry © {idea.created_at.strftime('%Y')} | {request.get_host()}")
-    p.drawCentredString(w/2, 38, f"Тіркелген күні: {idea.created_at.strftime('%d.%m.%Y %H:%M')} UTC+5")
-    p.showPage()
-    p.save()
-    buffer.seek(0)
-    response = HttpResponse(buffer, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="IdeaSpell_Certificate_{short_id}.pdf"'
+    seal = _seal(request, idea)
+    pdf = build(idea, seal, _public_path(idea), _shares(idea)[0], _digest(idea), request.build_absolute_uri(reverse('idea_proof', args=[pk])))
+    response = HttpResponse(pdf, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="IdeaSpell_{idea.serial_number}.pdf"'
     return response
+
+
+@login_required
+def idea_journey(request, pk):
+    """Идеяның бүкіл жолы фильм болып өтеді: бастапқы ойдан соңғы нұсқасына дейін."""
+    idea = _visible_idea(request.user, pk)
+    mine = idea.current_owner_id == request.user.pk and idea.status == 'owned'
+    people, parts = _shares(idea)
+    path = _path(idea)
+    path['parts'] = [{'text': x['text'], 'c': x['c']} for x in parts]
+    return render(request, 'spells/idea_journey.html', {
+        'idea': idea, 'path': path, 'people': people, 'seal': _seal(request, idea), 'mine': mine,
+        'pending': Exchange.objects.filter(receiver=request.user, idea=idea, status='pending').exists()})
 
 
 @login_required
@@ -863,7 +793,20 @@ def _commit_row(v):
         'date': timezone.localtime(v.created_at).strftime('%d.%m.%Y %H:%M'), 'added': added, 'removed': removed,
         'content': v.content, 'parent': str(v.parent_id or ''), 'merge': str(v.merge_parent_id or ''), 'branch': str(v.branch_id or ''),
         'notes': [{'quote': n.get('quote', ''), 'text': n.get('text', '')} for n in ch.get('comments') or [] if isinstance(n, dict)],
-        'file': default_storage.url('idea_attachments/' + ch['attachment']) if ch.get('attachment') else ''}
+        **_file(ch.get('attachment') or '')}
+
+
+def _file(name):
+    return {'file': default_storage.url('idea_attachments/' + name) if name else '', 'file_name': re.sub(r'^[0-9a-f]{8}_', '', name),
+            'picture': name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp', '.gif'))}
+
+
+def _files(idea):
+    """Негізгі идеяға кірген барлық файл: біріктірілген тармақтардікі де."""
+    versions = {v.pk: v for v in idea.versions.order_by('version_number')}
+    last = [v for v in versions.values() if v.branch_id is None]
+    inside = git.ancestors(last[-1], versions) if last else ()
+    return [_file(v.changes['attachment']) for v in versions.values() if v.pk in inside and (v.changes or {}).get('attachment')]
 
 
 def _shares(idea):
@@ -903,6 +846,8 @@ def idea_board_pk(request, pk):
         if b.status == 'open' and b.owner_id == request.user.pk and idea.status != 'owned':
             own = row
     names = {b['id']: b['name'] for b in branches}
+    can_fork = idea.status != 'owned' and ('shield' not in idea.spells or idea.original_author_id == request.user.pk) and (
+        pending or _maintains(request.user, idea) or idea.branches.filter(owner=request.user).exists())
     for c in commits:
         c['color'], c['branch_name'] = color[c['branch']], names.get(c['branch'], '')
     maintains = _maintains(request.user, idea)
@@ -910,5 +855,6 @@ def idea_board_pk(request, pk):
     return render(request, 'spells/idea_git.html', {
         'idea': idea, 'commits': list(reversed(commits)), 'branches': branches, 'people': people, 'parts': parts,
         'open_branches': [b for b in branches if b['status'] == 'open'], 'maintains': maintains, 'own': own, 'pending': pending,
-        'data': {'commits': commits, 'branches': branches, 'head': str(main_head.pk), 'can_revert': maintains, 'new': request.GET.get('new', '')[:7],
+        'data': {'commits': commits, 'branches': branches, 'head': str(main_head.pk), 'can_revert': maintains, 'can_fork': can_fork, 'own': own['id'] if own else '',
+                 'modify_url': reverse('modify_idea', args=[idea.pk]), 'new': request.GET.get('new', '')[:7],
                  'revert_url': reverse('revert_idea', args=[idea.pk, uuid.UUID(int=0)])}})

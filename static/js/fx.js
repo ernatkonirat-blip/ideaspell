@@ -257,6 +257,13 @@ window.Fx = (function () {
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sky); else sky();
+  // Қосылған суретті басса, сол беттің үстінде толық ашылады
+  addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.file'), im = a && a.querySelector('img'); if (!im || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    var d = document.createElement('dialog'), big = new Image(); big.src = im.src; big.alt = a.textContent.trim();
+    d.className = 'zoomed'; d.appendChild(big); document.body.appendChild(d); d.showModal(); d.onclick = function () { d.close(); }; d.onclose = function () { d.remove(); };
+  });
   // Бір форма екі рет жіберілмейді: екінші сұраныс «табылмады» бетіне апарып тастайтын
   var sent = new Set();
   addEventListener('pageshow', function () { sent.clear(); });

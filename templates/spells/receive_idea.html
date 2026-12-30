@@ -21,7 +21,6 @@
 @media(hover:hover) and (pointer:fine){.flip:hover{background:#1a1440;border-color:rgb(var(--k))}}
 /* Алмасу бетінен ұшып келген карта қайта ашылмайды, сол күйі орнына қонады */
 .came .sc{animation:none;view-transition-name:idea-card}.came .sc h2{animation:none}
-.af{display:inline-block;margin-top:1.1rem;color:rgb(var(--k));font:1.12rem 'Crimson Text',serif}
 .sd{display:flex;flex-direction:column;align-items:center;gap:clamp(.55rem,1.6vh,1.1rem);text-align:center}
 .sd .seal{--s:clamp(176px,27vh,232px)}
 .seal-l{display:block;border-radius:50%;text-decoration:none}
@@ -34,8 +33,11 @@
 .op.ok{background:linear-gradient(135deg,#c9a227,#d4af37,#f4d567);border-color:transparent;color:#140a22;box-shadow:0 4px 22px rgba(212,175,55,.35)}.op.ok span{color:#2c1b06}
 .op:active{transform:scale(.98)}@media(hover:hover){.op:hover{transform:translateY(-2px);border-color:#f4cf67}.op:not(.ok):hover{background:rgba(212,175,55,.13)}}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
-.rc .sc.take{animation:take .85s cubic-bezier(.5,0,.75,0) forwards}@keyframes take{to{transform:translate(var(--tx),var(--ty)) scale(.03) rotate(8deg);opacity:.2}}
-.rc .sc.drop{animation:drop .6s cubic-bezier(.5,0,.75,0) forwards}@keyframes drop{to{clip-path:inset(49% 0 49% 0);transform:scale(.92);opacity:0;filter:brightness(1.8)}}
+/* Бас тарту: карта сынып, сынықтары порталға құйылады */
+.portal{position:fixed;z-index:9100;pointer-events:none;border-radius:50%;background:conic-gradient(from 0deg,rgba(140,80,255,0),rgba(170,110,255,.85),rgba(110,190,255,.5),rgba(140,80,255,0),rgba(200,150,255,.9),rgba(140,80,255,0));-webkit-mask:radial-gradient(closest-side,transparent 28%,#000 52%,#000 70%,transparent);mask:radial-gradient(closest-side,transparent 28%,#000 52%,#000 70%,transparent)}
+.portal.eye{background:radial-gradient(closest-side,#05020e 38%,rgba(60,24,130,.85) 62%,transparent);-webkit-mask:none;mask:none}
+.shards{position:fixed;z-index:9200;pointer-events:none;perspective:1400px}.shards>div{position:absolute;inset:0}.shards .fce{transform:none;box-shadow:none;backface-visibility:visible;border-radius:0}
+.shards svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,214,110,.9))}
 @media(min-width:901px){.acts{grid-template-columns:1fr 1fr}.acts>:first-child{grid-column:1/-1}.acts .row{grid-column:1/-1}.acts form,.acts .op{height:100%}}
 @media(min-width:901px) and (max-height:800px){.kind-t{display:none}.op{gap:0 .7rem;padding-inline:.8rem}.op span{font-size:.98rem}}
 @media(max-width:900px){.rc{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:1.6rem}.sd{width:min(440px,100%);gap:1rem}.sd .seal{--s:min(290px,76vw)}}
@@ -44,19 +46,19 @@
 <script>if('onpagereveal' in window&&sessionStorage.getItem('card')===location.pathname)document.getElementById('rc').classList.add('came');sessionStorage.removeItem('card');</script>
 <h1>{% if pending %}{% trans "ИДЕЯ АЛДЫҢЫЗ" %}{% elif idea.original_author_id == user.pk %}{% trans "СЕНІҢ ИДЕЯҢ" %}{% else %}{% trans "СЕНДЕГІ ИДЕЯ" %}{% endif %}</h1>
 <div class="sc" id="sc"><div class="tilt" id="tilt"><div class="turn" id="turn"><article class="icard fce" id="front"><i class="fr"></i><h2>{{ idea.title }}</h2><div class="sb" tabindex="0"><div class="tx" id="tx">{{ idea.content }}</div>
-{% if attachment %}<a class="af" href="/media/idea_attachments/{{ attachment }}">{% trans "Қосылған файлды жүктеу" %}</a>{% endif %}
+{% if files %}<div class="files">{% for f in files %}{% include 'spells/_file.html' %}{% endfor %}</div>{% endif %}
 </div></article>
 <div class="fce bk{% if idea.image %} pic{% endif %}" id="back" inert><i class="fr back"></i>{% if idea.image %}<img class="ph" src="{{ idea.image.url }}" alt="{% trans "Идея ассоциациясы" %}" draggable="false">{% else %}<img class="lg" src="{% static 'images/logo.png' %}" alt="" draggable="false">{% endif %}<i class="gl" id="gl"></i></div></div></div>
 <button type="button" class="flip" id="flip" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14.500-4M20 4v4h-4M20 13a8 8 0 0 1-14.500 4M4 20v-4h4"/></svg><span data-back="{% trans "Мәтінін көру" %}">{% trans "Артын көру" %}</span></button></div>
 <aside class="sd">
 <a class="seal-l" href="{% url 'idea_proof' idea.pk %}" title="{% trans "Куәлікті ашу" %}"><div class="seal" id="seal"></div></a>{{ seal|json_script:"seal-data" }}
-<div class="kw">{% include 'spells/_kind.html' with kind=idea.kind full=1 %}</div>
+<div class="kw">{% include 'spells/_kind.html' with kind=idea.kind full=1 %}{% include 'spells/_spells.html' %}</div>
 <div class="mt"><span>{% trans "Автор" %}: <b>{% if idea.is_anonymous or not idea.original_author %}{% trans "Анонимді" %}{% else %}{{ idea.author_label }}{% endif %}</b></span><span>№ <b>{{ idea.serial_number }}</b></span><span>{% trans "Күні" %}: <b>{{ idea.created_at|date:"d.m.Y H:i" }}</b></span><a href="{% url 'idea_board' idea.pk %}">{% trans "Нұсқа" %}: <b>{{ version_count }}</b>{% if open_count %} · {% trans "Ашық тармақ" %}: <b>{{ open_count }}</b>{% endif %}</a></div>
 {% if people|length > 1 %}<a class="sh" href="{% url 'idea_board' idea.pk %}#blame" title="{% trans "Кім жазды" %}"><i>{% for p in people %}<u class="b{{ p.c }}" style="width:{{ p.percent }}%"></u>{% endfor %}</i>{% for p in people|slice:":3" %}<span class="b{{ p.c }}">{{ p.name }} {{ p.percent }}%</span>{% endfor %}</a>{% endif %}
 <div class="acts">{% if pending %}<form method="post" data-fx="take" action="{% url 'accept_idea' idea.pk %}">{% csrf_token %}<button class="op ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7"/></svg><b>{% trans "ҚАБЫЛДАУ" %}</b><span>{% trans "Идея сенікі болады, бірақ өзгерте алмайсың" %}</span></button></form>
-<a href="{% url 'modify_idea' idea.pk %}" class="op"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4"/></svg><b>{% trans "ДАМЫТУ" %}</b><span>{% trans "Өз тармағыңды ашасың, авторы оны идеяға біріктіре алады" %}</span></a>
+{% if can_develop %}<a href="{% url 'modify_idea' idea.pk %}" class="op"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4"/></svg><b>{% trans "ДАМЫТУ" %}</b><span>{% trans "Өз тармағыңды ашасың, авторы оны идеяға біріктіре алады" %}</span></a>{% endif %}
 <form method="post" data-fx="drop" action="{% url 'reject_idea' idea.pk %}">{% csrf_token %}<button class="op"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></svg><b>{% trans "БАС ТАРТУ" %}</b><span>{% trans "Идея пулға қайтады, басқа карта таңдайсың" %}</span></button></form>
-{% else %}<a class="btn-gold" href="{% url 'exchange' %}">{% trans "ИДЕЯ АЛМАСУ" %}</a><div class="row"><a class="btn-line" href="{% url 'idea_board' idea.pk %}">{% trans "ТАРИХЫ" %}</a><button type="button" class="btn-line" id="dl">{% trans "QR ЖҮКТЕУ" %}</button></div>{% endif %}</div>
+{% else %}<a class="btn-gold" href="{% url 'exchange' %}">{% trans "ИДЕЯ АЛМАСУ" %}</a><div class="row"><a class="btn-line" href="{% url 'idea_journey' idea.pk %}">{% trans "ЖОЛЫН КӨРУ" %}</a><a class="btn-line" href="{% url 'idea_board' idea.pk %}">{% trans "ТАРИХЫ" %}</a><button type="button" class="btn-line" id="dl">{% trans "QR ЖҮКТЕУ" %}</button></div>{% endif %}</div>
 </aside>
 </main>
 {% endblock %}
@@ -99,17 +101,46 @@ document.addEventListener('DOMContentLoaded',function(){
   turn.addEventListener('pointerup',drop);turn.addEventListener('pointercancel',drop);turn.addEventListener('pointerleave',level);
   // Бірінші рет карта сәл бұрылып, арты бар екенін көрсетеді
   {% if idea.image %}if(!Fx.calm&&!sessionStorage.getItem('peek'))setTimeout(function(){if(n||drag)return;sessionStorage.setItem('peek',1);turn.animate([{transform:'none'},{transform:'rotateY(-24deg)'},{transform:'none'}],{duration:1300,easing:'cubic-bezier(.77,0,.175,1)'});},2600);{% endif %}
-  // Қабылдағанда карта «Менің идеяларым» белгісіне ұшып барады, бас тартқанда оралып жабылады
-  var sc=document.getElementById('sc'),go=false;
+  // Бас тартқанда карта жарылып, сынықтары порталға кетеді, сосын идея пулға қайтады
+  function shatter(){
+    var wait=n%2?80:760;if(!(n%2))show(n+1);flip.style.visibility='hidden';
+    return new Promise(function(done){setTimeout(function(){
+      var sc=document.getElementById('sc'),r=sc.getBoundingClientRect(),X=5,Y=7,P=[],lines='',cx=r.left+r.width/2,cy=r.top+r.height/2,size=Math.max(r.width,360)*1.25;
+      for(var j=0;j<=Y;j++)for(var i=0;i<=X;i++)P.push([(i+(i&&i<X?(Math.random()-.5)*.62:0))/X*100,(j+(j&&j<Y?(Math.random()-.5)*.62:0))/Y*100]);
+      function at(i,j){return P[j*(X+1)+i];}
+      for(j=0;j<=Y;j++)for(i=0;i<=X;i++){var p=at(i,j);if(i<X&&j&&j<Y)lines+='<path d="M'+p+'L'+at(i+1,j)+'"/>';if(j<Y&&i&&i<X)lines+='<path d="M'+p+'L'+at(i,j+1)+'"/>';}
+      var box=document.createElement('div');box.className='shards k-{{ idea.kind }}';box.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+      var svg='<svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#ffe08a" stroke-width="2" >'+lines.replace(/<path /g,'<path vector-effect="non-scaling-stroke" ')+'</svg>',face=document.getElementById('back').cloneNode(true),rings=['eye',''].map(function(k){var e=document.createElement('div');e.className='portal '+k;e.style.cssText='left:'+(cx-size/2)+'px;top:'+(cy-size/2)+'px;width:'+size+'px;height:'+size+'px';return e;});
+      face.removeAttribute('id');face.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});
+      var parts=[];
+      for(j=0;j<Y;j++)for(i=0;i<X;i++){
+        var q=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)],mx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,my=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4,d=document.createElement('div');
+        d.style.clipPath='polygon('+q.map(function(v){return v[0]+'% '+v[1]+'%';}).join(',')+')';d.style.transformOrigin=mx+'% '+my+'%';d.appendChild(face.cloneNode(true));box.appendChild(d);parts.push({e:d,x:mx/100-.5,y:my/100-.5});
+      }
+      box.insertAdjacentHTML('beforeend',svg);document.body.append(rings[0],rings[1],box);sc.style.visibility='hidden';
+      // 1. Жарықшақ ортадан шетіне жүреді
+      var glow=box.lastChild;[].forEach.call(glow.children,function(l){var bb=l.getAttribute('d').match(/[\d.]+/g),far=Math.hypot(bb[0]-50,bb[1]-50)/70;l.animate([{opacity:0},{opacity:1}],{duration:90,delay:far*380,fill:'both'});});
+      Fx.burst(cx,cy,40);
+      // 2. Портал ашылып, сынықтар алдымен шашырайды, сосын оралып ішіне түседі
+      rings.forEach(function(e,k){e.animate([{opacity:0,transform:'scale(.3) rotate(0)'},{opacity:1,transform:'scale(1.12) rotate('+(k?420:0)+'deg)',offset:.35},{opacity:1,transform:'scale(1) rotate('+(k?900:0)+'deg)',offset:.86},{opacity:0,transform:'scale(.05) rotate('+(k?1200:0)+'deg)'}],{duration:2300,delay:380,easing:'linear',fill:'both'});});
+      setTimeout(function(){glow.remove();Fx.burst(cx,cy,110);},560);
+      parts.forEach(function(s){
+        var w=r.width,h=r.height,k=1.1+Math.random()*.8,a=Math.atan2(s.y*h,s.x*w),R=Math.hypot(s.x*w,s.y*h),spin=(Math.random()-.5)*300,kf=[{transform:'none',easing:'cubic-bezier(.23,1,.32,1)'},{transform:'translate('+s.x*w*k+'px,'+s.y*h*k*.8+'px) translateZ('+(60+Math.random()*160)+'px) rotate3d('+Math.random()+','+Math.random()+',.3,'+spin+'deg)',offset:.4,easing:'linear'}],x0=s.x*w*(1+k),y0=s.y*h*(1+k*.8),A=Math.atan2(y0,x0),L=Math.hypot(x0,y0);
+        for(var t=1;t<=6;t++){var u=t/6,z=Math.pow(1-u,1.35)*L,g=A+u*u*4.6;kf.push({transform:'translate('+(Math.cos(g)*z-s.x*w)+'px,'+(Math.sin(g)*z-s.y*h)+'px) translateZ('+80*(1-u)+'px) rotate3d(.4,.6,.5,'+(spin+u*260)+'deg) scale('+(1-u*.93)+')',opacity:t===6?0:1,offset:.4+.6*u});}
+        s.e.animate(kf,{duration:1650+R*.5,delay:560,fill:'both'});
+      });
+      setTimeout(function(){Fx.burst(cx,cy,130);},2560);setTimeout(done,2900);
+    },wait);});
+  }
+  var go=false;
   document.querySelectorAll('form[data-fx]').forEach(function(f){f.addEventListener('submit',function(e){
     if(Fx.calm)return;
     e.preventDefault();if(go)return;go=true;
-    if(f.dataset.fx==='take'){
-      var a=sc.getBoundingClientRect(),b=document.querySelector('.tn-i').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
-      sc.style.setProperty('--tx',x-a.left-a.width/2+'px');sc.style.setProperty('--ty',y-a.top-a.height/2+'px');
-      setTimeout(function(){Fx.burst(x,y,34);},800);
-    }
-    sc.classList.add(f.dataset.fx);setTimeout(function(){f.submit();},f.dataset.fx==='take'?1150:600);
+    if(f.dataset.fx==='drop'){shatter().then(function(){f.submit();});return;}
+    // Қабылдағанда карта бетімен бұрылып, келесі бетке, идеяның жолы туралы фильмге, өзі ұшып өтеді
+    if(n%2)show(n+1);
+    var sc=document.getElementById('sc'),r=sc.getBoundingClientRect();sc.style.animation='none';sc.style.viewTransitionName='idea-card';
+    Fx.burst(r.left+r.width/2,r.top+r.height/2,90);setTimeout(function(){f.submit();},n%2||turn.className!=='turn'?900:650);
   });});
 });
 </script>{% endblock %}

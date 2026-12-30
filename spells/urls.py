@@ -21,6 +21,7 @@ urlpatterns = [
     path('idea/<uuid:pk>/history/', views.idea_history, name='idea_history'),
     path('idea/<uuid:pk>/branch/<uuid:branch_pk>/', views.merge_branch, name='merge_branch'),
     path('idea/<uuid:pk>/revert/<uuid:version_pk>/', views.revert_idea, name='revert_idea'),
+    path('idea/<uuid:pk>/journey/', views.idea_journey, name='idea_journey'),
     path('exchange/', views.exchange, name='exchange'),
     path('exchange/pick/<int:index>/', views.exchange_pick, name='exchange_pick'),
     path('exchange/history/', views.exchange_list, name='exchange_list'),

@@ -209,6 +209,59 @@ class FlowTests(TestCase):
         self.assertTrue(idea.content.endswith(' Жаңа ой.'))
         self.assertEqual(idea.branches.get().status, 'merged')
 
+    def test_refused_idea_does_not_come_back(self):
+        idea = self.give_and_pick()
+        self.client.post(reverse('reject_idea', args=[idea.pk]))
+        self.assertContains(self.client.get(reverse('exchange')), 'жаңа идея әзірге жоқ')
+
+    def test_boomerang(self):
+        pk = self.create(spell='boomerang').json()['id']
+        idea = Idea.objects.get(pk=pk)
+        self.assertEqual((idea.boomerang, idea.spells), (True, ['boomerang']))
+        self.client.force_login(self.berik)
+        self.client.post(reverse('create_idea'), {'title': 'Аялдама', 'content': OTHER}, **AJAX)
+        self.client.get(reverse('exchange'))
+        self.client.post(reverse('exchange_pick', args=[0]))
+        self.develop(idea, TEXT + ' Жаңа ой.')
+        idea.refresh_from_db()
+        self.assertEqual(idea.status, 'draft')            # алдымен авторына оралды
+        self.merge(idea)
+        idea.refresh_from_db()
+        self.assertEqual((idea.status, idea.boomerang_count), ('in_pool', 1))
+
+    def test_shield(self):
+        pk = self.create(spell='shield,boomerang').json()['id']
+        idea = Idea.objects.get(pk=pk)
+        self.assertEqual((idea.spells, idea.boomerang), (['shield'], False))
+        Exchange.objects.create(idea=idea, giver=self.aida, receiver=self.berik, status='pending')
+        self.client.force_login(self.berik)
+        self.develop(idea, TEXT + ' Жаңа ой.')
+        self.assertFalse(idea.branches.exists())
+        self.assertNotContains(self.client.get(reverse('receive_idea', args=[pk])), reverse('modify_idea', args=[pk]))
+
+    def test_fork_from_any_commit(self):
+        idea = self.give_and_pick()
+        self.develop(idea, TEXT + ' Бірінші.')
+        first = git.root(idea)
+        for _ in range(2):      # екі рет басылса да, бір-ақ тармақ
+            self.develop(idea, TEXT + ' Екінші.', fork='1', base=first.pk, branch_name='екінші-жол')
+        branch = idea.branches.get(name='екінші-жол')
+        self.assertEqual((branch.base, branch.owner, idea.branches.count()), (first, self.berik, 2))
+        stranger = User.objects.create_user('dana', password='kupia-soz-1')
+        self.client.force_login(stranger)
+        self.assertEqual(self.develop(idea, 'x', fork='1', base=first.pk).status_code, 404)
+
+    def test_journey_and_certificate(self):
+        idea = self.give_and_pick()
+        self.assertRedirects(self.client.post(reverse('accept_idea', args=[idea.pk])), reverse('idea_journey', args=[idea.pk]) + '?new=1')
+        self.assertContains(self.client.get(reverse('idea_journey', args=[idea.pk])), 'ИДЕЯ СЕНІКІ БОЛДЫ')
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('idea_journey', args=[idea.pk])).status_code, 302)
+        page = self.client.get(reverse('idea_proof', args=[idea.pk]) + '?v=0000000')
+        self.assertContains(page, 'ескі нұсқасынан алынған')
+        self.assertNotContains(page, 'кіреберіске')       # ашық куәлікте идеяның мәтіні жоқ
+        self.assertTrue(self.client.get(reverse('idea_proof_pdf', args=[idea.pk])).content.startswith(b'%PDF'))
+
     def test_merge3(self):
         base = 'Бірінші ой. Екінші ой. Үшінші ой.'
         both = git.merge3(base, base.replace('Бірінші', 'Алғашқы'), base.replace('Үшінші', 'Соңғы'))

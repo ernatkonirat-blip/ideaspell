@@ -1012,3 +1012,93 @@ msgstr "See the back"
 
 msgid "Мәтінін көру"
 msgstr "See the text"
+
+msgid "PDF ЖҮКТЕУ"
+msgstr "DOWNLOAD PDF"
+
+msgid "SHA-256 бақылау коды"
+msgstr "SHA-256 checksum"
+
+msgid "Автор саны"
+msgstr "Authors"
+
+msgid "Бумеранг"
+msgstr "Boomerang"
+
+msgid "Біреу дамытса, идея алдымен саған оралады. Қарап шыққан соң қайта ұшады."
+msgstr "If someone develops it, the idea comes back to you first. After your review it flies again."
+
+msgid "Бұл QR идеяның ескі нұсқасынан алынған. Содан бері идея дамыды, төменде қазіргі жолы."
+msgstr "This QR comes from an older version. The idea has grown since then; its current path is below."
+
+msgid "Бұл идеяда қалқан тұр: оны қабылдауға не бас тартуға ғана болады."
+msgstr "This idea is shielded: you can only accept or decline it."
+
+msgid "Бұл идеяны өзгертуге болмайды, тек қабылдауға."
+msgstr "This idea can’t be changed, only accepted."
+
+msgid "Бұл куәлік идеяның IdeaSpell платформасында көрсетілген уақытта жазылғанын растайды. Мемлекеттік тіркеу емес."
+msgstr "This certificate confirms that the idea was recorded on IdeaSpell at the stated time. It is not a state registration."
+
+msgid "Дамытылған идея алдымен авторына оралады."
+msgstr "Once developed, the idea returns to its author first."
+
+msgid "ЖАЛҒАСТЫРУ"
+msgstr "CONTINUE"
+
+msgid "ЖОЛЫН КӨРУ"
+msgstr "WATCH ITS PATH"
+
+msgid "ИДЕЯ ОСЫНДАЙ БОЛЫП ӨСТІ"
+msgstr "THIS IS HOW THE IDEA GREW"
+
+msgid "ИДЕЯ СЕНІКІ БОЛДЫ"
+msgstr "THE IDEA IS YOURS"
+
+msgid "ИДЕЯНЫҢ ЖОЛЫ"
+msgstr "THE PATH OF THE IDEA"
+
+msgid "Идея авторының куәлігі"
+msgstr "Certificate of the idea’s author"
+
+msgid "Идеяның жолы"
+msgstr "The path of the idea"
+
+msgid "Куәлік"
+msgstr "Certificate"
+
+msgid "МЕНІҢ ИДЕЯЛАРЫМ"
+msgstr "MY IDEAS"
+
+msgid "Мәтінің қорғалады: идеяны қабылдауға болады, өзгертуге болмайды."
+msgstr "Your text is protected: the idea can be accepted but not changed."
+
+msgid "ОСЫ ЖЕРДЕН ДАМЫТУ"
+msgstr "DEVELOP FROM HERE"
+
+msgid "СОҢЫНА ӨТУ"
+msgstr "SKIP TO THE END"
+
+msgid "Сөз"
+msgstr "Words"
+
+msgid "ТАРМАҚТАР"
+msgstr "BRANCHES"
+
+msgid "ҚАЙТА КӨРУ"
+msgstr "WATCH AGAIN"
+
+msgid "Қалқан"
+msgstr "Shield"
+
+msgid "Өзіңе оралды"
+msgstr "Back with you"
+
+msgid "Заклинаниелер"
+msgstr "Spells"
+
+msgid "Атың ешқайда көрсетілмейді."
+msgstr "Your name is not shown anywhere."
+
+msgid "Бас тартсаң, идея пулға қайтады, саған ол қайта түспейді."
+msgstr "If you decline, the idea returns to the pool and won’t come to you again."

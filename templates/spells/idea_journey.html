@@ -1,0 +1,98 @@
+{% extends 'base.html' %}{% load static i18n %}
+{% block title %}{% trans "Идеяның жолы" %}: {{ idea.title }} — IdeaSpell{% endblock %}
+{% block extra_css %}<link rel="expect" href="#card" blocking="render">{% endblock %}
+{% block content %}
+<style>
+/* Фильм: сол жақта карта, оң жағында коммит туралы, астында идеяның жолы өсіп отырады */
+:root{--card:clamp(330px,calc(100vh - 318px),600px)}
+.fl{position:relative;z-index:2;min-height:100vh;min-height:100dvh;overflow-x:clip;padding:calc(var(--nav) + 12px) 1.4rem 1rem;display:grid;grid-template-rows:auto 1fr auto;gap:.7rem;transition:background 1s}
+.fl>h1{text-align:center;font-size:var(--h1);font-weight:600;letter-spacing:.12em;color:#d4af37;text-shadow:0 0 30px rgba(212,175,55,.5)}
+.st{display:grid;grid-template-columns:calc(var(--card)*var(--ar)) minmax(300px,430px);justify-content:center;align-items:center;gap:1rem clamp(2rem,5vw,5rem)}
+.st .icard{view-transition-name:idea-card;box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 70px rgba(var(--k),.28);transition:box-shadow .7s}
+.st .icard h2{color:#f4cf67}.st .tx{font-size:18px;line-height:1.7}.st .icard .sb{scroll-behavior:smooth}
+.tx ins,.tx del{transition:none;animation:mark .7s cubic-bezier(.23,1,.32,1) backwards;animation-delay:.25s}@keyframes mark{from{background-color:rgba(255,240,190,.75);opacity:.1}}
+.tx.own span{color:rgb(var(--k));transition:color 1.4s;animation:word .6s cubic-bezier(.23,1,.32,1) backwards}.tx.own.calm span{color:inherit}@keyframes word{from{opacity:0;filter:blur(6px)}}
+.pn{position:relative;display:grid;min-height:300px;align-items:center}.pn>*{grid-area:1/1}
+.cm{display:flex;flex-direction:column;gap:.55rem;align-items:flex-start}
+.cm .n{font:600 1.02rem Cinzel,serif;letter-spacing:1px;color:rgba(235,220,180,.72);font-variant-numeric:tabular-nums}
+.cm .m{font-size:clamp(1.25rem,2vw,1.75rem);font-weight:600;line-height:1.3;color:rgb(var(--k));overflow-wrap:anywhere;text-wrap:balance}
+.cm .w{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;font:1.16rem 'Crimson Text',serif;color:rgba(240,228,196,.92)}.cm .w .ava{width:38px;height:38px;font-size:1.05rem}
+.cm .note{padding:.55rem .9rem;border:1px solid rgba(var(--k),.4);border-radius:10px;background:rgba(var(--k),.08);font:1.08rem/1.4 'Crimson Text',serif;color:rgba(240,228,196,.94)}.cm .note q{display:block;font-style:italic;color:rgb(var(--k))}
+.cm .files{margin-top:.2rem}.cm .files .file.big{width:auto}.cm .files .file.big img{max-height:min(24vh,230px)}
+.way{position:relative;height:clamp(104px,17vh,170px);margin:0 -1.4rem;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6% 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+.skip{position:absolute;right:1.4rem;top:calc(var(--nav) + 10px);z-index:3}.end .skip{display:none}
+.fi{display:flex;flex-direction:column;align-items:center;gap:clamp(.6rem,1.7vh,1.1rem);text-align:center;visibility:hidden}
+.fi .seal{--s:clamp(170px,27vh,240px)}
+.fi h2{font-size:clamp(1.35rem,2.2vw,1.9rem);font-weight:600;letter-spacing:.08em;color:#f4cf67;text-wrap:balance}
+.fi .kpi{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.4rem;font:1.16rem 'Crimson Text',serif;color:rgba(240,228,196,.9)}.fi .kpi b{color:#f4cf67;font-variant-numeric:tabular-nums}
+.fi .who{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1rem;font:1.08rem 'Crimson Text',serif}.fi .who span{color:rgb(var(--k))}
+.fi .bt{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.end .fi{visibility:visible}.end .cm{visibility:hidden}.end .fi>*{animation:rise .6s cubic-bezier(.23,1,.32,1) both}.end .fi>:nth-child(2){animation-delay:.12s}.end .fi>:nth-child(3){animation-delay:.2s}.end .fi>:nth-child(4){animation-delay:.28s}.end .fi>:nth-child(5){animation-delay:.36s}
+@media(max-width:900px){:root{--card:min(112vw,calc(100vh - 478px),520px)}.st{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start}.pn{min-height:0;width:100%;align-items:start}.fi,.end .cm{display:none}.end .fi{display:flex}.st .icard{margin-top:0}.cm .note+.note,.cm:has(.files) .note{display:none}.cm{align-items:center;text-align:center;gap:.35rem}.cm .w{justify-content:center}.cm .files{margin:0}.cm .files .file.big{width:auto}.cm .files .file.big img{max-height:84px;width:auto}.cm .files .file span{display:none}.st .tx{font-size:16px;line-height:1.55}.way{height:96px}.skip{right:.7rem}.fl>h1{padding-inline:0;margin-top:2.6rem}.end .icard{display:none}.end>h1{margin-top:0}}
+</style>
+<main class="fl" id="fl"><h1>{% trans "ИДЕЯНЫҢ ЖОЛЫ" %}</h1>
+<button type="button" class="btn-line skip" id="skip">{% trans "СОҢЫНА ӨТУ" %}</button>
+<div class="st"><article class="icard b0" id="card"><i class="fr"></i><h2>{{ idea.title }}</h2><div class="sb" id="sb" tabindex="0"><div class="tx" id="tx"></div></div></article>
+<div class="pn"><div class="cm b0" id="cm" role="status"></div>
+<section class="fi k-{{ idea.kind }}" id="fi"><div class="seal" id="seal"></div><h2>{% if mine %}{% trans "ИДЕЯ СЕНІКІ БОЛДЫ" %}{% else %}{% trans "ИДЕЯ ОСЫНДАЙ БОЛЫП ӨСТІ" %}{% endif %}</h2>
+<p class="kpi"><span>{% trans "Коммит" %}: <b id="k-c"></b></span><span>{% trans "Тармақ" %}: <b id="k-b"></b></span><span>{% trans "Автор саны" %}: <b>{{ people|length }}</b></span><span>{% trans "Сөз" %}: <b id="k-w"></b></span></p>
+<p class="who">{% for p in people|slice:":6" %}<span class="b{{ p.c }}">{{ p.name }} {{ p.percent }}%</span>{% endfor %}</p>
+<div class="bt">{% if mine %}<a class="btn-gold" href="{% url 'my_ideas' %}">{% trans "МЕНІҢ ИДЕЯЛАРЫМ" %}</a>{% elif pending %}<a class="btn-gold" href="{% url 'receive_idea' idea.pk %}">{% trans "ИДЕЯҒА ӨТУ" %}</a>{% else %}<a class="btn-gold" href="{% url 'idea_board' idea.pk %}">{% trans "ТАРМАҚТАР" %}</a>{% endif %}<a class="btn-line" href="{% url 'idea_proof' idea.pk %}">{% trans "КУӘЛІК" %}</a><button type="button" class="btn-line" id="again">{% trans "ҚАЙТА КӨРУ" %}</button></div></section></div></div>
+<div class="way" id="way"></div></main>
+{{ path|json_script:"path-data" }}{{ seal|json_script:"seal-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/diff.js' %}"></script><script src="{% static 'js/path.js' %}"></script><script>
+document.addEventListener('DOMContentLoaded',function(){
+  var $=function(i){return document.getElementById(i);},D=JSON.parse($('path-data').textContent),C=D.commits,N=C.length,esc=Diff.esc,fl=$('fl'),card=$('card'),tx=$('tx'),cm=$('cm'),way=IdeaPath.mini($('way'),D),by=way.plan.by,run=0,INK='cubic-bezier(.23,1,.32,1)';
+  // Коммит көп болса, әрқайсысы қысқарақ көрінеді: фильм жарты минуттан аспасын
+  var beat=Math.max(850,Math.min(3000,26000/N));
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  $('k-c').textContent=N;$('k-b').textContent=D.branches.length+1;$('k-w').textContent=(D.parts.map(function(p){return p.text;}).join('').match(/\S+/g)||[]).length;
+
+  function panel(c,i){
+    cm.className='cm b'+c.color;
+    var b=D.branches.find(function(b){return b.id===c.branch;});
+    cm.innerHTML='<span class="n">'+(i+1)+' / '+N+(b?' · '+esc(b.name):'')+'</span><div class="m">'+esc(c.message)+'</div><div class="w"><span class="ava">'+esc(c.letter)+'</span><span>'+esc(c.author)+'</span><span>'+c.date+'</span><span class="plus">+'+c.added+'</span><span class="minus">−'+c.removed+'</span></div>'+
+      c.notes.slice(0,2).map(function(n){return '<div class="note"><q>'+esc(n.quote)+'</q>'+esc(n.text)+'</div>';}).join('')+
+      (c.file?'<div class="files"><a class="file'+(c.picture?' big':'')+'" href="'+esc(c.file)+'" target="_blank" rel="noopener">'+(c.picture?'<img src="'+esc(c.file)+'" alt="">':'')+'<span>'+esc(c.file_name)+'</span></a></div>':'');
+    [].forEach.call(cm.children,function(e,k){e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:k*55,easing:INK,fill:'backwards'});});
+  }
+  function text(c){
+    card.className='icard b'+c.color;tx.className='tx';
+    var p=by[c.parent];
+    if(!p){tx.textContent=c.content;Fx.ink(tx,150);return;}
+    tx.className='tx diff';tx.innerHTML=Diff.html(p.content,c.content);
+    var sb=$('sb'),m=tx.querySelector('ins,del');sb.scrollTop=m?Math.max(0,m.offsetTop-sb.clientHeight*.35):0;
+    if(!Fx.calm)tx.animate([{opacity:.25,filter:'blur(3px)'},{opacity:1,filter:'none'}],{duration:380,easing:INK});
+  }
+  function finale(id){
+    if(id!==run)return;run++;id=run;
+    C.forEach(function(c){way.show(c,0);});way.fit(1100);
+    // Соңғы мәтін: әр сөз өз авторының түсімен жанып, сосын бір түске бірігеді
+    card.className='icard b0';tx.className='tx own';
+    tx.innerHTML=D.parts.map(function(p,i){return '<span class="b'+p.c+'" style="animation-delay:'+Math.min(900,i*90)+'ms">'+esc(p.text)+'</span>';}).join('');$('sb').scrollTop=0;
+    fl.classList.add('end');
+    setTimeout(function(){tx.classList.add('calm');},Fx.calm?0:2600);
+    if(!Fx.calm){var r=card.getBoundingClientRect();if(r.width){Fx.burst(r.left+r.width/2,r.top+r.height/2,120);card.animate([{transform:'none'},{transform:'scale(1.035)'},{transform:'none'}],{duration:900,easing:'cubic-bezier(.77,0,.175,1)'});}
+      C.slice(-24).forEach(function(c,i){setTimeout(function(){if(id!==run)return;var s=way.spot(c);if(s.x>0&&s.x<innerWidth)Fx.burst(s.x,s.y,10);},500+i*45);});}
+    Fx.seal($('seal'),JSON.parse($('seal-data').textContent),350).then(function(){if(id===run)Fx.fireworks();});
+  }
+  function play(){
+    var id=++run;fl.classList.remove('end');$('seal').className='seal';$('seal').innerHTML='';Fx.ring($('seal'),'');way.hide();way.look(C[0],0);
+    if(Fx.calm)return finale(id);
+    var chain=wait(350);
+    C.forEach(function(c,i){chain=chain.then(function(){
+      if(id!==run)return;
+      panel(c,i);text(c);way.look(c,Math.min(900,beat*.6));way.show(c,Math.min(800,beat*.5));
+      setTimeout(function(){if(id!==run)return;var s=way.spot(c);Fx.burst(s.x,s.y,c.kind==='merge'?46:16);
+        // Біріктіру: екі жол қосылған сәтте карта да жарқ етеді
+        if(c.kind==='merge')card.animate([{filter:'brightness(1.9)'},{filter:'none'}],{duration:700,easing:INK});},Math.min(800,beat*.5));
+      return wait(i?beat:Math.max(beat,2600));
+    });});
+    chain.then(function(){finale(id);});
+  }
+  $('skip').onclick=function(){finale(run);};$('again').onclick=play;
+  addEventListener('resize',function(){if(fl.classList.contains('end'))way.fit(0);});
+  document.fonts.ready.then(play);
+});
+</script>{% endblock %}

@@ -127,6 +127,8 @@ body{
 .sp-card:hover{background:rgba(127,119,221,.09);border-color:var(--p400);transform:translateY(-3px);}
 .sp-card.sel{border-color:var(--p400);background:rgba(127,119,221,.17);box-shadow:0 0 20px rgba(127,119,221,.3);}
 .sp-card.sel-gold{border-color:rgba(201,162,39,.6);background:rgba(201,162,39,.1);box-shadow:0 0 20px rgba(201,162,39,.25);}
+.sp-card.sel-boom{border-color:rgba(255,176,96,.7);background:rgba(255,176,96,.12);box-shadow:0 0 20px rgba(255,176,96,.28)}.sp-card.sel-shield{border-color:rgba(126,232,224,.7);background:rgba(126,232,224,.1);box-shadow:0 0 20px rgba(126,232,224,.28)}
+#castRow{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:60;display:flex;gap:.4rem;pointer-events:none}#castRow .kind{background:#0b0a22;animation:rise .5s both}#castRow .kind[hidden]{display:none}
 .sp-card-ico{font-size:1.8rem;display:block;margin-bottom:.4rem;}
 .sp-card-name{font-size:0.78rem;letter-spacing:2.5px;color:var(--txt2);display:block;margin-bottom:.2rem;}
 .sp-card:hover .sp-card-name,.sp-card.sel .sp-card-name{color:var(--txt);}
@@ -254,6 +256,7 @@ body{
 
     <div class="form-wrap">
       <div class="card-zone" id="cardZone">
+<div id="castRow"><span class="kind k-shadow" data-s="anonymous" hidden><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500Z"/></svg><b>{% trans "Көлеңке тұлға" %}</b></span><span class="kind k-boomerang" data-s="boomerang" hidden><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4c1 0 1.500 1.200.6 1.900C15 10 10 15 5.900 20.600 5.200 21.500 4 21 4 20Z"/></svg><b>{% trans "Бумеранг" %}</b></span><span class="kind k-shield" data-s="shield" hidden><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.500 6v6c0 4.500 3.200 7.700 7.500 9 4.300-1.300 7.500-4.500 7.500-9V6L12 3Z"/></svg><b>{% trans "Қалқан" %}</b></span></div>
         <div class="ptcl-wrap" id="ptclWrap"></div>
         <div class="card-scene">
           <div class="card-flipper" id="cardFlipper">
@@ -337,6 +340,7 @@ body{
         <span class="side-btn-sub" id="sealSub">{{ request.user.username }}</span>
       </button>
       </div>
+<script src="{% static 'js/spells.js' %}"></script>
 <!-- SPELL MODAL -->
 <div class="sp-overlay" id="spOverlay" onclick="closeModal()"></div>
       
@@ -354,6 +358,16 @@ body{
       <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z"/></svg></span>
       <span class="sp-card-name">{% trans "Көлеңке тұлға" %}</span>
       <span class="sp-card-desc">{% trans "Атың мәңгі жасырылады. Сен — елессің." %}</span>
+    </div>
+    <div class="sp-card" data-spell="boomerang" onclick="pickSpell(this,event)">
+      <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4c1 0 1.5 1.200.6 1.900C15 10 10 15 5.900 20.600 5.200 21.500 4 21 4 20Z"/><path d="M14 20c4-1 6-3 7-7"/></svg></span>
+      <span class="sp-card-name">{% trans "Бумеранг" %}</span>
+      <span class="sp-card-desc">{% trans "Біреу дамытса, идея алдымен саған оралады. Қарап шыққан соң қайта ұшады." %}</span>
+    </div>
+    <div class="sp-card" data-spell="shield" onclick="pickSpell(this,event)">
+      <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.500 6v6c0 4.500 3.200 7.700 7.500 9 4.300-1.300 7.500-4.500 7.500-9V6L12 3Z"/><path d="M12 8v8M8.500 12h7"/></svg></span>
+      <span class="sp-card-name">{% trans "Қалқан" %}</span>
+      <span class="sp-card-desc">{% trans "Мәтінің қорғалады: идеяны қабылдауға болады, өзгертуге болмайды." %}</span>
     </div>
     <div class="sp-card" data-spell="skip" data-color="gold" onclick="castSkipSpell(this,event)">
       <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg></span>
@@ -417,6 +431,8 @@ body{
 var SEL=[],toastT=null;
 var SM={
   anonymous:{label:'{% trans "Көлеңке тұлға" %}',sc:'sel',tc:'sp-shadow',ph:'{% trans "Атың көлеңкеге сіңді..." %}'},
+  boomerang:{label:'{% trans "Бумеранг" %}',sc:'sel-boom',tc:'',ph:''},
+  shield:{label:'{% trans "Қалқан" %}',sc:'sel-shield',tc:'',ph:''},
 };
 var fogContainer=null,fogWisps=[],fogRaf=null,fogParticles=[];
 
@@ -438,14 +454,18 @@ function pickSpell(card,e){
     SEL.splice(idx,1);card.className='sp-card';
     syncAll();showToast('{% trans "Алынды" %}: '+SM[spell].label);return;
   }
-  if(SEL.length>=1){showToast('{% trans "Бір ғана заклинание таңдауға болады" %}');return;}
+  // Қалқан мен бумеранг бірге жүрмейді: өзгермейтін идея дамымайды, демек оралмайды да
+  var foe={shield:'boomerang',boomerang:'shield'}[spell],fi=SEL.indexOf(foe);
+  if(foe&&fi>-1){SEL.splice(fi,1);document.querySelector('.sp-card[data-spell="'+foe+'"]').className='sp-card';}
   SEL.push(spell);card.className='sp-card '+SM[spell].sc;
   var rpl=document.createElement('div');rpl.className='card-rpl';
   rpl.style.left=(e.offsetX-2.5)+'px';rpl.style.top=(e.offsetY-2.5)+'px';
   card.appendChild(rpl);setTimeout(function(){rpl.remove();},650);
   fireParticles(e,card);
-  try{playMagicSound('anonymous');}catch(err){}
-  syncAll();showToast('{% trans "Салынды" %}: '+SM[spell].label);
+  try{playMagicSound(spell);}catch(err){}
+  closeModal();
+  Spells.cast(spell,document.getElementById('cardZone'),'{{ request.user.username|escapejs }}');
+  setTimeout(function(){syncAll();showToast('{% trans "Салынды" %}: '+SM[spell].label);},Fx.calm?0:1300);
 }
 function clearSpells(){
   SEL=[];document.querySelectorAll('.sp-card').forEach(function(c){c.className='sp-card';});
@@ -467,6 +487,8 @@ function syncAll(){
   if(_cnt)_cnt.textContent=SEL.length+'/2';
   var fab=document.getElementById('spellFab');
   if(fab){if(SEL.length)fab.classList.add('active');else fab.classList.remove('active');}
+  // Карта үстіндегі белгілер
+  document.querySelectorAll('#castRow .kind').forEach(function(k){k.hidden=SEL.indexOf(k.dataset.s)<0;});
   // FOG
   if(anon){showFog();}else{hideFog();}
 }
@@ -634,6 +656,11 @@ function playMagicSound(type){
         o.connect(og);og.connect(ctx.destination);o.start(t+i*.05);o.stop(t+1);
       });
     }
+    // Бумеранг айналып ұшады, қалқан шыңғырлап жабылады
+    (type==='boomerang'?[[220,440,0],[330,660,.45],[440,220,.9]]:type==='shield'?[[523,523,.75],[784,784,.85],[1046,1046,.95],[1568,1568,1.05]]:[]).forEach(function(n){
+      var o=ctx.createOscillator(),og=ctx.createGain(),a=t+n[2];o.type=type==='shield'?'triangle':'sine';o.frequency.setValueAtTime(n[0],a);o.frequency.linearRampToValueAtTime(n[1],a+.4);
+      og.gain.setValueAtTime(0,a);og.gain.linearRampToValueAtTime(.07,a+.05);og.gain.exponentialRampToValueAtTime(.001,a+.8);o.connect(og);og.connect(ctx.destination);o.start(a);o.stop(a+.85);
+    });
     if(type==='skip'){
       var bSz2=ctx.sampleRate*1.5,buf2=ctx.createBuffer(1,bSz2,ctx.sampleRate),d2=buf2.getChannelData(0);
       for(var i=0;i<bSz2;i++)d2[i]=(Math.random()*2-1)*Math.pow(1-i/bSz2,2);
@@ -817,7 +844,7 @@ function initDraw(){
   drawCtx.lineCap='round';drawCtx.lineJoin='round';
   function getXY(e){var rect=drawCanvas.getBoundingClientRect();var src=e.touches?e.touches[0]:e;return{x:(src.clientX-rect.left)*drawCanvas.width/rect.width,y:(src.clientY-rect.top)*drawCanvas.height/rect.height};}
   function onStart(e){e.preventDefault();drawing=true;var p=getXY(e);drawCtx.beginPath();drawCtx.moveTo(p.x,p.y);}
-  function onMove(e){e.preventDefault();if(!drawing)return;var p=getXY(e);drawCtx.strokeStyle=drawColor;drawCtx.lineWidth=2;drawCtx.lineTo(p.x,p.y);drawCtx.stroke();}
+  function onMove(e){e.preventDefault();if(!drawing)return;var p=getXY(e);drawCtx.strokeStyle=drawColor;drawCtx.lineWidth=6;drawCtx.lineCap=drawCtx.lineJoin='round';drawCtx.lineTo(p.x,p.y);drawCtx.stroke();}
   function onStop(){drawing=false;drawCtx.beginPath();}
   drawCanvas.addEventListener('mousedown',onStart);
   drawCanvas.addEventListener('mousemove',onMove);

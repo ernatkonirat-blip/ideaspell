@@ -207,7 +207,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
     <div class="hd-sub">{% if to_main %}{% trans "Бұл сенің идеяң: коммит бірден негізгі тармаққа түседі." %}{% elif branch %}{% trans "Өз тармағыңды жалғастырып жатырсың." %}{% else %}{% trans "Өзгерісің бөлек тармаққа жазылады. Авторы қарап, негізгі идеяға біріктіреді." %}{% endif %}</div>
   </div>
   <div class="flow"><span class="brn b0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 4-8 2.500-11.500 7.5"/></svg>{% if base_name %}{{ base_name }}{% else %}{% trans "негізгі" %}{% endif %} <span class="sha">{{ base.sha|slice:":7" }}</span></span><i></i><span class="brn {% if to_main %}b0{% else %}b1{% endif %}" id="flow-to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 4-8 2.500-11.500 7.5"/></svg><span>{% if to_main %}{% trans "негізгі" %}{% elif branch %}{{ branch.name }}{% else %}{{ user.username|lower }}{% endif %}</span></span></div>
-  {% if heads|length > 1 %}<div class="bases"><span>{% trans "Қай тармақтан бастайсың?" %}</span>{% for h in heads %}<a class="brn {% cycle 'b0' 'b1' 'b2' 'b3' 'b4' 'b5' 'b6' %}{% if h.commit == base %} on{% endif %}" href="?base={{ h.commit.pk }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 4-8 2.500-11.500 7.5"/></svg>{% if h.branch %}{{ h.branch.name }}{% else %}{% trans "негізгі" %}{% endif %}</a>{% endfor %}</div>{% endif %}
+  {% if heads|length > 1 %}<div class="bases"><span>{% trans "Қай тармақтан бастайсың?" %}</span>{% for h in heads %}<a class="brn {% cycle 'b0' 'b1' 'b2' 'b3' 'b4' 'b5' 'b6' %}{% if h.commit == base %} on{% endif %}" href="?base={{ h.commit.pk }}{% if fork %}&amp;fork=1{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 4-8 2.500-11.500 7.5"/></svg>{% if h.branch %}{{ h.branch.name }}{% else %}{% trans "негізгі" %}{% endif %}</a>{% endfor %}</div>{% endif %}
   <div class="legend">
     <div class="lg"><div class="ld" style="background:#ff8585;box-shadow:0 0 6px rgba(255,80,80,.5)"></div>{% trans "ӨШІРІЛГЕН" %}</div>
     <div class="lg"><div class="ld" style="background:#75ffaa;box-shadow:0 0 6px rgba(75,220,130,.5)"></div>{% trans "ЖАҢА ҚОСЫЛҒАН" %}</div>
@@ -229,7 +229,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
   <form method="POST" action="{% url 'modify_idea' idea.pk %}{% if branch %}?branch={{ branch.pk }}{% endif %}" id="mf" enctype="multipart/form-data">
     {% csrf_token %}
     <input type="hidden" name="base" value="{{ base.pk }}"/>
-    <input type="hidden" name="content" id="ch"/>
+    <input type="hidden" name="content" id="ch"/>{% if fork %}<input type="hidden" name="fork" value="1"/>{% endif %}
     <input type="hidden" name="is_anonymous" id="ha" value="0"/>
     <input type="hidden" name="comments_json" id="hc" value="[]"/>
     <div class="sep"></div>
@@ -267,7 +267,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 </div>
 
 {{ base.content|json_script:"orig-data" }}{{ draft|json_script:"draft-data" }}
-<script src="{% static 'js/diff.js' %}"></script>
+<script src="{% static 'js/diff.js' %}"></script><script src="{% static 'js/spells.js' %}"></script>
 <script>
 (function(){
 var fin=document.getElementById("fin"),fht=document.getElementById("fht"),fic=document.getElementById("fic"),fdr=document.getElementById("fdr");
@@ -373,6 +373,7 @@ window.castSpell=function(){
 
   // Заклинание белсендіру
   SPELLED=true;target();
+  Spells.cast('anonymous',document.querySelector('.dpanel'),'{{ request.user.username|escapejs }}');
   var btn=document.getElementById('spell-btn');
   btn.classList.add('btn-spell');
   document.getElementById('spell-bs').textContent='{% trans "белсенді" %}';

@@ -144,6 +144,15 @@ html{--nav:56px}
 ::view-transition-old(idea-card),::view-transition-new(idea-card){animation-duration:.75s;height:100%}
 
 /* Картаның артқы беті: авторының суреті, ал суреті жоқта логотип */
-.lg{position:absolute;inset:0;margin:auto;width:44%;filter:drop-shadow(0 0 18px rgba(244,207,103,.7))}
+.fc .lg,.fce .lg{position:absolute;inset:0;margin:auto;width:44%;filter:drop-shadow(0 0 18px rgba(244,207,103,.7))}
 /* Сурет толық көрінеді (contain), бос қалған жері картаның өз түсімен бірдей болғандықтан жиегі білінбейді */
 .pic .fr{background:#0d1629}.pic .ph{position:absolute;left:12%;top:8.6%;width:76%;height:81.8%;object-fit:contain}
+.k-boomerang{--k:255,176,96}.k-shield{--k:126,232,224}
+/* Идеяға қосылған файлдар: сурет болса, өзі көрінеді */
+.files{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+.file{display:inline-flex;align-items:center;gap:.6rem;max-width:100%;padding:.35rem .8rem .35rem .4rem;border:1px solid rgba(var(--k,244,207,103),.45);border-radius:10px;background:rgba(var(--k,244,207,103),.08);color:rgb(var(--k,244,207,103));font:600 1.02rem/1.2 'Crimson Text',serif;text-decoration:none;transition:background .25s,border-color .25s}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file svg{width:26px;height:26px;margin:4px;flex:none}.file img{width:52px;height:52px;flex:none;object-fit:cover;border-radius:7px}
+.file.big{flex-direction:column;align-items:stretch;padding:.4rem;width:100%}.file.big img{width:100%;height:auto;max-height:46vh;object-fit:contain;background:#0d1629}
+@media(hover:hover){.file:hover{background:rgba(var(--k,244,207,103),.17);border-color:rgb(var(--k,244,207,103))}}
+.zoomed{margin:auto;padding:0;border:0;background:none;max-width:94vw;max-height:92vh;cursor:zoom-out}.zoomed img{display:block;max-width:94vw;max-height:92vh;border-radius:12px;background:#0d1629;box-shadow:0 30px 90px rgba(0,0,0,.8);animation:zoomed .35s cubic-bezier(.23,1,.32,1)}.zoomed::backdrop{background:rgba(3,2,10,.86)}
+@keyframes zoomed{from{opacity:0;transform:scale(.95)}}
