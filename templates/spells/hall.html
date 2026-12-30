@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% load i18n %}
+{% block title %}{% trans "Даңқ залы" %} — IdeaSpell{% endblock %}
+{% block content %}<style>
+.hl{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:1rem}.hl .n{font:600 1.7rem Cinzel,serif;text-align:center;color:rgba(212,175,55,.65)}
+.hl.r1{border-color:rgba(244,207,103,.75);background:linear-gradient(100deg,rgba(120,82,8,.5),rgba(20,10,42,.8) 65%)}.hl.r1 .n{font-size:2.5rem;color:#ffd95e;text-shadow:0 0 22px rgba(255,215,0,.6)}.hl.r2 .n,.hl.r3 .n{color:#ecc95f;font-size:2rem}
+.rank{padding:.28rem .8rem;border-radius:20px;border:1px solid rgba(212,175,55,.35);font:600 .82rem Cinzel,serif;color:#e6c964;white-space:nowrap}.rank.legend{color:#1a0c02;background:linear-gradient(135deg,#c9a227,#ffe07a);border-color:transparent}.rank.popular{color:#d9bdff;border-color:rgba(168,110,255,.6)}
+@media(max-width:560px){.hl{grid-template-columns:40px 1fr;gap:.6rem}.rank{grid-column:2;justify-self:start}}
+</style><main class="wrap"><h1>{% trans "ДАҢҚ ЗАЛЫ" %}</h1><p class="lead">{% trans "Адамдар ең көп дамытқан және қабылдаған идеялар." %}</p>
+{% for x in ideas %}<div class="rowc hl r{{ forloop.counter }}" style="--i:{{ forloop.counter0 }}"><span class="n">{{ forloop.counter }}</span><div><b>{{ x.title }}</b><p>{{ x.author_label }}</p><small>{% trans "Дамытылды" %}: {{ x.development_count }} · {% trans "Қабылданды" %}: {{ x.exchange_count }}</small></div>
+{% if x.score >= 10 %}<span class="rank legend">{% trans "Аңыз" %}</span>{% elif x.score >= 4 %}<span class="rank popular">{% trans "Танымал" %}</span>{% else %}<span class="rank">{% trans "Жаңа" %}</span>{% endif %}</div>
+{% empty %}<div class="void"><p>{% trans "Зал әзірге бос. Бірінші болып идеяң дамытылса, осында сенің атың тұрады." %}</p><a class="btn-gold" href="{% url 'create_idea' %}">{% trans "ИДЕЯ ЖАЗУ" %}</a></div>{% endfor %}
+</main>{% endblock %}

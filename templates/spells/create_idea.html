@@ -1,12 +1,13 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}{% get_current_language as CL %}
+{% block title %}{% trans "Идея жазу" %} — IdeaSpell{% endblock %}
 {% block content %}
 {% load static %}
 <a href="{% url 'main' %}" id="backBtn"
-  style="position:fixed;top:14px;left:14px;display:flex;align-items:center;gap:8px;text-decoration:none;padding:10px 22px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;transition:all 0.2s;z-index:9999;box-shadow:0 4px 20px rgba(212,175,55,0.4);cursor:pointer;"
+  style="position:fixed;top:82px;left:20px;display:flex;align-items:center;gap:8px;text-decoration:none;padding:10px 22px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;transition:all 0.2s;z-index:400;box-shadow:0 4px 20px rgba(212,175,55,0.4);cursor:pointer;"
   onmouseenter="this.style.borderColor='rgba(212,175,55,0.9)';this.style.boxShadow='0 0 15px rgba(212,175,55,0.3)';"
   onmouseleave="this.style.borderColor='rgba(212,175,55,0.5)';this.style.boxShadow='none';">
   <span style="color:#0a0618;font-size:1rem;">&#8592;</span>
-  <span style="font-family:Cinzel,serif;font-size:0.75rem;letter-spacing:4px;color:#0a0618;font-weight:800;">АРТҚА</span>
+  <span style="font-family:Cinzel,serif;font-size:0.83rem;letter-spacing:4px;color:#0a0618;font-weight:800;">{% trans "АРТҚА" %}</span>
 </a>
 <style>
 @keyframes idCounterIn{from{opacity:0}to{opacity:1}}
@@ -17,7 +18,7 @@
 :root{
   --gold:#c9a227;--gd:rgba(201,162,39,.28);
   --p400:#7F77DD;--p200:#AFA9EC;--p600:#534AB7;
-  --txt:rgba(255,255,255,.88);--txt2:rgba(255,255,255,.42);--txt3:rgba(255,255,255,.15);
+  --txt:rgba(255,255,255,.88);--txt2:rgba(255,255,255,.78);--txt3:rgba(255,255,255,.6);
   --bdr:rgba(255,255,255,.07);
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -31,10 +32,10 @@ body{
 }
 .page{min-height:100vh;padding:80px 3vw 0;display:flex;flex-direction:column;position:relative;z-index:5;}
 .hd{text-align:center;padding:1rem 0 .8rem;position:relative;z-index:10;}
-.hd-title{font-size:2.5rem;letter-spacing:12px;color:var(--gold);animation:htitle 4s ease-in-out infinite;}
-.hd-sub{font-size:.55rem;letter-spacing:5px;color:rgba(201,162,39,.3);margin-top:.3rem;}
+.hd-title{font-weight:600;font-size:2.4rem;letter-spacing:10px;color:var(--gold);animation:htitle 4s ease-in-out infinite;}
+.hd-sub{font-size:0.80rem;letter-spacing:5px;color:rgba(201,162,39,.66);margin-top:.3rem;}
 @keyframes htitle{0%,100%{text-shadow:0 0 25px rgba(201,162,39,.38);}50%{text-shadow:0 0 60px rgba(201,162,39,.72);}}
-.alert{padding:.55rem 1rem;border-radius:8px;margin-bottom:.7rem;font-size:.36rem;letter-spacing:2.5px;max-width:1180px;margin-left:auto;margin-right:auto;}
+.alert{padding:.55rem 1rem;border-radius:8px;margin-bottom:.7rem;font-size:0.78rem;letter-spacing:2.5px;max-width:1180px;margin-left:auto;margin-right:auto;}
 .alert-err{background:rgba(255,60,60,.08);border:1px solid rgba(255,60,60,.2);color:#fca5a5;}
 .alert-ok{background:rgba(60,200,100,.07);border:1px solid rgba(60,200,100,.18);color:#86efac;}
 .form-wrap{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:.7rem;padding-bottom:1rem;flex:1;}
@@ -54,7 +55,7 @@ body{
 /* TITLE OVERLAY */
 .card-title-overlay{position:absolute;top:10%;left:12%;right:12%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:.3rem;}
 .card-title-inp{width:80%;padding:.45rem .8rem;background:transparent;border:none;color:rgba(240,220,160,.9);font-family:'Cinzel',serif;font-size:1.1rem;letter-spacing:3px;outline:none;transition:all .25s;text-align:center;caret-color:rgba(240,200,100,.9);}
-.card-title-inp::placeholder{color:rgba(200,175,100,.25);font-size:.75rem;}
+.card-title-inp::placeholder{color:rgba(200,175,100,.66);font-size:0.83rem;}
 
 /* TEXTAREA */
 .idea-ta{
@@ -67,12 +68,12 @@ body{
   caret-color:rgba(240,200,100,.9);
   transition:color .3s;
 }
-.idea-ta::placeholder{color:rgba(200,180,100,.3);font-size:19px;font-style:italic;}
+.idea-ta::placeholder{color:rgba(200,180,100,.66);font-size:19px;font-style:italic;}
 .idea-ta.sp-shadow{color:rgba(180,150,255,.7)!important;}
 .idea-ta::-webkit-scrollbar{width:5px;}
 .idea-ta::-webkit-scrollbar-track{background:rgba(201,162,39,.05);border-radius:10px;}
 .idea-ta::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(201,162,39,.7),rgba(127,119,221,.7),rgba(201,162,39,.7));border-radius:10px;}
-.ctr{font-size:.25rem;letter-spacing:2.5px;color:var(--txt3);text-align:right;margin-top:.3rem;}
+.ctr{font-size:0.78rem;letter-spacing:2.5px;color:var(--txt3);text-align:right;margin-top:.3rem;}
 
 /* CARD BACK */
 .card-back{transform:rotateY(180deg);position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;}
@@ -83,33 +84,33 @@ body{
 .cb-draw-tools{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-shrink:0;padding:.3rem 0;}
 .cb-color-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);cursor:pointer;transition:transform .15s;flex-shrink:0;}
 .cb-color-dot:hover,.cb-color-dot.active{transform:scale(1.3);border-color:rgba(255,255,255,.7);}
-.cb-tool-btn{font-family:'Cinzel',serif;font-size:.22rem;letter-spacing:1px;padding:.12rem .4rem;border-radius:4px;border:1px solid rgba(201,162,39,.3);background:rgba(0,0,0,.5);color:rgba(201,162,39,.6);cursor:pointer;transition:all .2s;}
+.cb-tool-btn{font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:1px;padding:.12rem .4rem;border-radius:4px;border:1px solid rgba(201,162,39,.3);background:rgba(0,0,0,.5);color:rgba(201,162,39,.66);cursor:pointer;transition:all .2s;}
 .cb-tool-btn:hover{border-color:rgba(201,162,39,.7);color:#ffd700;}
-.cb-desc{font-family:'Crimson Text',serif;font-size:16px;color:rgba(255,255,255,.5);text-align:center;font-style:italic;}
+.cb-desc{font-family:'Crimson Text',serif;font-size:16px;color:rgba(255,255,255,.66);text-align:center;font-style:italic;}
 .cb-tags{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;}
-.cb-tag{font-size:.22rem;letter-spacing:1.5px;padding:.12rem .45rem;border-radius:20px;background:rgba(127,119,221,.14);border:1px solid rgba(127,119,221,.28);color:var(--p200);}
-.cb-btn{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.8rem;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:linear-gradient(135deg,rgba(201,162,39,.14),rgba(107,33,168,.08));color:#ffd700;font-family:'Cinzel',serif;font-size:.4rem;letter-spacing:3px;cursor:pointer;transition:all .3s;}
+.cb-tag{font-size:0.78rem;letter-spacing:1.5px;padding:.12rem .45rem;border-radius:20px;background:rgba(127,119,221,.14);border:1px solid rgba(127,119,221,.28);color:var(--p200);}
+.cb-btn{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.8rem;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:linear-gradient(135deg,rgba(201,162,39,.14),rgba(107,33,168,.08));color:#ffd700;font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:3px;cursor:pointer;transition:all .3s;}
 .cb-btn:hover{box-shadow:0 0 28px rgba(201,162,39,.3);transform:translateY(-2px);}
 
 /* SIDE BUTTONS */
 .side-left{position:fixed;left:calc(50% - min(37.5vw,480px) - 155px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:1.2rem;z-index:10;}
 .side-right{position:fixed;right:calc(50% - min(37.5vw,480px) - 155px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:1.2rem;z-index:10;}
-.side-btn{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;text-align:center;text-decoration:none;border:1px solid;}
+.side-btn{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:0.81rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;text-align:center;text-decoration:none;border:1px solid;}
 .side-btn-ico{font-size:1.6rem;line-height:1;transition:transform .3s;}
 .side-btn:hover .side-btn-ico{transform:scale(1.15);}
-.side-btn-sub{font-size:.28rem;letter-spacing:1px;opacity:.35;}
+.side-btn-sub{font-size:0.78rem;letter-spacing:1px;opacity:.35;}
 .side-btn-gold{border-color:rgba(201,162,39,.5);background:linear-gradient(135deg,rgba(201,162,39,.15),rgba(107,33,168,.1));color:#ffd700;}
 .side-btn-gold:hover{box-shadow:0 0 30px rgba(201,162,39,.4);transform:translateY(-3px) scale(1.03);border-color:rgba(201,162,39,.8);}
 .side-btn-purple{border-color:rgba(127,119,221,.35);background:rgba(127,119,221,.1);color:var(--p200);}
 .side-btn-purple:hover{border-color:var(--p400);background:rgba(127,119,221,.18);box-shadow:0 0 25px rgba(127,119,221,.35);transform:translateY(-3px) scale(1.03);}
 .side-btn-purple.active{border-color:var(--p400);box-shadow:0 0 20px rgba(127,119,221,.4);animation:pulse-p 2s ease-in-out infinite;}
 @keyframes pulse-p{0%,100%{box-shadow:0 0 20px rgba(127,119,221,.35);}50%{box-shadow:0 0 35px rgba(127,119,221,.6);}}
-.side-btn-ghost{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025);color:rgba(255,255,255,.35);}
+.side-btn-ghost{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025);color:rgba(255,255,255,.66);}
 .side-btn-ghost:hover{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.65);transform:translateY(-3px);}
-.side-file-lbl{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;border:1px solid rgba(201,162,39,.2);background:rgba(201,162,39,.05);color:rgba(201,162,39,.55);text-align:center;}
+.side-file-lbl{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:0.81rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;border:1px solid rgba(201,162,39,.2);background:rgba(201,162,39,.05);color:rgba(201,162,39,.66);text-align:center;}
 .side-file-lbl:hover{border-color:rgba(201,162,39,.5);color:#ffd700;box-shadow:0 0 20px rgba(201,162,39,.2);transform:translateY(-3px);}
-.side-file-name{font-size:.28rem;color:rgba(80,200,130,.8);text-align:center;max-width:130px;word-break:break-all;margin-top:.2rem;}
-.sfab-cnt{font-size:.3rem;background:rgba(127,119,221,.25);border:1px solid rgba(127,119,221,.4);padding:.1rem .45rem;border-radius:20px;color:var(--p200);}
+.side-file-name{font-size:0.78rem;color:rgba(80,200,130,.8);text-align:center;max-width:130px;word-break:break-all;margin-top:.2rem;}
+.sfab-cnt{font-size:0.78rem;background:rgba(127,119,221,.25);border:1px solid rgba(127,119,221,.4);padding:.1rem .45rem;border-radius:20px;color:var(--p200);}
 
 /* SPELL MODAL */
 .sp-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(4,8,20,.6);backdrop-filter:blur(5px);}
@@ -117,10 +118,10 @@ body{
 .sp-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(540px,90vw);background:rgba(6,10,24,.93);border:1px solid rgba(127,119,221,.24);border-radius:18px;padding:1.4rem 1.5rem;z-index:201;display:none;animation:min .28s cubic-bezier(.34,1.56,.64,1);}
 @keyframes min{from{opacity:0;transform:translate(-50%,-52%) scale(.95);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 .sm-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;}
-.sm-title{font-size:.34rem;letter-spacing:3px;color:var(--p200);}
+.sm-title{font-size:0.78rem;letter-spacing:3px;color:var(--p200);}
 .sm-acts{display:flex;gap:.45rem;align-items:center;}
-.sm-clr{background:none;border:none;color:rgba(255,255,255,.2);font-size:.25rem;cursor:pointer;font-family:'Cinzel',serif;padding:.1rem .28rem;}
-.sm-clr:hover{color:rgba(255,255,255,.5);}
+.sm-clr{background:none;border:none;color:rgba(255,255,255,.66);font-size:0.78rem;cursor:pointer;font-family:'Cinzel',serif;padding:.1rem .28rem;}
+.sm-clr:hover{color:rgba(255,255,255,.66);}
 .sm-close{background:none;border:1px solid var(--bdr);color:var(--txt2);font-size:.8rem;cursor:pointer;padding:.14rem .44rem;border-radius:6px;font-family:'Cinzel',serif;}
 .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem;}
 .sp-card{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:16px;padding:1rem .9rem;cursor:pointer;transition:all .3s;text-align:center;position:relative;overflow:hidden;}
@@ -128,9 +129,9 @@ body{
 .sp-card.sel{border-color:var(--p400);background:rgba(127,119,221,.17);box-shadow:0 0 20px rgba(127,119,221,.3);}
 .sp-card.sel-gold{border-color:rgba(201,162,39,.6);background:rgba(201,162,39,.1);box-shadow:0 0 20px rgba(201,162,39,.25);}
 .sp-card-ico{font-size:1.8rem;display:block;margin-bottom:.4rem;}
-.sp-card-name{font-size:.32rem;letter-spacing:2.5px;color:var(--txt2);display:block;margin-bottom:.2rem;}
+.sp-card-name{font-size:0.78rem;letter-spacing:2.5px;color:var(--txt2);display:block;margin-bottom:.2rem;}
 .sp-card:hover .sp-card-name,.sp-card.sel .sp-card-name{color:var(--txt);}
-.sp-card-desc{font-size:.24rem;color:var(--txt3);line-height:1.55;}
+.sp-card-desc{font-size:0.78rem;color:var(--txt3);line-height:1.55;}
 .card-rpl{position:absolute;border-radius:50%;width:5px;height:5px;background:rgba(127,119,221,.5);transform:scale(0);animation:crpl .55s ease-out forwards;pointer-events:none;}
 @keyframes crpl{to{transform:scale(28);opacity:0;}}
 
@@ -170,9 +171,9 @@ body{
 .ref-img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid rgba(120,90,255,.45);}
 .ref-ico{font-size:2.2rem;line-height:1;}
 .ref-info{flex:1;overflow:hidden;}
-.ref-name{font-size:.32rem;letter-spacing:1px;color:rgba(210,190,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
-.ref-label{font-size:.23rem;letter-spacing:2.5px;color:rgba(130,100,255,.75);margin-top:.25rem;}
-.ref-del{background:none;border:none;color:rgba(200,180,255,.35);cursor:pointer;font-size:.75rem;padding:.1rem .3rem;line-height:1;transition:color .2s;}
+.ref-name{font-size:0.78rem;letter-spacing:1px;color:rgba(210,190,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.ref-label{font-size:0.78rem;letter-spacing:2.5px;color:rgba(130,100,255,.75);margin-top:.25rem;}
+.ref-del{background:none;border:none;color:rgba(200,180,255,.66);cursor:pointer;font-size:0.83rem;padding:.1rem .3rem;line-height:1;transition:color .2s;}
 .ref-del:hover{color:rgba(255,90,90,.8);}
 .idea-ta.ref-active{box-shadow:0 0 18px rgba(100,80,255,.45),inset 0 0 12px rgba(80,60,200,.12)!important;}
 
@@ -226,9 +227,10 @@ body{
     100% { background-position: 200% center; }
 }
 @media(max-width:700px){
-.page{padding-top:118px!important}
+.card-title-inp{width:100%!important;letter-spacing:0!important;padding:.4rem 0!important}.card-title-inp::placeholder{letter-spacing:0}
+.page{padding-top:122px!important}
 .hd-title{font-size:1.25rem!important;letter-spacing:4px!important}
-#backBtn{padding:8px 14px!important;letter-spacing:2px!important;left:10px!important;top:10px!important}
+#backBtn{padding:8px 14px!important;letter-spacing:2px!important;left:10px!important;top:72px!important}
 .emoji-panel-outer{width:min(300px,92vw);max-height:80vh;overflow:auto}
 #id-check-modal>div{max-width:94vw}
 }
@@ -241,13 +243,9 @@ body{
 
 <div class="page">
   <div class="hd">
-    <div class="hd-title" id="hd-title">ИДЕЯНЫ ЖАЗ</div>
-    <div class="hd-sub" id="hd-sub">ЖАҢА ИДЕЯ ТІРКЕУ</div>
+    <div class="hd-title" id="hd-title">{% trans "ИДЕЯНЫ ЖАЗ" %}</div>
+    <div class="hd-sub" id="hd-sub">{% trans "ЖАҢА ИДЕЯ ТІРКЕУ" %}</div>
   </div>
-
-  {% if messages %}{% for msg in messages %}
-    <div class="alert {% if msg.tags == 'error' %}alert-err{% else %}alert-ok{% endif %}">{{ msg }}</div>
-  {% endfor %}{% endif %}
 
   <form method="POST" action="{% url 'create_idea' %}" id="cf" enctype="multipart/form-data" style="display:contents;">
     {% csrf_token %}
@@ -263,14 +261,14 @@ body{
 
             <!-- FRONT -->
             <div class="card-face card-front" id="cardFront">
-              <img class="scroll-img" src="{% static 'images/scroll_bg.png' %}" alt="">
+              <img class="scroll-img" src="{% static 'images/scroll_bg.webp' %}" alt="">
               <div class="card-title-overlay">
                 <input type="text" name="title" class="card-title-inp"
                   placeholder="Идея атауын енгізіңіз..."
                   maxlength="200" id="t-inp" value="{{ title|default:'' }}"/>
               </div>
               <textarea class="idea-ta" name="content" id="c-inp"
-                placeholder="Напишите свою идею..."
+                placeholder="Идеяңызды жазыңыз..."
                 maxlength="5000"
                 oninput="updateCtr(this)">{{ content|default:'' }}</textarea>
             </div>
@@ -321,7 +319,7 @@ body{
           style="display:none;margin-bottom:8px;padding:14px 20px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;"
           onmouseenter="this.style.background='linear-gradient(135deg,#7c5af0,#9b7ff5,#b8a0ff)';this.style.boxShadow='0 4px 30px rgba(124,90,240,0.7)';"
           onmouseleave="this.style.background='linear-gradient(135deg,#c9a227,#d4af37,#f0cc55)';this.style.boxShadow='0 4px 20px rgba(212,175,55,0.4)';">
-          <span style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:4px;color:#0a0618;display:block;"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg> ЭМОДЗИ</span>
+          <span style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:4px;color:#0a0618;display:block;"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg> {% trans "ЭМОДЗИ" %}</span>
         </button>
         <button type="button" id="checkBtn" onclick="runCheck(event)"
           style="margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;">
@@ -346,27 +344,27 @@ body{
 
 <div class="sp-modal" id="spModal">
   <div class="sm-hdr">
-    <span class="sm-title">&#9920; ЗАКЛИНАНИЕ ТАҢДА</span>
+    <span class="sm-title">{% trans "ЗАКЛИНАНИЕ ТАҢДА" %}</span>
     <div class="sm-acts">
-      <button type="button" class="sm-clr" onclick="clearSpells()">&#10005; тазалау</button>
+      <button type="button" class="sm-clr" onclick="clearSpells()">{% trans "тазалау" %}</button>
       <button type="button" class="sm-close" onclick="closeModal()">&#10005;</button>
     </div>
   </div>
   <div class="sp-grid">
     <div class="sp-card" data-spell="anonymous" data-color="purple" onclick="pickSpell(this,event)">
       <span class="sp-card-ico">&#9920;</span>
-      <span class="sp-card-name">Теневая личность</span>
-      <span class="sp-card-desc">Имя скрыто навсегда. Ты — призрак.</span>
+      <span class="sp-card-name">{% trans "Көлеңке тұлға" %}</span>
+      <span class="sp-card-desc">{% trans "Атың мәңгі жасырылады. Сен — елессің." %}</span>
     </div>
     <div class="sp-card" data-spell="skip" data-color="gold" onclick="castSkipSpell(this,event)">
       <span class="sp-card-ico">&#9670;</span>
-      <span class="sp-card-name">Пропуск мысли</span>
-      <span class="sp-card-desc">Отпустить идею в пустоту.</span>
+      <span class="sp-card-name">{% trans "Ойды жіберу" %}</span>
+      <span class="sp-card-desc">{% trans "Жазбай-ақ өткізіп жіберу." %}</span>
     </div>
     <div class="sp-card" data-spell="reference" data-color="blue" onclick="castReferenceSpell(this,event)">
       <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.700 1.700"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700"/></svg></span>
       <span class="sp-card-name">Reference Spell</span>
-      <span class="sp-card-desc">Привязать файл или образ к идее.</span>
+      <span class="sp-card-desc">{% trans "Идеяға файл немесе сурет байлау." %}</span>
     </div>
   </div>
 </div>
@@ -376,15 +374,15 @@ body{
 <!-- REFERENCE SPELL PREVIEW -->
 <div class="ref-preview" id="refPreview" title="Bound to this idea">
   <div id="refFilesGrid" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-start;"></div>
-  <button type="button" class="ref-del" onclick="removeReference()" title="Жою" style="align-self:flex-start;margin-left:.4rem;">&#10005;</button>
+  <button type="button" class="ref-del" onclick="removeReference()" title="{% trans "Жою" %}" style="align-self:flex-start;margin-left:.4rem;">&#10005;</button>
 </div>
 <input type="file" id="refFileInput" name="attachment" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.txt" style="display:none" onchange="onRefFileSelected(this)">
 
 <script>
 (function(){
-  var lang=(document.cookie.match(/django_language=([^;]+)/)||['','kk'])[1];
+  var lang='{{ CL }}';
   var T={
-    kk:{M_CHECKING:'Тексерілуде...',PH_CONTENT:'Идеяңызды жазыңыз...',PH_TITLE:'Идея атауын енгізіңіз...',DONE:'ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!',SHARE:'ИДЕЯ АЛМАСУ',SAVE_ERR:'Сақталмады, қайта көріңіз',AND:' ЖӘНЕ ',ERR_EMPTY:' ЖАЗЫЛМАҒАН — ',ERR_FILL1:' ЖАЗЫҢЫЗ!',ERR_FILLN:'ТОЛТЫРЫҢЫЗ!',PAGE_TITLE:'ИДЕЯНЫ ЖАЗ',PAGE_SUB:'ЖАҢА ИДЕЯ ТІРКЕУ',C_FIELDS:'Барлық өрістер толтырылған',C_20:'Кемінде 50 таңба',C_20_TITLE:'✦ ТАҢБАЛАР САНЫ ✦',C_SYM:'Артық таңбалар жоқ',ERR_SYM:'ҚАТЕ СИМВОЛ',ERR_DEL:'ӨШІРУ КЕРЕК',C_LANG:'Мәтін бір тілде жазылған',C_WORDS:'Сөздер дұрыс жазылған',C_WORDS_CHECKING:'Сөздердің дұрыстығы тексерілуде…',C_WORDS_ERR:'Қайталанған әріп',ASSOC_TITLE:'ИДЕЯ АССОЦИАЦИЯСЫН САЛ',ASSOC_SUB:'ИДЕЯНЫ СУРЕТПЕН БАЙЛА',BTN_CHECK:'ТЕКСЕРУ',BTN_ZAKL:'ЗАКЛИНАНИЯ',BTN_BACK:'АРТҚА',BTN_FINISH:'АЯҚТАУ',LANG_MIXED_SHORT:'Аралас тіл анықталды',LANG_CHECKING:'Тіл тексерілуде...',LANG_OK:'Тіл дұрыс анықталды',LANG_MIXED:'Мәтін аралас тілде жазылған!',LANG_UNK:'БЕЛГІСІЗ',LANG_EN:'АҒЫЛШЫНША',LANG_RU:'ОРЫСША',LANG_KK:'ҚАЗАҚША',M_PASSED:'Тексеру сәтті өтті',M_FAILED:'Қателер табылды',S_OK:'ӨТТІ',S_ERR:'ҚАТЕ',BTN_SUBMIT:'Жіберу',BTN_CLOSE:'Жабу',CHIP:'Өрістер тексерілуде...',F_TITLE:'ТАҚЫРЫП',F_CONTENT:'МАЗМҰН'},
+    kk:{M_CHECKING:'Тексерілуде...',PH_CONTENT:'Идеяңызды жазыңыз...',PH_TITLE:'Идея атауын енгізіңіз...',DONE:'ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!',SHARE:'ИДЕЯ АЛМАСУ',SAVE_ERR:'Сақталмады, қайта көріңіз',AND:' ЖӘНЕ ',ERR_EMPTY:' ЖАЗЫЛМАҒАН — ',ERR_FILL1:' ЖАЗЫҢЫЗ!',ERR_FILLN:'ТОЛТЫРЫҢЫЗ!',PAGE_TITLE:'{% trans "ИДЕЯНЫ ЖАЗ" %}',PAGE_SUB:'{% trans "ЖАҢА ИДЕЯ ТІРКЕУ" %}',C_FIELDS:'Барлық өрістер толтырылған',C_20:'Кемінде 50 таңба',C_20_TITLE:'✦ ТАҢБАЛАР САНЫ ✦',C_SYM:'Артық таңбалар жоқ',ERR_SYM:'ҚАТЕ СИМВОЛ',ERR_DEL:'ӨШІРУ КЕРЕК',C_LANG:'Мәтін бір тілде жазылған',C_WORDS:'Сөздер дұрыс жазылған',C_WORDS_CHECKING:'Сөздердің дұрыстығы тексерілуде…',C_WORDS_ERR:'Қайталанған әріп',ASSOC_TITLE:'ИДЕЯ АССОЦИАЦИЯСЫН САЛ',ASSOC_SUB:'ИДЕЯНЫ СУРЕТПЕН БАЙЛА',BTN_CHECK:'ТЕКСЕРУ',BTN_ZAKL:'ЗАКЛИНАНИЯ',BTN_BACK:'{% trans "АРТҚА" %}',BTN_FINISH:'АЯҚТАУ',LANG_MIXED_SHORT:'Аралас тіл анықталды',LANG_CHECKING:'Тіл тексерілуде...',LANG_OK:'Тіл дұрыс анықталды',LANG_MIXED:'Мәтін аралас тілде жазылған!',LANG_UNK:'БЕЛГІСІЗ',LANG_EN:'АҒЫЛШЫНША',LANG_RU:'ОРЫСША',LANG_KK:'ҚАЗАҚША',M_PASSED:'Тексеру сәтті өтті',M_FAILED:'Қателер табылды',S_OK:'ӨТТІ',S_ERR:'ҚАТЕ',BTN_SUBMIT:'Жіберу',BTN_CLOSE:'Жабу',CHIP:'Өрістер тексерілуде...',F_TITLE:'ТАҚЫРЫП',F_CONTENT:'МАЗМҰН'},
     ru:{M_CHECKING:'Проверяем...',PH_CONTENT:'Напишите свою идею...',PH_TITLE:'Введите название идеи...',DONE:'ИДЕЯ ДОБАВЛЕНА НА ПЛАТФОРМУ!',SHARE:'ОБМЕН ИДЕЯМИ',SAVE_ERR:'Не сохранилось, попробуйте ещё раз',AND:' И ',ERR_EMPTY:' НЕ ЗАПОЛНЕНО — ',ERR_FILL1:' ЗАПОЛНИТЕ!',ERR_FILLN:'ЗАПОЛНИТЕ!',PAGE_TITLE:'НАПИШИТЕ ИДЕЮ',PAGE_SUB:'НОВАЯ ИДЕЯ',C_FIELDS:'Все поля заполнены',C_20:'Минимум 50 символов',C_20_TITLE:'✦ КОЛ-ВО СИМВОЛОВ ✦',C_SYM:'Лишние символы не найдены',ERR_SYM:'НЕВЕРНЫЙ СИМВОЛ',ERR_DEL:'УДАЛИТЕ',C_LANG:'Текст на одном языке',C_WORDS:'Слова написаны верно',C_WORDS_CHECKING:'Проверяется корректность слов…',C_WORDS_ERR:'Повторяющиеся буквы',ASSOC_TITLE:'НАРИСУЙ АССОЦИАЦИЮ ИДЕИ',ASSOC_SUB:'СВЯЖИ ИДЕЮ С РИСУНКОМ',BTN_CHECK:'ПРОВЕРИТЬ',BTN_ZAKL:'ЗАКЛИНАНИЯ',BTN_BACK:'НАЗАД',BTN_FINISH:'ЗАВЕРШИТЬ',LANG_MIXED_SHORT:'Смешанный язык',LANG_CHECKING:'Определяем язык...',LANG_OK:'Язык определён верно',LANG_MIXED:'Текст на смешанном языке!',LANG_UNK:'НЕИЗВЕСТНО',LANG_EN:'АНГЛИЙСКИЙ',LANG_RU:'РУССКИЙ',LANG_KK:'КАЗАХСКИЙ',M_PASSED:'Проверка пройдена',M_FAILED:'Найдены ошибки',S_OK:'ОК',S_ERR:'ОШИБКА',BTN_SUBMIT:'Отправить',BTN_CLOSE:'Закрыть',CHIP:'Проверяем поля...',F_TITLE:'ЗАГОЛОВОК',F_CONTENT:'СОДЕРЖАНИЕ'},
     en:{M_CHECKING:'Checking...',PH_CONTENT:'Write your idea...',PH_TITLE:'Enter the idea title...',DONE:'THE IDEA IS ON THE PLATFORM!',SHARE:'IDEA EXCHANGE',SAVE_ERR:'Not saved, please try again',AND:' AND ',ERR_EMPTY:' IS EMPTY — ',ERR_FILL1:' FILL IT!',ERR_FILLN:'FILL ALL!',PAGE_TITLE:'WRITE YOUR IDEA',PAGE_SUB:'NEW IDEA',C_FIELDS:'All fields filled',C_20:'At least 50 characters',C_20_TITLE:'✦ CHARACTER COUNT ✦',C_SYM:'No extra symbols',ERR_SYM:'INVALID SYMBOL',ERR_DEL:'REMOVE',C_LANG:'Text in one language',C_WORDS:'Words are correct',C_WORDS_CHECKING:'Checking word accuracy…',C_WORDS_ERR:'Repeated letters',ASSOC_TITLE:'DRAW YOUR IDEA ASSOCIATION',ASSOC_SUB:'LINK IDEA WITH A DRAWING',BTN_CHECK:'CHECK',BTN_ZAKL:'SPELLS',BTN_BACK:'BACK',BTN_FINISH:'FINISH',LANG_MIXED_SHORT:'Mixed language',LANG_CHECKING:'Detecting language...',LANG_OK:'Language detected correctly',LANG_MIXED:'Mixed language detected!',LANG_UNK:'UNKNOWN',LANG_EN:'ENGLISH',LANG_RU:'RUSSIAN',LANG_KK:'KAZAKH',M_PASSED:'Verification passed',M_FAILED:'Errors found',S_OK:'OK',S_ERR:'ERROR',BTN_SUBMIT:'Submit',BTN_CLOSE:'Close',CHIP:'Checking fields...',F_TITLE:'TITLE',F_CONTENT:'CONTENT'}
   };
@@ -394,7 +392,7 @@ body{
   var _zb = document.getElementById('zaklBtnLabel');
   if (_zb) _zb.textContent = window.IS_LANG.BTN_ZAKL || 'ЗАКЛИНАНИЯ';
   var _bb = document.querySelector('#backBtn span:last-child');
-  if (_bb) _bb.textContent = window.IS_LANG.BTN_BACK || 'АРТҚА';
+  if (_bb) _bb.textContent = window.IS_LANG.BTN_BACK || '{% trans "АРТҚА" %}';
   document.getElementById('c-inp').placeholder = window.IS_LANG.PH_CONTENT;
   document.getElementById('t-inp').placeholder = window.IS_LANG.PH_TITLE;
   var _fl = document.getElementById('finishBtnLabel');
@@ -404,7 +402,7 @@ body{
 <script>
 var SEL=[],toastT=null;
 var SM={
-  anonymous:{label:'Теневая личность',sc:'sel',tc:'sp-shadow',ph:'Ваша личность растворена в тени...'},
+  anonymous:{label:'{% trans "Көлеңке тұлға" %}',sc:'sel',tc:'sp-shadow',ph:'{% trans "Атың көлеңкеге сіңді..." %}'},
 };
 var fogContainer=null,fogWisps=[],fogRaf=null,fogParticles=[];
 
@@ -424,20 +422,20 @@ function pickSpell(card,e){
   var idx=SEL.indexOf(spell);
   if(idx>-1){
     SEL.splice(idx,1);card.className='sp-card';
-    syncAll();showToast('Снято: '+SM[spell].label);return;
+    syncAll();showToast('{% trans "Алынды" %}: '+SM[spell].label);return;
   }
-  if(SEL.length>=1){showToast('Максимум 1 заклинание');return;}
+  if(SEL.length>=1){showToast('{% trans "Бір ғана заклинание таңдауға болады" %}');return;}
   SEL.push(spell);card.className='sp-card '+SM[spell].sc;
   var rpl=document.createElement('div');rpl.className='card-rpl';
   rpl.style.left=(e.offsetX-2.5)+'px';rpl.style.top=(e.offsetY-2.5)+'px';
   card.appendChild(rpl);setTimeout(function(){rpl.remove();},650);
   fireParticles(e,card);
   try{playMagicSound('anonymous');}catch(err){}
-  syncAll();showToast('Наложено: '+SM[spell].label);
+  syncAll();showToast('{% trans "Салынды" %}: '+SM[spell].label);
 }
 function clearSpells(){
   SEL=[];document.querySelectorAll('.sp-card').forEach(function(c){c.className='sp-card';});
-  syncAll();showToast('Заклинание снято');
+  syncAll();showToast('{% trans "Заклинание алынды" %}');
 }
 
 /* ── SYNC ── */
@@ -449,7 +447,7 @@ function syncAll(){
   ta.placeholder=ph;
   var anon=SEL.indexOf('anonymous')>-1;
   document.getElementById('h-anon').value=anon?'1':'0';
-  document.getElementById('sealSub').textContent=anon?'Анонимно':'{{ request.user.username }}';
+  document.getElementById('sealSub').textContent=anon?'{% trans "Анонимді" %}':'{{ request.user.username }}';
   document.getElementById('spellInput').value=SEL.join(',');
   var _cnt=document.getElementById('sfabCnt');
   if(_cnt)_cnt.textContent=SEL.length+'/2';
@@ -496,7 +494,7 @@ function castReferenceSpell(card,e){
   card.className='sp-card sel';
   fireParticles(e,card);
   try{playMagicSound('anonymous');}catch(err){}
-  showToast('✦ Reference Spell: файл таңда');
+  showToast('{% trans "Файл таңда" %}');
   closeModal();
   // File input ашу
   setTimeout(function(){
@@ -533,7 +531,7 @@ function onRefFileSelected(inp){
     }
 
     var nm=document.createElement('div');
-    nm.style.cssText='font-size:9px;color:rgba(200,180,255,.85);text-align:center;'
+    nm.style.cssText='font-size:12.9px;color:rgba(200,180,255,.85);text-align:center;'
       +'word-break:break-all;max-width:72px;line-height:1.3;';
     nm.textContent=file.name.length>12?file.name.substring(0,11)+'…':file.name;
     nm.title=file.name;
@@ -559,7 +557,7 @@ function onRefFileSelected(inp){
   }catch(err){}
 
   showEnergyLink();
-  showToast('✦ '+inp.files.length+' файл байланды');
+  showToast(inp.files.length+' {% trans "файл байланды" %}');
 }
 
 function showEnergyLink(){
@@ -594,13 +592,13 @@ function removeReference(){
   var prev=document.getElementById('refPreview');
   prev.classList.remove('show');
   var ta=document.getElementById('c-inp');
-  if(ta){ta.classList.remove('ref-active');ta.placeholder='Напишите свою идею...';}
+  if(ta){ta.classList.remove('ref-active');ta.placeholder=window.IS_LANG.PH_CONTENT;}
   // Reset file input
   var inp=document.getElementById('refFileInput');
   inp.value='';
   // Reset spell card
   document.querySelectorAll('.sp-card[data-spell="reference"]').forEach(function(c){c.className='sp-card';});
-  showToast('Reference снят');
+  showToast('{% trans "Байланған файл алынды" %}');
 }
 
 /* ── MAGIC SOUND ── */
@@ -636,7 +634,7 @@ function playMagicSound(type){
 /* ── SKIP SPELL ── */
 function castSkipSpell(card,e){
   try{playMagicSound('skip');}catch(err){}
-  showToast('✦ Пропуск мысли: жіберілді');
+  showToast('{% trans "Ой жіберілді" %}');
   burnCard();closeModal();
   setTimeout(function(){
     document.getElementById('h-skip').value='1';
@@ -679,8 +677,8 @@ function go(e){
   document.getElementById('h-skip').value='0';
   var t=document.getElementById('t-inp').value.trim();
   var c=document.getElementById('c-inp').value.trim();
-  if(!t){showToast('Тақырыпты толтыр!');return;}
-  if(c.length<20){showToast('Мазмұн кемінде 20 таңба!');return;}
+  if(!t){showToast('{% trans "Тақырыпты толтыр!" %}');return;}
+  if(c.length<50){showToast('{% trans "Мазмұн кемінде 50 таңба!" %}');return;}
   syncAll();
   var assoc=getAssoc(t,c);
   
@@ -845,14 +843,14 @@ function showSuccessScreen(frm) {
 
     fw.innerHTML +=
         '<div style="position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.5rem;animation:idHeroIn 0.7s ease 0.3s both;">' +
-            '<div style="font-family:Cinzel,serif;color:#d4af37;font-size:.7rem;letter-spacing:.5em;opacity:.6;">✦ IDEASPELL ✦</div>' +
+            '<div style="font-family:Cinzel,serif;color:#d4af37;font-size:0.82rem;letter-spacing:.5em;opacity:.6;">✦ IDEASPELL ✦</div>' +
             '<div style="font-family:Cinzel,serif;color:#f4cf67;font-size:1.5rem;letter-spacing:.2em;text-shadow:0 0 40px rgba(212,175,55,.6);animation:idHeroPulse 2s ease-in-out infinite;">'+L.DONE+'</div>' +
             '<div id="qr-box" style="width:160px;height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;">' +
                 '<img id="qr-img" src="" style="width:140px;height:140px;border-radius:8px;" alt="QR"/>' +
             '</div>' +
             '<div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">' +
-                '<button id="idea-share-btn" style="padding:.75rem 1.8rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67);border:none;border-radius:25px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:3px;font-size:.72rem;">✦ '+L.SHARE+'</button>' +
-                '<button id="qr-dl-btn" style="padding:.75rem 1.4rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:25px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:600;cursor:pointer;letter-spacing:2px;font-size:.7rem;">↓ QR</button>' +
+                '<button id="idea-share-btn" style="padding:.75rem 1.8rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67);border:none;border-radius:25px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:3px;font-size:0.82rem;">✦ '+L.SHARE+'</button>' +
+                '<button id="qr-dl-btn" style="padding:.75rem 1.4rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:25px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:600;cursor:pointer;letter-spacing:2px;font-size:0.82rem;">↓ QR</button>' +
             '</div>' +
         '</div>';
 
@@ -1106,7 +1104,7 @@ function animFields(titleEl, contentEl, passed, done) {
                 if (badgesEl) {
                     var badge = document.createElement('div');
                     badge.style.cssText =
-                        'padding:3px 10px;border-radius:16px;font-family:Cinzel,serif;font-size:0.48rem;' +
+                        'padding:3px 10px;border-radius:16px;font-family:Cinzel,serif;font-size:0.79rem;' +
                         'letter-spacing:0.12em;white-space:nowrap;font-weight:700;font-size:0.92rem;' +
                         'border:1px solid ' + (hasFilled ? 'rgba(80,220,120,0.7)' : 'rgba(255,80,80,0.7)') + ';' +
                         'color:' + (hasFilled ? '#50dc78' : '#ff5a5a') + ';' +
@@ -1159,7 +1157,7 @@ function animFields(titleEl, contentEl, passed, done) {
                                 closeWrap.style.cssText = 'padding:0 10px 0 0;pointer-events:all;cursor:pointer;';
                                 var closeBtn = document.createElement('span');
                                 closeBtn.textContent = '✕';
-                                closeBtn.style.cssText = 'font-size:0.7rem;color:rgba(255,80,80,0.7);font-family:sans-serif;transition:color 0.2s;';
+                                closeBtn.style.cssText = 'font-size:0.82rem;color:rgba(255,80,80,0.7);font-family:sans-serif;transition:color 0.2s;';
                                 closeBtn.addEventListener('mouseenter', function(){ this.style.color='#ff5a5a'; });
                                 closeBtn.addEventListener('click', function() {
                                     chip.style.opacity = '0';
@@ -1643,13 +1641,13 @@ function animLang(contentEl, passed, done) {
             if (c === '\n') { html += '\n'; continue; }
             var e = c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
             if (/[\u04D9\u04A3\u0493\u04AF\u04B1\u049B\u04E9\u04BB]/i.test(c)) {
-                html += '<span style="color:rgba(96,180,255,0.12);transition:color 0.15s;">'+e+'</span>';
+                html += '<span style="color:rgba(96,180,255,.66);transition:color 0.15s;">'+e+'</span>';
             } else if (/[\u0400-\u04FF]/.test(c)) {
-                html += '<span style="color:rgba(212,175,55,0.12);transition:color 0.15s;">'+e+'</span>';
+                html += '<span style="color:rgba(212,175,55,.66);transition:color 0.15s;">'+e+'</span>';
             } else if (/[a-zA-Z]/.test(c)) {
-                html += '<span style="color:rgba(167,80,255,0.12);transition:color 0.15s;">'+e+'</span>';
+                html += '<span style="color:rgba(167,80,255,.66);transition:color 0.15s;">'+e+'</span>';
             } else {
-                html += '<span style="color:rgba(212,175,55,0.08);">'+e+'</span>';
+                html += '<span style="color:rgba(212,175,55,.66);">'+e+'</span>';
             }
         }
         langOv.innerHTML = html;
@@ -1754,7 +1752,7 @@ function animWords(contentEl, passed, done) {
         for (var ci = 0; ci < text.length; ci++) {
             var c = text[ci];
             if (c === '\n') { html += '\n'; continue; }
-            html += '<span data-i="'+ci+'" style="color:rgba(212,175,55,0.12);transition:color 0.12s,text-shadow 0.12s;">'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';
+            html += '<span data-i="'+ci+'" style="color:rgba(212,175,55,.66);transition:color 0.12s,text-shadow 0.12s;">'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';
         }
         scanOv.innerHTML = html;
         contentEl.style.color = 'transparent';
@@ -1881,9 +1879,9 @@ function showCheckModal(checks, results, form) {
             ms.textContent = [
                 '#id-check-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0e0920 0%,#080418 60%,#0b0620 100%);border:1px solid rgba(212,175,55,.3);border-radius:22px;padding:0;z-index:20000;font-family:Montserrat,sans-serif;width:430px;max-width:92vw;overflow:hidden;box-shadow:0 0 100px rgba(212,175,55,.12),0 40px 100px rgba(0,0,0,.9),inset 0 1px 0 rgba(212,175,55,.2);animation:idModalIn 0.45s cubic-bezier(0.34,1.4,0.64,1) forwards;}',
                 '.id-row{display:flex;align-items:center;gap:1rem;padding:.9rem 2rem;border-bottom:1px solid rgba(212,175,55,.07);opacity:0;transition:all .5s ease;position:relative;}',
-                '.id-icon{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;transition:all .4s ease;color:rgba(212,175,55,.25);background:rgba(212,175,55,.03);}',
-                '.id-lbl{color:rgba(212,175,55,.3);font-size:.78rem;letter-spacing:1.5px;flex:1;transition:all .4s ease;font-weight:500;}',
-                '.id-status{font-size:.6rem;letter-spacing:2.5px;color:rgba(212,175,55,.2);transition:all .4s ease;min-width:44px;text-align:right;}'
+                '.id-icon{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;transition:all .4s ease;color:rgba(212,175,55,.66);background:rgba(212,175,55,.03);}',
+                '.id-lbl{color:rgba(212,175,55,.66);font-size:0.83rem;letter-spacing:1.5px;flex:1;transition:all .4s ease;font-weight:500;}',
+                '.id-status{font-size:0.81rem;letter-spacing:2.5px;color:rgba(212,175,55,.66);transition:all .4s ease;min-width:44px;text-align:right;}'
             ].join('');
             document.head.appendChild(ms);
         }
@@ -1892,7 +1890,7 @@ function showCheckModal(checks, results, form) {
 
         var stars = '';
         for (var si = 0; si < 6; si++) {
-            stars += '<div style="position:absolute;color:rgba(212,175,55,.4);font-size:' + (8 + si % 3 * 4) + 'px;top:' + (10 + si * 14) + '%;' + (si % 2 === 0 ? 'left:5%' : 'right:5%') + ';animation:idStarFloat ' + (2 + si * 0.4) + 's ease-in-out infinite ' + (si * 0.3) + 's;">✦</div>';
+            stars += '<div style="position:absolute;color:rgba(212,175,55,.66);font-size:' + (8 + si % 3 * 4) + 'px;top:' + (10 + si * 14) + '%;' + (si % 2 === 0 ? 'left:5%' : 'right:5%') + ';animation:idStarFloat ' + (2 + si * 0.4) + 's ease-in-out infinite ' + (si * 0.3) + 's;">✦</div>';
         }
 
         var rowsHTML = checks.map(function(c, i) {
@@ -1910,7 +1908,7 @@ function showCheckModal(checks, results, form) {
                 '<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% -20%,rgba(212,175,55,.08) 0%,transparent 70%);pointer-events:none;"></div>' +
                 stars +
                 '<div style="position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent);"></div>' +
-                '<div style="font-family:Cinzel,serif;color:rgba(212,175,55,.45);font-size:.62rem;letter-spacing:6px;margin-bottom:.6rem;">✦ IDEASPELL ✦</div>' +
+                '<div style="font-family:Cinzel,serif;color:rgba(212,175,55,.66);font-size:0.81rem;letter-spacing:6px;margin-bottom:.6rem;">✦ IDEASPELL ✦</div>' +
                 '<div id="id-modal-title" style="font-family:Cinzel,serif;color:#d4af37;font-size:1.1rem;letter-spacing:5px;text-shadow:0 0 25px rgba(212,175,55,.4);font-weight:700;">'+IS_LANG.M_CHECKING+'</div>' +
                 '<div style="margin-top:1.2rem;height:2px;background:rgba(212,175,55,.08);border-radius:2px;overflow:hidden;">' +
                     '<div id="id-prog-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#b8941f,#d4af37,#f4cf67,#d4af37);background-size:200% auto;transition:width .5s ease;box-shadow:0 0 15px rgba(212,175,55,.7);border-radius:2px;animation:idShimmer 2s linear infinite;"></div>' +
@@ -1951,7 +1949,7 @@ function showCheckModal(checks, results, form) {
                         icon.innerHTML          = '<span style="font-size:1rem;">✦</span>';
                         lbl.style.color         = 'rgba(212,175,55,.9)';
                         row.style.background    = 'rgba(212,175,55,.04)';
-                        status.innerHTML        = '<span style="color:#d4af37;letter-spacing:2.5px;font-size:.58rem;">'+IS_LANG.S_OK+'</span>';
+                        status.innerHTML        = '<span style="color:#d4af37;letter-spacing:2.5px;font-size:0.81rem;">'+IS_LANG.S_OK+'</span>';
                     } else {
                         icon.style.background   = 'rgba(180,50,50,.12)';
                         icon.style.borderColor  = 'rgba(220,80,80,.6)';
@@ -1960,7 +1958,7 @@ function showCheckModal(checks, results, form) {
                         icon.innerHTML          = '<span style="font-size:1rem;">✗</span>';
                         lbl.style.color         = 'rgba(255,138,128,.85)';
                         row.style.background    = 'rgba(180,50,50,.05)';
-                        status.innerHTML        = '<span style="color:#ff6b6b;letter-spacing:2.5px;font-size:.58rem;">'+IS_LANG.S_ERR+'</span>';
+                        status.innerHTML        = '<span style="color:#ff6b6b;letter-spacing:2.5px;font-size:0.81rem;">'+IS_LANG.S_ERR+'</span>';
                     }
 
                     if (i === checks.length - 1) {
@@ -1976,7 +1974,7 @@ function showCheckModal(checks, results, form) {
                                 titleEl.style.fontSize = '1rem';
                                 bar.style.background   = 'linear-gradient(90deg,#b8941f,#d4af37,#f4cf67)';
                                 resultEl.innerHTML     =
-                                    '<button id="id-send-btn" style="padding:.9rem 3.5rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67,#d4af37);background-size:200% auto;border:none;border-radius:30px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:4px;font-size:.78rem;box-shadow:0 8px 30px rgba(212,175,55,.45);opacity:0;animation:idSuccessPop .6s cubic-bezier(0.34,1.56,0.64,1) .2s forwards;transition:all .3s ease;">✦ &nbsp; '+(IS_LANG.BTN_SUBMIT||'ЖІБЕРУ').toUpperCase()+' &nbsp; ✦</button>';
+                                    '<button id="id-send-btn" style="padding:.9rem 3.5rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67,#d4af37);background-size:200% auto;border:none;border-radius:30px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:4px;font-size:0.83rem;box-shadow:0 8px 30px rgba(212,175,55,.45);opacity:0;animation:idSuccessPop .6s cubic-bezier(0.34,1.56,0.64,1) .2s forwards;transition:all .3s ease;">✦ &nbsp; '+(IS_LANG.BTN_SUBMIT||'ЖІБЕРУ').toUpperCase()+' &nbsp; ✦</button>';
                                 var sendBtn = document.getElementById('id-send-btn');
                                 sendBtn.addEventListener('mouseenter', function() {
                                     this.style.backgroundPosition = 'right center';
@@ -1998,7 +1996,7 @@ function showCheckModal(checks, results, form) {
                                 titleEl.style.textShadow = '0 0 20px rgba(255,100,100,.4)';
                                 bar.style.background     = 'linear-gradient(90deg,rgba(180,50,50,.8),rgba(220,80,80,.9))';
                                 resultEl.innerHTML       =
-                                    '<button id="id-close-btn" style="padding:.9rem 3rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:30px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;letter-spacing:4px;font-size:.78rem;opacity:0;animation:idSuccessPop .5s ease .2s forwards;transition:all .3s ease;">ЖАБУ</button>';
+                                    '<button id="id-close-btn" style="padding:.9rem 3rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:30px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;letter-spacing:4px;font-size:0.83rem;opacity:0;animation:idSuccessPop .5s ease .2s forwards;transition:all .3s ease;">ЖАБУ</button>';
                                 var closeBtn = document.getElementById('id-close-btn');
                                 closeBtn.addEventListener('mouseenter', function() {
                                     this.style.background   = 'rgba(212,175,55,.1)';

@@ -144,9 +144,49 @@ class FlowTests(TestCase):
         self.client.post(reverse('reject_idea', args=[Exchange.objects.get().idea_id]))
         self.assertFalse(Exchange.objects.exists())
 
+    def test_filters(self):
+        ok = 'Масштабты жоба: жаман ауаны көтеріп алып тазалайтын үлкен сүзгі орнату керек деп ойлаймын.'
+        self.assertEqual(self.create(ok).status_code, 200)
+        self.assertEqual(self.create(ok.replace('үлкен', 'шағын')).status_code, 400)   # бір сөзі ауысқан көшірме
+        self.assertEqual(self.create(OTHER + ' сука').status_code, 400)
+
+    def test_burn_once(self):
+        self.create()
+        call_command('seed_ideas', verbosity=0)
+        self.assertContains(self.client.get(reverse('exchange')), 'id="own"')
+        self.assertNotContains(self.client.get(reverse('exchange')), 'id="own"')
+
+    def test_hall_hides_text(self):
+        idea = self.give_and_pick()
+        self.client.post(reverse('accept_idea', args=[idea.pk]))
+        page = self.client.get(reverse('hall'))
+        self.assertContains(page, idea.title)
+        self.assertNotContains(page, 'көршілер')
+        self.client.force_login(self.aida)
+        self.assertContains(self.client.get(reverse('main')), 'class="tn-b"')
+        self.assertContains(self.client.get(reverse('notifications')), 'berik')
+        self.assertNotContains(self.client.get(reverse('main')), 'class="tn-b"')
+
+    def test_profile(self):
+        url = reverse('profile')
+        self.client.post(url, {'save': 'info', 'first_name': '<b>А</b>', 'profession': 'Инженер', 'email': 'a@b.kz'})
+        page = self.client.get(url)
+        self.assertContains(page, 'Инженер')
+        self.assertNotContains(page, '<b>А</b>')
+        self.client.post(url, {'save': 'password', 'old_password': 'x', 'new_password1': 'jana-soz-77', 'new_password2': 'jana-soz-77'})
+        self.assertFalse(self.client.login(username='aida', password='jana-soz-77'))
+        self.client.force_login(self.aida)
+        self.client.post(url, {'save': 'password', 'old_password': 'kupia-soz-1', 'new_password1': 'jana-soz-77', 'new_password2': 'jana-soz-77'})
+        self.assertTrue(self.client.login(username='aida', password='jana-soz-77'))
+
+    def test_languages(self):
+        for lang, word in (('kk', 'ИДЕЯ АЛМАСУ'), ('ru', 'ОБМЕН ИДЕЯМИ'), ('en', 'IDEA EXCHANGE')):
+            self.client.post(reverse('set_language'), {'language': lang, 'next': '/main/'})
+            self.assertContains(self.client.get(reverse('main')), word)
+
     def test_pages_open(self):
         pk = self.create().json()['id']
-        for name in ('home', 'main', 'create_idea', 'my_ideas', 'ideaspell_board', 'exchange', 'exchange_list', 'notifications', 'rules'):
+        for name in ('home', 'main', 'create_idea', 'my_ideas', 'ideaspell_board', 'exchange', 'exchange_list', 'notifications', 'rules', 'hall', 'profile'):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
         for name in ('receive_idea', 'modify_idea', 'idea_board', 'idea_proof'):
             self.assertEqual(self.client.get(reverse(name, args=[pk])).status_code, 200, name)

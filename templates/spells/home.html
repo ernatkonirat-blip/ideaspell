@@ -1,11 +1,12 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="kk">
+{% load static i18n %}{% get_current_language as CL %}<!DOCTYPE html>
+<html lang="{{ CL }}">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>IdeaSpell — Идеялар Реестрі</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@300;400;600;700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+{% include 'spells/_head.html' %}
+<title>IdeaSpell — {% trans "идея алмасу алаңы" %}</title>
+<meta name="description" content="{% trans "Идеяңды бер, орнына басқа адамның идеясын ал. Қабылда, дамыт немесе қайтар." %}">
+<meta property="og:title" content="IdeaSpell">
+<meta property="og:description" content="{% trans "Идеяңды бер, орнына басқа адамның идеясын ал. Қабылда, дамыт немесе қайтар." %}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}">
   <style>
     :root {
       --gold:       #c9a227;
@@ -21,9 +22,8 @@
       background: var(--black);
       color: var(--text);
       font-family: 'Cinzel', serif;
-      overflow: hidden;
+      overflow-x: hidden;
     }
-    #stars { position:fixed; inset:0; z-index:0; }
     .orb {
       position: fixed;
       border-radius: 50%;
@@ -40,74 +40,10 @@
       33%  { transform: translate(30px,-40px) scale(1.1); }
       66%  { transform: translate(-20px,30px) scale(0.95); }
     }
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 3rem;
-      z-index: 100;
-      border-bottom: 1px solid rgba(201,162,39,0.08);
-      background: linear-gradient(to bottom, rgba(3,2,10,0.9), transparent);
-      backdrop-filter: blur(10px);
-    }
-    .nav-logo { display: flex; align-items: center; gap: 0.75rem; }
-    .nav-logo-text {
-      font-family: 'IM Fell English SC', serif;
-      font-size: 1.5rem;
-      letter-spacing: 6px;
-      color: var(--gold);
-      text-shadow: 0 0 30px rgba(201,162,39,0.5);
-    }
-    .nav-lang { display: flex; gap: 0.5rem; }
-    .lang-btn {
-      padding: 0.4rem 1rem;
-      border: 1px solid var(--gold-dim);
-      background: transparent;
-      color: rgba(201,162,39,0.5);
-      font-family: 'Cinzel', serif;
-      font-size: 0.7rem;
-      letter-spacing: 2px;
-      cursor: pointer;
-      border-radius: 2px;
-      transition: all 0.4s;
-    }
-    .lang-btn.active, .lang-btn:hover {
-      border-color: var(--gold);
-      color: var(--gold);
-      box-shadow: 0 0 12px rgba(201,162,39,0.2);
-    }
-    .messages {
-      position: fixed;
-      top: 82px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 999;
-      width: min(500px, 90vw);
-      list-style: none;
-    }
-    .alert {
-      padding: 0.875rem 1.5rem;
-      margin-bottom: 0.5rem;
-      border-radius: 3px;
-      font-size: 0.8rem;
-      letter-spacing: 1px;
-      text-align: center;
-      animation: fadeDown 0.5s ease;
-    }
-    .alert-error   { background:rgba(220,38,38,0.15); border:1px solid rgba(220,38,38,0.4); color:#fca5a5; }
-    .alert-success { background:rgba(34,197,94,0.1);  border:1px solid rgba(34,197,94,0.3);  color:#86efac; }
-    .alert-warning { background:rgba(201,162,39,0.1); border:1px solid rgba(201,162,39,0.3); color:var(--gold); }
-    @keyframes fadeDown {
-      from { opacity:0; transform:translateY(-12px); }
-      to   { opacity:1; transform:translateY(0); }
-    }
     main {
       position: relative;
       z-index: 10;
-      height: 100vh;
+      min-height: 100vh; padding: 96px 0 32px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -165,10 +101,12 @@
       margin-bottom: 0.25rem;
     }
     .card-sub {
-      font-size: 0.6rem;
+      font-size: 0.81rem;
       letter-spacing: 4px;
-      color: rgba(201,162,39,0.4);
+      color: rgba(201,162,39,.66);
     }
+    .pitch { margin: -1rem 0 1.6rem; text-align: center; font: 1.24rem/1.4 "Crimson Text", serif; color: rgba(240,225,185,.88); }
+    .form-panel.active { animation: rise .4s cubic-bezier(.22,1,.36,1) both; }
     .tabs {
       display: flex;
       border: 1px solid rgba(201,162,39,0.15);
@@ -181,9 +119,9 @@
       padding: 0.7rem;
       background: transparent;
       border: none;
-      color: rgba(201,162,39,0.4);
+      color: rgba(201,162,39,.66);
       font-family: 'Cinzel', serif;
-      font-size: 0.7rem;
+      font-size: 0.82rem;
       letter-spacing: 3px;
       cursor: pointer;
       transition: all 0.4s;
@@ -203,9 +141,9 @@
     .field { margin-bottom: 1.25rem; }
     .field label {
       display: block;
-      font-size: 0.6rem;
+      font-size: 0.81rem;
       letter-spacing: 3px;
-      color: rgba(201,162,39,0.5);
+      color: rgba(201,162,39,.66);
       margin-bottom: 0.5rem;
     }
     .field input {
@@ -216,8 +154,7 @@
       border-radius: 2px;
       color: var(--text);
       font-family: 'Cinzel', serif;
-      font-size: 0.85rem;
-      letter-spacing: 1px;
+      font: 1.12rem 'Crimson Text', serif;
       transition: all 0.4s;
       outline: none;
     }
@@ -226,7 +163,7 @@
       background: rgba(201,162,39,0.05);
       box-shadow: 0 0 20px rgba(201,162,39,0.1);
     }
-    .field input::placeholder { color: rgba(255,255,255,0.15); letter-spacing: 1px; }
+    .field input::placeholder { color: rgba(255,255,255,.66); letter-spacing: 1px; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     .btn-ritual {
       width: 100%;
@@ -255,9 +192,9 @@
       border-top: 1px solid rgba(201,162,39,0.08);
     }
     .card-footer p {
-      font-size: 0.6rem;
+      font-size: 0.81rem;
       letter-spacing: 2px;
-      color: rgba(255,255,255,0.2);
+      color: rgba(255,255,255,.66);
       line-height: 1.8;
     }
     @keyframes sealReveal {
@@ -275,29 +212,13 @@
 </head>
 <body>
 
-<canvas id="stars"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div class="orb orb-1"></div>
 <div class="orb orb-2"></div>
 <div class="orb orb-3"></div>
 
-<nav>
-  <div class="nav-logo">
-    <img src="{% static 'images/Iogo2.png' %}" alt="IdeaSpell" style="width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(201,162,39,0.6));">
-    <span class="nav-logo-text">IDEASPELL</span>
-  </div>
-  <div class="nav-lang">
-    <button class="lang-btn active" onclick="setLang('kk')">КАЗ</button>
-    <button class="lang-btn" onclick="setLang('ru')">РУС</button>
-  </div>
-</nav>
-
-{% if messages %}
-<ul class="messages">
-  {% for message in messages %}
-  <li class="alert alert-{{ message.tags }}">{{ message }}</li>
-  {% endfor %}
-</ul>
-{% endif %}
+{% include 'spells/_nav.html' %}
+{% include 'spells/_toasts.html' %}
 
 <main>
   <div class="seal-wrap">
@@ -313,14 +234,14 @@
           <img src="{% static 'images/Iogo2.png' %}" alt="IdeaSpell">
         </div>
         <h1 class="card-title">IDEASPELL</h1>
-        <p class="card-sub" data-kk="ИДЕЯЛАР РЕЕСТРІ" data-ru="РЕЕСТР ИДЕЙ">ИДЕЯЛАР РЕЕСТРІ</p>
+        <p class="card-sub">{% trans "ИДЕЯЛАР РЕЕСТРІ" %}</p>
       </div>
 
+      <p class="pitch">{% trans "Идеяңды бер, орнына басқа адамның идеясын ал." %}</p>
+
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('login')" id="tab-login"
-                data-kk="КІРУ" data-ru="ВОЙТИ">КІРУ</button>
-        <button class="tab-btn" onclick="switchTab('register')" id="tab-register"
-                data-kk="ТІРКЕЛУ" data-ru="РЕГИСТРАЦИЯ">ТІРКЕЛУ</button>
+        <button class="tab-btn active" onclick="switchTab('login')" id="tab-login">{% trans "КІРУ" %}</button>
+        <button class="tab-btn" onclick="switchTab('register')" id="tab-register">{% trans "ТІРКЕЛУ" %}</button>
       </div>
 
       <!-- LOGIN: тек логин + пароль -->
@@ -328,14 +249,14 @@
         <form method="post" action="{% url 'login' %}">
           {% csrf_token %}
           <div class="field">
-            <label data-kk="ЛОГИН" data-ru="ЛОГИН">ЛОГИН</label>
-            <input type="text" name="username" placeholder="nickname" required autocomplete="username"/>
+            <label for="f1">{% trans "ЛОГИН" %}</label>
+            <input id="f1" type="text" name="username" placeholder="{% trans "Никнейм" %}" required autocomplete="username"/>
           </div>
           <div class="field">
-            <label data-kk="ҚҰПИЯ СӨЗ" data-ru="ПАРОЛЬ">ҚҰПИЯ СӨЗ</label>
-            <input type="password" name="password" placeholder="••••••••" required/>
+            <label for="f2">{% trans "ҚҰПИЯ СӨЗ" %}</label>
+            <input id="f2" type="password" name="password" placeholder="••••••••" required/>
           </div>
-          <button type="submit" class="btn-ritual" data-kk="✦ КІРУ" data-ru="✦ ВОЙТИ">✦ КІРУ</button>
+          <button type="submit" class="btn-ritual">{% trans "КІРУ" %}</button>
         </form>
       </div>
 
@@ -345,47 +266,47 @@
           {% csrf_token %}
           <div class="field-row">
             <div class="field">
-              <label data-kk="АТЫ" data-ru="ИМЯ">АТЫ</label>
-              <input type="text" name="first_name" placeholder="Аты" required/>
+              <label for="f3">{% trans "АТЫ" %}</label>
+              <input id="f3" type="text" name="first_name" value="{{ first_name|default:"" }}" placeholder="{% trans "Аты" %}" required/>
             </div>
             <div class="field">
-              <label data-kk="ЖӨНІ" data-ru="ФАМИЛИЯ">ЖӨНІ</label>
-              <input type="text" name="last_name" placeholder="Жөні" required/>
+              <label for="f4">{% trans "ЖӨНІ" %}</label>
+              <input id="f4" type="text" name="last_name" value="{{ last_name|default:"" }}" placeholder="{% trans "Жөні" %}" required/>
             </div>
           </div>
           <div class="field">
-            <label data-kk="НИК (ЛОГИН)" data-ru="НИК (ЛОГИН)">НИК (ЛОГИН)</label>
-            <input type="text" name="nickname" placeholder="Бірегей никнейм" required/>
+            <label for="f5">{% trans "НИК (ЛОГИН)" %}</label>
+            <input id="f5" type="text" name="nickname" value="{{ nickname|default:"" }}" placeholder="{% trans "Бірегей никнейм" %}" required pattern="[\w.\-]{3,30}" autocomplete="username"/>
           </div>
           <div class="field-row">
             <div class="field">
-              <label data-kk="ТУҒАН КҮН" data-ru="ДАТА РОЖ.">ТУҒАН КҮН</label>
-              <input type="date" name="birthdate"/>
+              <label for="f6">{% trans "ТУҒАН КҮН" %}</label>
+              <input id="f6" type="date" name="birthdate" value="{{ birthdate|default:"" }}"/>
             </div>
             <div class="field">
-              <label data-kk="EMAIL" data-ru="EMAIL">EMAIL</label>
-              <input type="email" name="email" placeholder="email@mail.com"/>
+              <label for="f7">EMAIL</label>
+              <input id="f7" type="email" name="email" value="{{ email|default:"" }}" placeholder="email@mail.com"/>
             </div>
           </div>
           <div class="field">
-            <label data-kk="МАМАНДЫҚ" data-ru="СПЕЦИАЛЬНОСТЬ">МАМАНДЫҚ</label>
-            <input type="text" name="profession" placeholder="Мамандығы"/>
+            <label for="f8">{% trans "МАМАНДЫҚ" %}</label>
+            <input id="f8" type="text" name="profession" placeholder="{% trans "Мамандығы" %}"/>
           </div>
           <div class="field">
-            <label data-kk="ҚҰПИЯ СӨЗ" data-ru="ПАРОЛЬ">ҚҰПИЯ СӨЗ</label>
-            <input type="password" name="password" placeholder="••••••••" required/>
+            <label for="f9">{% trans "ҚҰПИЯ СӨЗ" %}</label>
+            <input id="f9" type="password" name="password" placeholder="••••••••" minlength="8" autocomplete="new-password" required/>
           </div>
           <div class="field">
-            <label data-kk="ҚҰПИЯ СӨЗДІ РАСТАУ" data-ru="ПОДТВЕРЖДЕНИЕ">ҚҰПИЯ СӨЗДІ РАСТАУ</label>
-            <input type="password" name="password2" placeholder="••••••••" required/>
+            <label for="f10">{% trans "ҚҰПИЯ СӨЗДІ РАСТАУ" %}</label>
+            <input id="f10" type="password" name="password2" minlength="8" autocomplete="new-password" placeholder="••••••••" required/>
           </div>
-          <button type="submit" class="btn-ritual" data-kk="✦ ТІРКЕЛУ" data-ru="✦ РЕГИСТРАЦИЯ">✦ ТІРКЕЛУ</button>
+          <button type="submit" class="btn-ritual">{% trans "ТІРКЕЛУ" %}</button>
         </form>
       </div>
 
       <div class="card-footer">
-        <p data-kk="Идея алу үшін — беру керек" data-ru="Чтобы получить идею — нужно отдать">
-          Идея алу үшін — беру керек
+        <p>
+          {% trans "Идея алу үшін — беру керек" %}
         </p>
         <p style="margin-top:0.25rem; opacity:0.5;">IdeaSpell © 2026</p>
       </div>
@@ -395,34 +316,6 @@
 </main>
 
 <script>
-const canvas = document.getElementById('stars');
-const ctx = canvas.getContext('2d');
-let stars = [];
-function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-function initStars() {
-  stars = Array.from({length: 160}, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: Math.random() * 1.2 + 0.2,
-    a: Math.random(),
-    speed: Math.random() * 0.008 + 0.002,
-    phase: Math.random() * Math.PI * 2,
-  }));
-}
-function drawStars(t) {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  stars.forEach(s => {
-    s.a = 0.15 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,235,180,${s.a})`;
-    ctx.fill();
-  });
-  requestAnimationFrame(drawStars);
-}
-resize(); initStars(); requestAnimationFrame(drawStars);
-window.addEventListener('resize', () => { resize(); initStars(); });
-
 function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
@@ -430,25 +323,7 @@ function switchTab(tab) {
   document.getElementById('panel-' + tab).classList.add('active');
 }
 
-function setLang(lang) {
-  document.querySelectorAll('.lang-btn').forEach(b => {
-    b.classList.toggle('active', b.textContent.trim() === (lang === 'kk' ? 'КАЗ' : 'РУС'));
-  });
-  document.querySelectorAll('[data-kk]').forEach(el => {
-    el.textContent = el.getAttribute('data-' + lang);
-  });
-}
-
-{% if messages %}
-  const hasMsgs = document.querySelectorAll('.alert').length > 0;
-  if (hasMsgs) setTimeout(() => {
-    document.querySelectorAll('.alert').forEach(a => {
-      a.style.transition = 'opacity 0.5s';
-      a.style.opacity = '0';
-      setTimeout(() => a.remove(), 500);
-    });
-  }, 4000);
-{% endif %}
+{% if nickname or first_name %}switchTab('register');{% endif %}
 </script>
 
 </body>

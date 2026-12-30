@@ -1,12 +1,13 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
+{% block title %}{% trans "Дамыту" %} — IdeaSpell{% endblock %}
 {% block content %}
 <style>
 :root{
-  --gold:#c9a227;--gd:rgba(201,162,39,.4);--gf:rgba(201,162,39,.08);
+  --gold:#c9a227;--gd:rgba(212,175,55,.6);--gf:rgba(201,162,39,.08);
   --blue:rgba(56,189,248,.85);--bd:rgba(56,189,248,.32);--bf:rgba(56,189,248,.08);
   --br:rgba(255,255,255,.1);--brs:rgba(255,255,255,.055);
   --b2:rgba(255,255,255,.045);--b3:rgba(255,255,255,.065);
-  --t:rgba(255,255,255,.92);--td:rgba(255,255,255,.55);--tf:rgba(255,255,255,.22);
+  --t:rgba(255,255,255,.92);--td:rgba(255,255,255,.74);--tf:rgba(255,255,255,.6);
   --r:8px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -19,13 +20,13 @@ body{
     linear-gradient(160deg, #07102a 0%, #0b1630 45%, #060e20 100%);
   color:var(--t);
 }
-.pg{padding:80px 1.5rem 3rem;max-width:1600px;margin:0 auto;}
-.bc{font-size:11px;letter-spacing:3px;color:var(--tf);margin-bottom:1.2rem;display:flex;gap:.4rem;align-items:center;}
+.pg{position:relative;z-index:2;padding:100px 1.5rem 3rem;max-width:1600px;margin:0 auto;}
+.bc{font-size:13.1px;letter-spacing:3px;color:var(--tf);margin-bottom:1.2rem;display:flex;gap:.4rem;align-items:center;}
 .bc a{color:var(--tf);text-decoration:none;}.bc a:hover{color:var(--gd);}
 .hd{text-align:center;margin-bottom:2rem;}
 .hd-icon{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.5rem;animation:pulse 3s ease-in-out infinite;}
-.hd-title{font-size:1.1rem;letter-spacing:8px;color:var(--gold);text-shadow:0 0 40px rgba(201,162,39,.5);}
-.hd-sub{font-size:12px;letter-spacing:4px;color:var(--gd);margin-top:.4rem;}
+.hd-title{font-weight:600;font-size:clamp(1.3rem,4vw,2.1rem);letter-spacing:clamp(2px,.7vw,7px);color:var(--gold);text-shadow:0 0 40px rgba(201,162,39,.5);}
+.hd-sub{font:1.2rem 'Crimson Text',serif;color:rgba(240,225,185,.8);margin-top:.4rem;}
 @keyframes pulse{0%,100%{opacity:.85;}50%{opacity:1;text-shadow:0 0 55px rgba(201,162,39,.6);}}
 .alert{padding:.6rem 1rem;border-radius:5px;margin-bottom:.8rem;font-size:13px;letter-spacing:2px;}
 .ae{background:rgba(255,60,60,.09);border:1px solid rgba(255,60,60,.2);color:#ff9090;}
@@ -33,46 +34,46 @@ body{
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem;}
 .sc{background:var(--b2);border:1px solid var(--br);border-radius:var(--r);padding:.5rem .7rem;text-align:center;}
 .sv{font-size:1.4rem;color:var(--gold);display:block;font-weight:600;}
-.sl{font-size:10px;letter-spacing:2px;color:var(--tf);margin-top:.1rem;display:block;}
-.legend{display:flex;gap:1.2rem;margin-bottom:1rem;background:var(--b2);border:1px solid var(--br);border-radius:var(--r);padding:.5rem 1rem;align-items:center;}
-.lg{display:flex;align-items:center;gap:.4rem;font-size:11px;letter-spacing:2px;color:var(--td);}
+.sl{font-size:13.0px;letter-spacing:2px;color:var(--tf);margin-top:.1rem;display:block;}
+.legend{display:flex;flex-wrap:wrap;gap:1.2rem;margin-bottom:1rem;background:var(--b2);border:1px solid var(--br);border-radius:var(--r);padding:.5rem 1rem;align-items:center;}
+.lg{display:flex;align-items:center;gap:.4rem;font-size:13.1px;letter-spacing:2px;color:var(--td);}
 .ld{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .dpanel{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1rem;}
 .dp{background:rgba(8,18,45,.75);border:1px solid var(--br);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 25px rgba(0,0,0,.4);transition:border-color .25s,box-shadow .25s;}
 .dp:focus-within{border-color:rgba(201,162,39,.4);box-shadow:0 4px 35px rgba(0,0,0,.5),0 0 25px rgba(201,162,39,.08);}
-.dph{padding:.5rem 1rem;font-size:11px;letter-spacing:3px;border-bottom:1px solid var(--brs);display:flex;justify-content:space-between;align-items:center;color:var(--td);flex-shrink:0;background:rgba(255,255,255,.025);}
-.dpb{padding:1.1rem 1.3rem;font-family:'Crimson Text',serif;font-size:19px;line-height:2.1;flex:1;min-height:700px;overflow-y:auto;word-break:break-word;}
+.dph{padding:.5rem 1rem;font-size:13.1px;letter-spacing:3px;border-bottom:1px solid var(--brs);display:flex;justify-content:space-between;align-items:center;color:var(--td);flex-shrink:0;background:rgba(255,255,255,.025);}
+.dpb{padding:1.1rem 1.3rem;font-family:'Crimson Text',serif;font-size:19px;line-height:2.1;flex:1;min-height:min(420px,52vh);overflow-y:auto;word-break:break-word;}
 .dpb::-webkit-scrollbar{width:4px;}.dpb::-webkit-scrollbar-thumb{background:rgba(201,162,39,.3);border-radius:2px;}
-.dpb.orig-pane{color:rgba(255,255,255,.55);}
+.dpb.orig-pane{color:rgba(255,255,255,.66);}
 .dpb.edit-pane{color:rgba(255,255,255,.92);outline:none;white-space:pre-wrap;cursor:text;background:rgba(201,162,39,.025);}
 .dpb.edit-pane:empty:before{content:attr(placeholder);color:var(--tf);}
-.dpf{padding:.25rem 1rem;font-size:11px;letter-spacing:2px;color:var(--tf);border-top:1px solid var(--brs);display:flex;justify-content:space-between;flex-shrink:0;background:rgba(255,255,255,.015);}
+.dpf{padding:.25rem 1rem;font-size:13.1px;letter-spacing:2px;color:var(--tf);border-top:1px solid var(--brs);display:flex;justify-content:space-between;flex-shrink:0;background:rgba(255,255,255,.015);}
 del{background:rgba(255,55,55,.18);color:#ff8585;text-decoration:line-through;border-radius:3px;padding:1px 4px;border-bottom:2px solid rgba(255,70,70,.45);}
 ins{background:rgba(55,220,110,.16);color:#75ffaa;text-decoration:none;border-radius:3px;padding:1px 4px;border-bottom:2px solid rgba(75,220,120,.45);}
 ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rgba(220,175,45,.45);}
 .sn-mark{background:rgba(56,189,248,.16);border-bottom:2px solid rgba(56,189,248,.55);border-radius:2px;cursor:pointer;padding:0 3px;}
-.sn-icon{font-size:10px;vertical-align:super;margin-left:1px;color:rgba(56,189,248,.65);}
-.sel-tip{position:fixed;z-index:700;background:#060c1c;border:1px solid var(--bd);border-radius:4px;padding:.32rem .65rem;font-size:12px;letter-spacing:2px;color:var(--blue);cursor:pointer;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.6);display:none;}
+.sn-icon{font-size:13.0px;vertical-align:super;margin-left:1px;color:rgba(56,189,248,.65);}
+.sel-tip{position:fixed;z-index:700;background:#060c1c;border:1px solid var(--bd);border-radius:4px;padding:.32rem .65rem;font-size:13.2px;letter-spacing:2px;color:var(--blue);cursor:pointer;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.6);display:none;}
 .hist{background:var(--b2);border:1px solid var(--br);border-radius:var(--r);padding:.8rem 1.1rem;margin-bottom:1rem;}
-.ht{font-size:11px;letter-spacing:3px;color:var(--gd);margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;}
+.ht{font-size:13.1px;letter-spacing:3px;color:var(--gd);margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;}
 .hi{display:flex;align-items:flex-start;gap:.35rem;padding:.12rem 0;}
 .hdd{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:.14rem;flex-shrink:0;}
-.ht2{font-size:13px;color:var(--td);}.hd2{font-size:11px;color:var(--tf);}
-.lnk-s{font-size:11px;letter-spacing:2px;color:var(--bd);text-decoration:none;padding:.12rem .35rem;border:1px solid var(--bd);border-radius:3px;transition:all .15s;}
+.ht2{font-size:13px;color:var(--td);}.hd2{font-size:13.1px;color:var(--tf);}
+.lnk-s{font-size:13.1px;letter-spacing:2px;color:var(--bd);text-decoration:none;padding:.12rem .35rem;border:1px solid var(--bd);border-radius:3px;transition:all .15s;}
 .lnk-s:hover{border-color:var(--blue);color:var(--blue);}
 .sep{height:1px;background:var(--br);margin:1rem 0;}
-.lbl{font-size:12px;letter-spacing:3px;color:var(--gd);margin-bottom:.35rem;display:block;}
+.lbl{font-size:13.2px;letter-spacing:3px;color:var(--gd);margin-bottom:.35rem;display:block;}
 .fdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;height:65px;background:var(--b2);border:1px dashed var(--br);border-radius:5px;cursor:pointer;transition:all .2s;gap:.25rem;}
 .fdrop:hover,.fdrop.ov{border-color:var(--gd);background:var(--gf);}
 .fdrop.sel{border-color:rgba(80,220,130,.35);}
-.fic{font-size:1.2rem;}.fht{font-size:11px;letter-spacing:2px;color:var(--tf);}
+.fic{font-size:1.2rem;}.fht{font-size:13.1px;letter-spacing:2px;color:var(--tf);}
 .ci{width:100%;padding:.6rem .9rem;background:var(--b2);border:1px solid var(--br);border-radius:5px;color:rgba(255,255,255,.7);font-family:'Cinzel',serif;font-size:13px;outline:none;transition:border .18s;margin-top:.65rem;}
 .ci:focus{border-color:var(--gd);}.ci::placeholder{color:var(--tf);}
 .brow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;position:sticky;bottom:0;z-index:50;background:linear-gradient(to top,rgba(10,6,20,0.98) 80%,transparent);padding:.9rem .2rem .7rem;margin-top:1.1rem;}
 .btn{display:flex;flex-direction:column;align-items:center;gap:.18rem;padding:.85rem .7rem .78rem;font-family:'Cinzel',serif;font-size:13px;letter-spacing:3px;cursor:pointer;border-radius:var(--r);transition:all .25s;border:1px solid;background:none;position:relative;overflow:hidden;}
 .btn::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.08),transparent 70%);}
 .btn:hover::before{opacity:1;}
-.btn .bi{font-size:1.2rem;line-height:1;}.btn .bs{font-size:10px;letter-spacing:2px;opacity:.45;margin-top:.1rem;}
+.btn .bi{font-size:1.2rem;line-height:1;}.btn .bs{font-size:13.0px;letter-spacing:2px;opacity:.45;margin-top:.1rem;}
 .btn-g{border-color:rgba(201,162,39,.45);color:#ffd700;background:linear-gradient(135deg,rgba(201,162,39,.12),rgba(107,33,168,.07));}
 .btn-g:hover{box-shadow:0 0 28px rgba(201,162,39,.25);transform:translateY(-2px);}
 .btn-b{border-color:var(--bd);color:var(--blue);background:var(--bf);}
@@ -80,9 +81,9 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 .btn-p{border-color:rgba(167,139,250,.22);color:rgba(167,139,250,.8);background:rgba(167,139,250,.06);}
 .btn-p:hover{border-color:rgba(167,139,250,.42);transform:translateY(-2px);}
 .bot{display:flex;align-items:center;justify-content:space-between;margin-top:.5rem;}
-.lnk{font-size:12px;letter-spacing:2px;color:var(--tf);text-decoration:none;transition:color .17s;}
+.lnk{font-size:13.2px;letter-spacing:2px;color:var(--tf);text-decoration:none;transition:color .17s;}
 .lnk:hover{color:var(--td);}
-.bdg{font-size:10px;letter-spacing:2px;padding:.06rem .32rem;border-radius:20px;border:1px solid;}
+.bdg{font-size:13.0px;letter-spacing:2px;padding:.06rem .32rem;border-radius:20px;border:1px solid;}
 .bo{color:rgba(255,165,50,.65);border-color:rgba(255,165,50,.25);}.bmod{color:rgba(56,189,248,.68);border-color:rgba(56,189,248,.25);}
 .cov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:900;}.cov.on{display:block;}
 .csd{position:fixed;top:0;right:-55vw;width:46vw;min-width:360px;max-width:580px;height:100vh;background:#050d1e;border-left:1px solid var(--bd);z-index:901;transition:right .25s ease;display:flex;flex-direction:column;}
@@ -92,19 +93,19 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 .csd-cl{background:none;border:1px solid var(--br);color:var(--td);font-size:16px;cursor:pointer;padding:.14rem .44rem;border-radius:3px;}
 .csd-cl:hover{border-color:var(--bd);color:var(--t);}
 .clist{flex:1;overflow-y:auto;padding:.6rem 1.2rem;}
-.cempty{font-size:12px;letter-spacing:2px;color:var(--tf);text-align:center;padding:2rem 0;}
+.cempty{font-size:13.2px;letter-spacing:2px;color:var(--tf);text-align:center;padding:2rem 0;}
 .citem{background:rgba(56,189,248,.05);border:1px solid var(--bd);border-radius:var(--r);padding:.55rem .7rem;margin-bottom:.4rem;}
-.cquo{font-size:11px;color:rgba(56,189,248,.55);border-left:2px solid rgba(56,189,248,.22);padding-left:.3rem;margin-bottom:.16rem;font-style:italic;}
+.cquo{font-size:13.1px;color:rgba(56,189,248,.66);border-left:2px solid rgba(56,189,248,.22);padding-left:.3rem;margin-bottom:.16rem;font-style:italic;}
 .ctxt{font-size:15px;color:var(--t);line-height:1.65;font-family:'Crimson Text',serif;}
-.cmeta{font-size:10px;color:var(--tf);margin-top:.16rem;display:flex;justify-content:space-between;}
-.cdel{background:none;border:none;color:rgba(255,80,80,.35);cursor:pointer;font-size:14px;}
+.cmeta{font-size:13.0px;color:var(--tf);margin-top:.16rem;display:flex;justify-content:space-between;}
+.cdel{background:none;border:none;color:rgba(255,80,80,.66);cursor:pointer;font-size:14px;}
 .cdel:hover{color:rgba(255,80,80,.7);}
 .cina{padding:.65rem 1.2rem .85rem;border-top:1px solid var(--brs);flex-shrink:0;}
-.selh{font-size:11px;letter-spacing:2px;color:var(--tf);margin-bottom:.2rem;}
-.selbox{min-height:30px;padding:.26rem .46rem;background:var(--bf);border:1px solid var(--bd);border-radius:3px;font-size:12px;color:rgba(56,189,248,.55);font-style:italic;margin-bottom:.38rem;}
+.selh{font-size:13.1px;letter-spacing:2px;color:var(--tf);margin-bottom:.2rem;}
+.selbox{min-height:30px;padding:.26rem .46rem;background:var(--bf);border:1px solid var(--bd);border-radius:3px;font-size:13.2px;color:rgba(56,189,248,.66);font-style:italic;margin-bottom:.38rem;}
 .cta{width:100%;height:120px;background:var(--b3);border:1px solid var(--br);border-radius:3px;color:var(--t);font-family:'Crimson Text',serif;font-size:15px;padding:.5rem .65rem;resize:none;outline:none;line-height:1.7;}
 .cta:focus{border-color:var(--bd);}.cta::placeholder{color:var(--tf);}
-.cadd{margin-top:.38rem;width:100%;padding:.5rem;background:var(--bf);border:1px solid var(--bd);color:var(--blue);font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;cursor:pointer;border-radius:3px;transition:all .17s;}
+.cadd{margin-top:.38rem;width:100%;padding:.5rem;background:var(--bf);border:1px solid var(--bd);color:var(--blue);font-family:'Cinzel',serif;font-size:13.2px;letter-spacing:2px;cursor:pointer;border-radius:3px;transition:all .17s;}
 .cadd:hover{background:rgba(56,189,248,.12);}
 
 /* ── ЗАКЛИНАНИЕ режимі ── */
@@ -158,7 +159,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
   display:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);
   background:linear-gradient(135deg,rgba(130,60,255,.9),rgba(80,20,180,.9));
   border:1px solid rgba(167,100,255,.6);border-radius:30px;
-  padding:.4rem 1.4rem;font-size:12px;letter-spacing:3px;
+  padding:.4rem 1.4rem;font-size:13.2px;letter-spacing:3px;
   color:rgba(220,180,255,.95);z-index:850;
   box-shadow:0 0 30px rgba(130,60,255,.4);
   animation:badge-float 2s ease-in-out infinite;
@@ -175,7 +176,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 }
 .rune{
   position:absolute;top:-20px;font-size:14px;
-  color:rgba(167,100,255,.6);
+  color:rgba(167,100,255,.66);
   animation:rune-fall linear forwards;
   text-shadow:0 0 8px rgba(167,100,255,.8);
 }
@@ -186,56 +187,53 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 .csd{right:-105vw;width:100vw;min-width:0;max-width:none}
 .dpanel{grid-template-columns:1fr}.dpb{min-height:220px!important}
 .stats{grid-template-columns:1fr 1fr}
-.brow{gap:.4rem}.brow .btn{letter-spacing:0!important;font-size:.7rem!important;padding-left:.3rem!important;padding-right:.3rem!important}
+.brow{gap:.4rem}.brow .btn{letter-spacing:0!important;font-size:0.82rem!important;padding-left:.3rem!important;padding-right:.3rem!important}
 }
 </style>
 
 <div class="pg">
   <div class="bc">
-    <a href="{% url 'my_ideas' %}">ИДЕЯЛАР</a><span>/</span>
+    <a href="{% url 'my_ideas' %}">{% trans "ИДЕЯЛАР" %}</a><span>/</span>
     <a href="{% url 'idea_detail' idea.pk %}">{{ idea.title|truncatechars:24 }}</a><span>/</span>
-    <span>ДАМЫТУ</span>
+    <span>{% trans "ДАМЫТУ" %}</span>
   </div>
   <div class="hd">
     <span class="hd-icon">&#10022;</span>
-    <div class="hd-title">ENCHANTED EDIT</div>
-    <div class="hd-sub">ИДЕЯНЫ ДАМЫТУ &middot; SPELL NOTE ЖАЗУ</div>
+    <h1 class="hd-title">{% trans "ИДЕЯНЫ ДАМЫТУ" %}</h1>
+    <div class="hd-sub">{% trans "Мәтінді өзгерт, қос, белгі қалдыр. Жаңа нұсқа пулға қайтады." %}</div>
   </div>
-  {% if messages %}{% for msg in messages %}
-  <div class="alert {% if msg.tags == 'error' %}ae{% else %}ao{% endif %}">{{ msg }}</div>
-  {% endfor %}{% endif %}
   <div class="stats">
-    <div class="sc"><span class="sv" id="s0">0</span><span class="sl">БАСТАПҚЫ</span></div>
-    <div class="sc"><span class="sv" id="s1">0</span><span class="sl">ЖАҢА</span></div>
-    <div class="sc"><span class="sv" id="s2">+0</span><span class="sl">ӨЗГЕРІС</span></div>
-    <div class="sc"><span class="sv" style="font-size:13px;color:rgba(167,139,250,.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ idea.title }}">{{ idea.title|truncatechars:16 }}</span><span class="sl">ИДЕЯ</span></div>
+    <div class="sc"><span class="sv" id="s0">0</span><span class="sl">{% trans "БАСТАПҚЫ" %}</span></div>
+    <div class="sc"><span class="sv" id="s1">0</span><span class="sl">{% trans "ЖАҢА" %}</span></div>
+    <div class="sc"><span class="sv" id="s2">+0</span><span class="sl">{% trans "ӨЗГЕРІС" %}</span></div>
+    <div class="sc"><span class="sv" style="font-size:13px;color:rgba(167,139,250,.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ idea.title }}">{{ idea.title|truncatechars:16 }}</span><span class="sl">{% trans "ИДЕЯ" %}</span></div>
   </div>
   <div class="legend">
-    <div class="lg"><div class="ld" style="background:#ff8585;box-shadow:0 0 6px rgba(255,80,80,.5)"></div>ӨШІРІЛГЕН</div>
-    <div class="lg"><div class="ld" style="background:#75ffaa;box-shadow:0 0 6px rgba(75,220,130,.5)"></div>ЖАҢА ҚОСЫЛҒАН</div>
-    <div class="lg"><div class="ld" style="background:#ffd055;box-shadow:0 0 6px rgba(220,175,45,.5)"></div>ӨЗГЕРТІЛГЕН</div>
+    <div class="lg"><div class="ld" style="background:#ff8585;box-shadow:0 0 6px rgba(255,80,80,.5)"></div>{% trans "ӨШІРІЛГЕН" %}</div>
+    <div class="lg"><div class="ld" style="background:#75ffaa;box-shadow:0 0 6px rgba(75,220,130,.5)"></div>{% trans "ЖАҢА ҚОСЫЛҒАН" %}</div>
+    <div class="lg"><div class="ld" style="background:#ffd055;box-shadow:0 0 6px rgba(220,175,45,.5)"></div>{% trans "ӨЗГЕРТІЛГЕН" %}</div>
   </div>
   <div class="dpanel">
     <div class="dp">
-      <div class="dph"><span>БАСТАПҚЫ НҰСҚА</span><span class="bdg bo">ORIGINAL</span></div>
+      <div class="dph"><span>{% trans "БАСТАПҚЫ НҰСҚА" %}</span><span class="bdg bo">V1</span></div>
       <div class="dpb orig-pane" id="op"></div>
-      <div class="dpf"><span id="ol">0 таңба</span></div>
+      <div class="dpf"><span id="ol"></span></div>
     </div>
     <div class="dp">
-      <div class="dph"><span>РЕДАКТОР</span><span class="bdg bmod">ENCHANTED</span></div>
-      <div class="dpb edit-pane" id="ep" contenteditable="true" placeholder="Идеяны осында жаз..."></div>
-      <div class="dpf"><span id="el">0 таңба</span><span id="dl">+0</span></div>
+      <div class="dph"><span>{% trans "РЕДАКТОР" %}</span><span class="bdg bmod">{% trans "ЖАҢА" %}</span></div>
+      <div class="dpb edit-pane" id="ep" contenteditable="true" placeholder="{% trans "Идеяны осында жаз..." %}"></div>
+      <div class="dpf"><span id="el"></span><span id="dl">+0</span></div>
     </div>
   </div>
-  <div class="sel-tip" id="sel-tip" onclick="openSidebar()"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Spell Note қос</div>
+  <div class="sel-tip" id="sel-tip" onclick="openSidebar()"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> {% trans "Spell Note қос" %}</div>
   <div class="hist">
-    <div class="ht"><span>&#10022; SPELL HISTORY</span><a href="{% url 'idea_detail' idea.pk %}" class="lnk-s">&#8592; ТОЛЫҚ БЕТКЕ</a></div>
+    <div class="ht"><span>{% trans "НҰСҚАЛАР ТАРИХЫ" %}</span><a href="{% url 'idea_detail' idea.pk %}" class="lnk-s">{% trans "ТОЛЫҚ ТАРИХЫ" %}</a></div>
     {% for v in idea.versions.all|slice:":4" %}
     <div class="hi"><div class="hdd"></div><div>
-      <div class="ht2">{% if v.changes.commit %}&#9998; {{ v.changes.commit }}{% else %}&#10022; Original Spell{% endif %}</div>
+      <div class="ht2">{% if v.changes.commit %}{% trans v.changes.commit %}{% else %}{% trans "Бастапқы нұсқа" %}{% endif %}</div>
       <div class="hd2">{{ v.created_at|date:"d.m.Y H:i" }} &middot; {{ v.modified_by.username|default:"&mdash;" }}</div>
     </div></div>{% empty %}
-    <div style="font-size:11px;color:var(--tf)">Тарих жоқ</div>
+    <div style="font-size:13.1px;color:var(--tf)">{% trans "Тарих жоқ" %}</div>
     {% endfor %}
   </div>
   <form method="POST" action="{% url 'modify_idea' idea.pk %}" id="mf" enctype="multipart/form-data">
@@ -244,35 +242,35 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
     <input type="hidden" name="is_anonymous" id="ha" value="0"/>
     <input type="hidden" name="comments_json" id="hc" value="[]"/>
     <div class="sep"></div>
-    <span class="lbl"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg> ФАЙЛ / СУРЕТ ҚОСУ</span>
+    <span class="lbl"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg> {% trans "ФАЙЛ / СУРЕТ ҚОСУ" %}</span>
     <label class="fdrop" id="fdr" for="fin">
       <input type="file" name="attachment" id="fin" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none">
       <div class="fic" id="fic"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></div>
-      <div class="fht" id="fht">Файлды сүйреп немесе бас</div>
+      <div class="fht" id="fht">{% trans "Файлды сүйреп немесе бас" %}</div>
     </label>
-    <input type="text" name="commit_message" class="ci" placeholder="Spell commit..."/>
+    <input type="text" name="commit_message" class="ci" placeholder="{% trans "Не өзгерткеніңді қысқаша жаз" %}" maxlength="200"/>
     <div class="brow">
-      <button type="button" class="btn btn-b" onclick="openSidebar()"><span class="bi"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>SPELL NOTE<span class="bs" id="cc">0 белгі</span></button>
-      <button type="button" class="btn btn-p" id="spell-btn" onclick="castSpell()"><span class="bi">&#10022;</span>ЗАКЛИНАНИЕ<span class="bs" id="spell-bs">жасырын режим</span></button>
-      <button type="button" class="btn btn-g" onclick="doSave(0)"><span class="bi">&#10022;</span>САҚТАУ<span class="bs">{{ request.user.username }}</span></button>
+      <button type="button" class="btn btn-b" onclick="openSidebar()"><span class="bi"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>SPELL NOTE<span class="bs" id="cc">0 {% trans "белгі" %}</span></button>
+      <button type="button" class="btn btn-p" id="spell-btn" onclick="castSpell()"><span class="bi">&#10022;</span>{% trans "ЗАКЛИНАНИЕ" %}<span class="bs" id="spell-bs">{% trans "жасырын режим" %}</span></button>
+      <button type="button" class="btn btn-g" onclick="doSave(0)"><span class="bi">&#10022;</span>{% trans "САҚТАУ" %}<span class="bs">{{ request.user.username }}</span></button>
     </div>
-    <div class="bot"><a href="{% url 'idea_detail' idea.pk %}" class="lnk">&#8592; БОЛДЫРМАУ</a></div>
+    <div class="bot"><a href="{% url 'idea_detail' idea.pk %}" class="lnk">&#8592; {% trans "БОЛДЫРМАУ" %}</a></div>
   </form>
 </div>
 
 
 <div class="spell-overlay" id="spell-overlay"></div>
-<div class="anon-badge" id="anon-badge">&#9889; ЖАСЫРЫН ЗАКЛИНАНИЕ БЕЛСЕНДІ</div>
+<div class="anon-badge" id="anon-badge">{% trans "ЖАСЫРЫН ЗАКЛИНАНИЕ БЕЛСЕНДІ" %}</div>
 <div class="rune-rain" id="rune-rain"></div>
 <div class="cov" id="cov" onclick="closeSidebar()"></div>
 <div class="csd" id="csd">
   <div class="csd-hd"><span class="csd-t"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> SPELL NOTES</span><button class="csd-cl" onclick="closeSidebar()">&#10005;</button></div>
-  <div class="clist" id="clist"><div class="cempty">Spell Note жоқ</div></div>
+  <div class="clist" id="clist"><div class="cempty">{% trans "Spell Note жоқ" %}</div></div>
   <div class="cina">
-    <div class="selh">Мәтіннен бөлік белгіле, сосын жаз:</div>
-    <div class="selbox" id="selbox">Мәтін белгіленбеген...</div>
-    <textarea class="cta" id="cta" placeholder="Spell Note жаз..."></textarea>
-    <button class="cadd" onclick="addNote()"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> SPELL NOTE ҚОС</button>
+    <div class="selh">{% trans "Мәтіннен бөлік белгіле, сосын жаз:" %}</div>
+    <div class="selbox" id="selbox">{% trans "Мәтін белгіленбеген..." %}</div>
+    <textarea class="cta" id="cta" placeholder="{% trans "Spell Note жаз..." %}"></textarea>
+    <button class="cadd" onclick="addNote()"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> {% trans "SPELL NOTE ҚОС" %}</button>
   </div>
 </div>
 
@@ -341,8 +339,8 @@ function upd(){
   var de=document.getElementById("s2");
   de.textContent=(d>0?"+":"")+d;
   de.style.color=d>0?"#75ffaa":d<0?"#ff8585":"rgba(255,255,255,.2)";
-  document.getElementById("ol").textContent=ol+" таңба";
-  document.getElementById("el").textContent=nl+" таңба";
+  document.getElementById("ol").textContent=ol+" {% trans "таңба" %}";
+  document.getElementById("el").textContent=nl+" {% trans "таңба" %}";
   document.getElementById("dl").textContent=(d>0?"+":"")+d;
   document.getElementById("dl").style.color=de.style.color;
   renderOrig();
@@ -378,24 +376,24 @@ window.closeSidebar=function(){document.getElementById("csd").classList.remove("
 
 function renderList(){
   var list=document.getElementById("clist");
-  if(!NOTES.length){list.innerHTML='<div class="cempty">Spell Note жоқ</div>';document.getElementById("cc").textContent="0 белгі";document.getElementById("hc").value="[]";return;}
+  if(!NOTES.length){list.innerHTML='<div class="cempty">{% trans "Spell Note жоқ" %}</div>';document.getElementById("cc").textContent="0 {% trans "белгі" %}";document.getElementById("hc").value="[]";return;}
   list.innerHTML=NOTES.map(function(n,i){
     return '<div class="citem" id="ci-'+i+'"><div class="cquo">&laquo;'+esc((n.quote||"").substring(0,72))+'&raquo;</div>'
       +'<div class="ctxt">'+esc(n.text||"")+'</div>'
       +'<div class="cmeta"><span>'+new Date(n.id||Date.now()).toLocaleTimeString()+"</span>"
       +'<button class="cdel" onclick="delNote('+i+')">&#10005;</button></div></div>';
   }).join("");
-  document.getElementById("cc").textContent=NOTES.length+" белгі";
+  document.getElementById("cc").textContent=NOTES.length+" {% trans "белгі" %}";
   document.getElementById("hc").value=JSON.stringify(NOTES);
   renderOrig();
 }
 window.addNote=function(){
   var txt=document.getElementById("cta").value.trim();
-  if(!txt){alert("Spell Note мәтінін жаз!");return;}
-  if(!lastSel){alert("Алдымен мәтіннен бөлік белгіле!");return;}
+  if(!txt){alert("{% trans "Spell Note мәтінін жаз!" %}");return;}
+  if(!lastSel){alert("{% trans "Алдымен мәтіннен бөлік белгіле!" %}");return;}
   NOTES.push({id:Date.now(),quote:lastSel,text:txt,author:"{{ request.user.username }}"});
   document.getElementById("cta").value="";lastSel="";
-  document.getElementById("selbox").textContent="Мәтін белгіленбеген...";
+  document.getElementById("selbox").textContent="{% trans "Мәтін белгіленбеген..." %}";
   renderList();
 };
 window.delNote=function(i){NOTES.splice(i,1);renderList();};
@@ -410,7 +408,7 @@ window.castSpell=function(){
     document.getElementById('spell-overlay').classList.remove('active');
     document.getElementById('anon-badge').classList.remove('show');
     document.getElementById('spell-btn').classList.remove('btn-spell');
-    document.getElementById('spell-bs').textContent='жасырын режим';
+    document.getElementById('spell-bs').textContent='{% trans "жасырын режим" %}';
     document.getElementById('rune-rain').innerHTML='';
     return;
   }
@@ -419,7 +417,7 @@ window.castSpell=function(){
   SPELLED=true;
   var btn=document.getElementById('spell-btn');
   btn.classList.add('btn-spell');
-  document.getElementById('spell-bs').textContent='белсенді ✦';
+  document.getElementById('spell-bs').textContent='{% trans "белсенді" %}';
 
   // Overlay
   document.getElementById('spell-overlay').classList.add('active');

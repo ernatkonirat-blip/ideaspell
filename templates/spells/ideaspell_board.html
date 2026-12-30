@@ -1,18 +1,16 @@
-<!DOCTYPE html>
-<html lang="kk">
+{% load static i18n %}{% get_current_language as CL %}<!DOCTYPE html>
+<html lang="{{ CL }}">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+{% include 'spells/_head.html' %}
 <title>IdeaSpell Board</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --gold:#c9a227;--gd:rgba(201,162,39,.4);
+  --gold:#c9a227;--gd:rgba(212,175,55,.6);
   --blue:rgba(56,189,248,.85);--bd:rgba(56,189,248,.35);--bf:rgba(56,189,248,.07);
   --grn:rgba(80,220,130,.85);
   --bg:#020407;--b2:rgba(5,15,35,.96);
   --br:rgba(255,255,255,.13);
-  --t:rgba(255,255,255,.88);--td:rgba(255,255,255,.45);--tf:rgba(255,255,255,.2);
+  --t:rgba(255,255,255,.88);--td:rgba(255,255,255,.72);--tf:rgba(255,255,255,.6);
   --r:8px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -29,7 +27,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020407;font-family:
 .hsep2{width:1px;height:14px;background:rgba(255,255,255,.15);}
 .httl{font-size:15px;letter-spacing:5px;color:var(--gold);white-space:nowrap;font-weight:600;
   text-shadow:0 0 20px rgba(201,162,39,.3);}
-.hbtn{font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.4);text-decoration:none;
+.hbtn{font-size:13.2px;letter-spacing:2px;color:rgba(255,255,255,.66);text-decoration:none;
   padding:.3rem .8rem;border:1px solid rgba(255,255,255,.1);border-radius:4px;transition:all .16s;}
 .hbtn:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.8);}
 
@@ -59,8 +57,8 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
 .v-coll .vc-strip{background:linear-gradient(90deg,rgba(80,220,130,.85),rgba(80,220,130,.2),transparent);}
 
 .vc-hd{padding:.4rem .65rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.06);}
-.vc-ver{font-size:11px;letter-spacing:3px;color:var(--td);}
-.vc-lbl{font-size:10px;letter-spacing:2px;padding:.05rem .28rem;border-radius:20px;border:1px solid;}
+.vc-ver{font-size:13.1px;letter-spacing:3px;color:var(--td);}
+.vc-lbl{font-size:13.0px;letter-spacing:2px;padding:.05rem .28rem;border-radius:20px;border:1px solid;}
 .lbl-o{color:rgba(201,162,39,.9);border-color:rgba(201,162,39,.35);}
 .lbl-e{color:rgba(56,189,248,.9);border-color:rgba(56,189,248,.32);}
 .lbl-c{color:rgba(80,220,130,.9);border-color:rgba(80,220,130,.32);}
@@ -77,9 +75,9 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
 .vc-preview ins{color:#80ffb0;text-decoration:none;background:rgba(80,220,130,.12);border-radius:2px;padding:0 2px;}
 
 .vc-ft{padding:.28rem .65rem;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;align-items:center;}
-.vc-author{font-size:11px;color:var(--tf);}
-.vc-date{font-size:11px;color:var(--tf);}
-.vc-sn{font-size:11px;color:rgba(56,189,248,.6);margin-left:.3rem;}
+.vc-author{font-size:13.1px;color:var(--tf);}
+.vc-date{font-size:13.1px;color:var(--tf);}
+.vc-sn{font-size:13.1px;color:rgba(56,189,248,.66);margin-left:.3rem;}
 
 /* Diff legend */
 .diff-legend{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);
@@ -87,12 +85,12 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
   background:rgba(2,5,15,.85);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.08);border-radius:30px;
   padding:.4rem 1.2rem;}
-.dl-item{display:flex;align-items:center;gap:.35rem;font-size:11px;letter-spacing:2px;color:var(--td);}
+.dl-item{display:flex;align-items:center;gap:.35rem;font-size:13.1px;letter-spacing:2px;color:var(--td);}
 .dl-dot{width:10px;height:10px;border-radius:50%;}
 
 /* Tip */
 #tip{position:fixed;z-index:600;background:#050c18;border:1px solid var(--gd);border-radius:4px;
-  padding:.2rem .5rem;font-size:11px;letter-spacing:2px;color:var(--gold);
+  padding:.2rem .5rem;font-size:13.1px;letter-spacing:2px;color:var(--gold);
   pointer-events:none;opacity:0;transition:opacity .14s;white-space:nowrap;}
 
 /* Modal */
@@ -112,12 +110,12 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
 .m-ttl{font-size:38px;letter-spacing:4px;color:var(--gold);margin-bottom:.7rem;padding-right:3rem;font-weight:600;
   text-shadow:0 0 30px rgba(201,162,39,.35);}
 .m-divider{height:1px;background:linear-gradient(90deg,rgba(201,162,39,.5),rgba(56,189,248,.3),transparent);margin-bottom:1.2rem;}
-.m-meta{font-size:15px;letter-spacing:2px;color:rgba(255,255,255,.5);margin-bottom:1rem;display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center;}
+.m-meta{font-size:15px;letter-spacing:2px;color:rgba(255,255,255,.66);margin-bottom:1rem;display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center;}
 .m-bdg{display:inline-block;font-size:13px;letter-spacing:2px;padding:.15rem .5rem;border-radius:20px;border:1px solid;margin-bottom:1rem;}
 
 /* Diff legend inside modal */
-.m-diff-legend{display:flex;gap:1rem;margin-bottom:.8rem;font-size:12px;letter-spacing:2px;}
-.mdl-item{display:flex;align-items:center;gap:.3rem;color:rgba(255,255,255,.4);}
+.m-diff-legend{display:flex;gap:1rem;margin-bottom:.8rem;font-size:13.2px;letter-spacing:2px;}
+.mdl-item{display:flex;align-items:center;gap:.3rem;color:rgba(255,255,255,.66);}
 .mdl-dot{width:9px;height:9px;border-radius:50%;}
 
 .m-bd{font-family:'Crimson Text',serif;font-size:20px;line-height:2.1;color:rgba(255,255,255,.88);
@@ -137,26 +135,31 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
 .m-btns-wrap{display:flex;justify-content:center;margin-top:2rem;}
 .mb-close-main{padding:.8rem 3.5rem;font-family:'Cinzel',serif;font-size:14px;letter-spacing:3px;
   cursor:pointer;border-radius:4px;border:1px solid rgba(255,255,255,.15);background:none;
-  color:rgba(255,255,255,.5);transition:all .2s;}
+  color:rgba(255,255,255,.66);transition:all .2s;}
 .mb-close-main:hover{border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.85);}
-@media(max-width:700px){.hlog span,.hauth,.hsep2{display:none}.hcenter{flex:1;min-width:0;overflow:hidden}.httl{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:1px!important;font-size:12px!important}.hbtn{flex-shrink:0}}
+.m-note{margin-bottom:.8rem;padding:.8rem 1.1rem;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(56,189,248,.07);font:1.15rem/1.45 'Crimson Text',serif;color:#e8f4ff}.m-note q{display:block;margin-bottom:.25rem;font-style:italic;color:#8fd8fb;quotes:'«' '»'}
+.vc{animation:rise .6s cubic-bezier(.22,1,.36,1) backwards}
+.none{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.2rem;font:1.25rem 'Crimson Text',serif;color:rgba(240,225,185,.85)}
+@media(max-width:700px){.modal{padding:4rem 1.1rem 2rem!important}.m-ttl{font-size:1.5rem!important;letter-spacing:1px!important}.m-bd{padding:1.1rem!important}.diff-legend{width:max-content;max-width:94vw;gap:.8rem}.dl-item{letter-spacing:0!important}
+.hlog span,.hauth,.hsep2{display:none}.hcenter{flex:1;min-width:0;overflow:hidden}.httl{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:1px!important;font-size:13.2px!important}.hbtn{flex-shrink:0}}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
 <div id="tip"></div>
 
+{% include 'spells/_toasts.html' %}
 <div class="hud">
   <span class="hlog">
-    <img src="/static/images/logo.png" style="height:26px;vertical-align:middle;margin-right:.4rem;">
+    <img src="{% static 'images/logo.png' %}" alt="" style="height:26px;vertical-align:middle;margin-right:.4rem;">
     <span style="font-size:13px;letter-spacing:3px;">IDEASPELL</span>
   </span>
   <div class="hcenter">
     <span class="hauth" id="h-auth"></span>
     <span class="hsep2"></span>
-    <span class="httl" id="h-ttl">EVOLUTION BOARD</span>
+    <span class="httl" id="h-ttl"></span>
   </div>
-  <a href="/my-ideas/" class="hbtn">&#8592; АРТҚА</a>
+  <a href="/my-ideas/" class="hbtn">&#8592; {% trans "АРТҚА" %}</a>
 </div>
 
 <div id="board"><div id="inner">
@@ -165,9 +168,9 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
 
 <!-- Diff түстер легендасы -->
 <div class="diff-legend">
-  <div class="dl-item"><div class="dl-dot" style="background:#70ffaa;box-shadow:0 0 6px rgba(80,220,130,.5)"></div>ЖАҢА ҚОСЫЛДЫ</div>
-  <div class="dl-item"><div class="dl-dot" style="background:#ff7070;box-shadow:0 0 6px rgba(255,80,80,.5)"></div>ӨШІРІЛДІ</div>
-  <div class="dl-item"><div class="dl-dot" style="background:rgba(201,162,39,.9);box-shadow:0 0 6px rgba(201,162,39,.4)"></div>БАСТАПҚЫ</div>
+  <div class="dl-item"><div class="dl-dot" style="background:#70ffaa;box-shadow:0 0 6px rgba(80,220,130,.5)"></div>{% trans "ЖАҢА ҚОСЫЛДЫ" %}</div>
+  <div class="dl-item"><div class="dl-dot" style="background:#ff7070;box-shadow:0 0 6px rgba(255,80,80,.5)"></div>{% trans "ӨШІРІЛДІ" %}</div>
+  <div class="dl-item"><div class="dl-dot" style="background:rgba(201,162,39,.9);box-shadow:0 0 6px rgba(201,162,39,.4)"></div>{% trans "БАСТАПҚЫ" %}</div>
 </div>
 
 <div id="mov-sparks"></div>
@@ -178,13 +181,14 @@ canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
     <div class="m-meta" id="m-meta"></div>
     <div id="m-bdg"></div>
     <div class="m-diff-legend">
-      <div class="mdl-item"><div class="mdl-dot" style="background:#70ffaa"></div>Жаңа қосылған</div>
-      <div class="mdl-item"><div class="mdl-dot" style="background:#ff7070"></div>Өшірілген</div>
+      <div class="mdl-item"><div class="mdl-dot" style="background:#70ffaa"></div>{% trans "Жаңа қосылған" %}</div>
+      <div class="mdl-item"><div class="mdl-dot" style="background:#ff7070"></div>{% trans "Өшірілген" %}</div>
     </div>
     <div class="m-divider"></div>
     <div class="m-bd" id="m-bd"></div>
+    <div id="m-notes"></div>
     <div class="m-btns-wrap">
-      <button class="mb-close-main" onclick="closeMov()">&#10005; ЖАБУ</button>
+      <button class="mb-close-main" onclick="closeMov()">{% trans "ЖАБУ" %}</button>
     </div>
   </div>
 </div>
@@ -194,8 +198,8 @@ var DATA={{ data_json|safe }};
 
 // BG Canvas
 var BC=document.getElementById('bg'),BX=BC.getContext('2d');
-BC.width=window.innerWidth;BC.height=window.innerHeight;
-var W=BC.width,H=BC.height,STARS=[];
+var W=BC.width=window.innerWidth,H=BC.height=window.innerHeight,STARS=[];
+window.addEventListener('resize',function(){W=BC.width=window.innerWidth;H=BC.height=window.innerHeight;});
 for(var i=0;i<220;i++)STARS.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*.8+.1,p:Math.random()*Math.PI*2,sp:.1+Math.random()*.3});
 function drawBg(){
   var t=Date.now()/1000;
@@ -223,7 +227,8 @@ function drawBg(){
     BX.fillStyle='rgba(255,255,255,'+a+')';BX.fill();
   });
 }
-(function anim(){drawBg();requestAnimationFrame(anim);})();
+var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function anim(){drawBg();if(!calm)requestAnimationFrame(anim);})();
 
 function esc(s){return s?(s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):''}
 function wdiff(a,b){
@@ -253,8 +258,9 @@ var ITEMS=[];
 if(DATA.mode==='single'){
   document.getElementById('h-ttl').textContent=DATA.title||'IDEA';
   ITEMS=DATA.versions||[];
+  ITEMS.forEach(function(v,i){v.type=i===0?'original':i===1?'enchanted':'collaborative';});
 } else {
-  document.getElementById('h-ttl').textContent='IDEA BOARD';
+  document.getElementById('h-ttl').textContent='{% trans "ИДЕЯЛАР ТАҚТАСЫ" %}';
   ITEMS=(DATA.ideas||[]).map(function(item){
     var vc=item.versions?item.versions.length:(item.version||1);
     item.type=vc<=1?'original':vc===2?'enchanted':'collaborative';
@@ -330,13 +336,13 @@ function buildCards(){
   ITEMS.forEach(function(item,i){
     var isO=i===0;
     var cls=isO?'v-orig':(item.type==='enchanted'?'v-ench':'v-coll');
-    var lbl=isO?'Бастапқы нұсқа':(item.type==='enchanted'?'Enchanted':'Collaborative');
+    var lbl=isO?'{% trans "Бастапқы нұсқа" %}':(item.type==='enchanted'?'{% trans "Дамытылған" %}':'{% trans "Бірлескен" %}');
     var lcls=isO?'lbl-o':(item.type==='enchanted'?'lbl-e':'lbl-c');
     var pos=POS[i];
     var el=document.createElement('div');
     el.className='vc '+cls;
     el.style.left=pos.x+'px';el.style.top=pos.y+'px';
-    el.style.width=CW+'px';
+    el.style.width=CW+'px';el.style.animationDelay=Math.min(i,6)*90+'ms';
     el.dataset.idx=i;
     var dateStr=item.created_at||item.date||'';
     var snCount=(item.comments||[]).length;
@@ -344,7 +350,7 @@ function buildCards(){
     var prev=i>0?ITEMS[i-1]:null;
     var previewHTML=prev
       ? dHTML((prev.content||'').substring(0,120),(item.content||'').substring(0,120))
-      : esc((item.content||'').substring(0,100))+'...';
+      : esc((item.content||'').substring(0,100))+((item.content||'').length>100?'…':'');
     el.innerHTML=
       '<div class="vc-strip"></div>'+
       '<div class="vc-hd">'+
@@ -359,7 +365,7 @@ function buildCards(){
         '<span class="vc-author">'+esc(item.author||'')+(snCount?'<span class="vc-sn">'+'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> '+snCount+'</span>':'')+'</span>'+
         (dateStr?'<span class="vc-date">'+esc(dateStr.substring(0,10))+'</span>':'')+
       '</div>';
-    el.addEventListener('click',function(e){if(this.dataset.dragged==='1')return;showModal(parseInt(this.dataset.idx));});
+    el.addEventListener('click',function(e){if(this.dataset.dragged==='1')return;if(DATA.mode==='all'){location.href='/board/'+item.pk+'/';return;}showModal(parseInt(this.dataset.idx));});
     el.addEventListener('mouseenter',function(e){
       var t=document.getElementById('tip');
       t.textContent=item.title||item.commit||'';
@@ -392,28 +398,34 @@ function build(){initPos();buildSVG();buildCards();}
 // Modal
 function showModal(i){
   var v=ITEMS[i],prev=i>0?ITEMS[i-1]:null,isO=i===0;
-  var ideaTitle=DATA.title||(isO?'Бастапқы нұсқа':(v.commit||'Өзгеріс'));
+  var ideaTitle=DATA.title||(isO?'{% trans "Бастапқы нұсқа" %}':(v.commit||'{% trans "Өзгеріс" %}'));
   document.getElementById('m-ttl').textContent=ideaTitle;
-  var auth=v.is_anon?'Анонимді':(v.author||'—');
+  var auth=v.is_anon?'{% trans "Анонимді" %}':(v.author||'—');
   var dateStr=v.created_at||v.date||'';
   var chain='';
   if(!isO&&ITEMS[0]){
-    var origAuth=ITEMS[0].is_anon?'Анонимді':(ITEMS[0].author||'—');
+    var origAuth=ITEMS[0].is_anon?'{% trans "Анонимді" %}':(ITEMS[0].author||'—');
     chain='<span style="color:rgba(201,162,39,.85);font-size:14px">✦ '+esc(origAuth)+'</span>'
-         +'<span style="color:rgba(255,255,255,.2);margin:0 .5rem">→</span>'
+         +'<span style="color:rgba(255,255,255,.66);margin:0 .5rem">→</span>'
          +'<span style="color:rgba(56,189,248,.9);font-size:14px">'+esc(auth)+'</span>';
   } else {
     chain='<span style="color:rgba(201,162,39,.9);font-size:14px">✦ '+esc(auth)+'</span>';
   }
   document.getElementById('m-meta').innerHTML=chain
-    +'<span style="color:rgba(255,255,255,.2);margin:0 .5rem">|</span>'
-    +'<span style="color:rgba(255,255,255,.4);font-size:13px">v'+(v.version||i+1)+'</span>'
-    +(dateStr?'<span style="color:rgba(56,189,248,.4);font-size:12px">'+esc(dateStr.substring(0,10))+'</span>':'');
+    +'<span style="color:rgba(255,255,255,.66);margin:0 .5rem">|</span>'
+    +'<span style="color:rgba(255,255,255,.66);font-size:13px">v'+(v.version||i+1)+'</span>'
+    +(dateStr?'<span style="color:rgba(56,189,248,.66);font-size:13.2px">'+esc(dateStr.substring(0,10))+'</span>':'');
   var bs=isO?'color:rgba(201,162,39,.9);border-color:rgba(201,162,39,.35)':v.type==='enchanted'?'color:rgba(56,189,248,.9);border-color:rgba(56,189,248,.32)':'color:rgba(80,220,130,.9);border-color:rgba(80,220,130,.32)';
-  var lbl=isO?'Бастапқы нұсқа':(v.type==='enchanted'?'Enchanted':'Collaborative');
+  var lbl=isO?'{% trans "Бастапқы нұсқа" %}':(v.type==='enchanted'?'{% trans "Дамытылған" %}':'{% trans "Бірлескен" %}');
   document.getElementById('m-bdg').innerHTML='<span class="m-bdg" style="'+bs+'">'+lbl+'</span>';
   document.getElementById('m-bd').innerHTML=prev?dHTML(prev.content||'',v.content||''):esc(v.content||'').replace(/\n/g,'<br>');
-  if(v.attachment)document.getElementById('m-bd').innerHTML+='<p style="margin-top:1rem"><a style="color:#7dd3fc" href="'+encodeURI(v.attachment)+'">Қосылған файлды жүктеу</a></p>';
+  if(v.attachment)document.getElementById('m-bd').innerHTML+='<p style="margin-top:1rem"><a style="color:#7dd3fc" href="'+encodeURI(v.attachment)+'">{% trans "Қосылған файлды жүктеу" %}</a></p>';
+  // Дамытқан адамның Spell Note белгілері
+  var notes=document.getElementById('m-notes');notes.innerHTML='';
+  (v.comments||[]).forEach(function(n){
+    var d=document.createElement('div'),q=document.createElement('q'),p=document.createElement('p');
+    d.className='m-note';q.textContent=n.quote||'';p.textContent=n.text||'';d.appendChild(q);d.appendChild(p);notes.appendChild(d);
+  });
   document.getElementById('mov').classList.add('show');
   launchSparks();
 }
@@ -449,6 +461,9 @@ bd.addEventListener('touchmove',function(e){if(e.target.closest('.modal'))return
 document.addEventListener('mouseup',function(){if(panning){panning=false;bd.classList.remove('grabbing');}});
 
 build();
+if(!ITEMS.length)bd.insertAdjacentHTML('beforeend','<div class="none">{% trans "Әзірге идея жоқ" %}<a class="btn-gold" href="{% url 'create_idea' %}">{% trans "ИДЕЯ ЖАЗУ" %}</a></div>');
+// Барлық идея тақтасында карта идеяның өз тарихын ашады
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMov();});
 </script>
 </body>
 </html>

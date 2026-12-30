@@ -1,155 +1,111 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="kk">
+{% load static i18n %}{% get_current_language as CL %}<!DOCTYPE html>
+<html lang="{{ CL }}">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% include 'spells/_head.html' %}
 <title>IdeaSpell</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at top,#1a0f2e 0%,#0a0515 50%,#03020a 100%);font-family:'Cinzel',serif;cursor:none;}
-#starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
-#cursorCanvas{position:fixed;inset:0;z-index:9998;pointer-events:none;}
-.cursor-core{position:fixed;z-index:9999;pointer-events:none;width:8px;height:8px;border-radius:50%;background:#ffd700;box-shadow:0 0 10px rgba(255,215,0,0.9);transform:translate(-50%,-50%);}
-.navbar{position:fixed;top:0;left:0;right:0;z-index:100;height:80px;display:flex;align-items:center;justify-content:space-between;padding:0.5rem 2.5rem 0;background:linear-gradient(180deg,rgba(3,2,10,0.95),transparent);border-bottom:1px solid rgba(201,162,39,0.08);backdrop-filter:blur(12px);}
-.logo{display:flex;align-items:center;gap:0.75rem;text-decoration:none;}
-.logo-img{width:70px;height:70px;filter:drop-shadow(0 0 10px rgba(255,215,0,0.4));}
-.logo-text{font-family:'IM Fell English SC',serif;font-size:1.7rem;letter-spacing:5px;background:linear-gradient(135deg,#ffd700,#c9a227);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.nav-right{display:flex;align-items:center;gap:1rem;}
-.nav-username{font-size:0.7rem;letter-spacing:3px;color:rgba(201,162,39,0.5);text-transform:uppercase;}
-.nav-icon{width:36px;height:36px;border-radius:50%;border:1px solid rgba(201,162,39,0.2);background:rgba(201,162,39,0.04);display:flex;align-items:center;justify-content:center;cursor:none;transition:all 0.5s;text-decoration:none;color:rgba(255,215,0,0.5);font-size:0.8rem;}
-.nav-icon:hover{border-color:rgba(201,162,39,0.5);box-shadow:0 0 14px rgba(201,162,39,0.2);color:#ffd700;}
-.stats-bar{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:90;display:flex;gap:1.5rem;padding:0.5rem 1.5rem;background:rgba(3,2,10,0.6);border:1px solid rgba(201,162,39,0.08);border-radius:40px;backdrop-filter:blur(10px);animation:fadeIn 1s 0.5s both;}
-@keyframes fadeIn{from{opacity:0;transform:translateX(-50%) translateY(-10px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
-.stat-pill{display:flex;flex-direction:column;align-items:center;gap:0.1rem;padding:0 0.75rem;border-right:1px solid rgba(201,162,39,0.1);}
-.stat-pill:last-child{border-right:none;}
-.stat-num{font-size:0.95rem;color:#ffd700;text-shadow:0 0 12px rgba(255,215,0,0.4);}
-.stat-lbl{font-size:0.48rem;letter-spacing:2px;color:rgba(201,162,39,0.4);}
-.center{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;}
-.cards-wrap{display:flex;align-items:center;justify-content:center;gap:4rem;}
-.card{position:relative;width:320px;border-radius:8px;text-decoration:none;cursor:none;transition:transform 0.45s cubic-bezier(0.4,0,0.2,1),box-shadow 0.45s;}
-.card::before{content:'';position:absolute;inset:0;border-radius:8px;background:radial-gradient(ellipse at 50% 0%,var(--glow),transparent 65%);opacity:0.4;transition:opacity 0.4s;}
-.card:hover::before{opacity:0.85;}
-.card-past{background:linear-gradient(160deg,rgba(30,28,45,0.92),rgba(15,14,25,0.97));border:1px solid rgba(180,160,220,0.2);--glow:rgba(180,160,220,0.15);}
-.card-past:hover{transform:translateY(-8px) scale(1.04);box-shadow:0 0 50px rgba(150,130,200,0.18),0 20px 40px rgba(0,0,0,0.4);}
-.card-present{background:linear-gradient(160deg,rgba(40,28,8,0.92),rgba(20,12,2,0.97));border:1px solid rgba(201,162,39,0.38);--glow:rgba(201,162,39,0.22);transform:scale(1.20);}
-.card-present:hover{transform:translateY(-10px) scale(1.1);box-shadow:0 0 80px rgba(201,162,39,0.28),0 24px 50px rgba(0,0,0,0.5);}
-.card-future{background:linear-gradient(160deg,rgba(25,15,45,0.92),rgba(12,6,25,0.97));border:1px solid rgba(168,85,247,0.22);--glow:rgba(168,85,247,0.15);cursor:pointer;}
-.card-future:hover{transform:translateY(-8px) scale(1.04);box-shadow:0 0 50px rgba(168,85,247,0.18),0 20px 40px rgba(0,0,0,0.4);}
-@keyframes cardGlow{0%,100%{box-shadow:0 0 30px rgba(201,162,39,0.3),0 0 60px rgba(201,162,39,0.15),0 20px 40px rgba(0,0,0,0.5);}50%{box-shadow:0 0 50px rgba(201,162,39,0.6),0 0 100px rgba(201,162,39,0.3),0 20px 40px rgba(0,0,0,0.5);}}
-@keyframes cardGlowPast{0%,100%{box-shadow:0 0 30px rgba(180,160,220,0.3),0 0 60px rgba(180,160,220,0.1),0 20px 40px rgba(0,0,0,0.5);}50%{box-shadow:0 0 50px rgba(180,160,220,0.5),0 0 100px rgba(180,160,220,0.25),0 20px 40px rgba(0,0,0,0.5);}}
-@keyframes cardGlowFuture{0%,100%{box-shadow:0 0 30px rgba(168,85,247,0.3),0 0 60px rgba(168,85,247,0.1),0 20px 40px rgba(0,0,0,0.5);}50%{box-shadow:0 0 50px rgba(168,85,247,0.5),0 0 100px rgba(168,85,247,0.25),0 20px 40px rgba(0,0,0,0.5);}}
-.card-past{animation:cardGlowPast 3s ease-in-out infinite;}
-.card-present{animation:cardGlow 2.5s ease-in-out infinite;}
-.card-future{animation:cardGlowFuture 3.5s ease-in-out infinite;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{background:#0a0515}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0,#22133d 0%,#0a0515 55%,#03020a 100%);background-attachment:fixed;font-family:Cinzel,serif;color:#e8d5a3;display:flex;flex-direction:column}
+#cursorCanvas{position:fixed;inset:0;z-index:9998;pointer-events:none}
+.cursor-core{position:fixed;z-index:9999;pointer-events:none;width:8px;height:8px;border-radius:50%;background:#ffd700;box-shadow:0 0 10px rgba(255,215,0,.9);transform:translate(-50%,-50%)}
+@media(hover:hover) and (pointer:fine){body,body *{cursor:none!important}.modal-overlay.open,.modal-overlay.open *{cursor:auto!important}}
+@media(hover:none){#cursorCanvas,.cursor-core{display:none}}
+.stage{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:clamp(.6rem,2vh,1.6rem);padding:80px 1rem 1rem}
+.stats{display:flex;border:1px solid rgba(201,162,39,.22);border-radius:40px;background:rgba(6,3,18,.6);padding:.45rem .6rem;animation:rise .7s .1s both}
+.stats>*{padding:0 1.3rem;text-align:center;text-decoration:none;color:inherit}.stats>*+*{border-left:1px solid rgba(201,162,39,.2)}
+.stats b{display:block;font-size:1.15rem;font-weight:600;color:#ffd95e;line-height:1.25}.stats span{font-size:.78rem;letter-spacing:1px;color:rgba(230,205,140,.75)}
+.cards{--h:min(56vh,600px);display:flex;align-items:center;justify-content:center;gap:clamp(1.6rem,4.5vw,4.4rem);perspective:1500px}
+.card{--glow:201,162,39;position:relative;display:block;background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:none;text-align:center;animation:cardIn .95s cubic-bezier(.22,1,.36,1) both}
+.card-past{--glow:180,160,230;animation-delay:.12s}.card-future{--glow:168,85,247;animation-delay:.24s}
+@keyframes cardIn{from{opacity:0;transform:translateY(60px) rotateX(-18deg)}}
+.tilt{position:relative;display:block;border-radius:10px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.card img{display:block;height:calc(var(--h)*.82);width:auto;border-radius:10px;position:relative}
+.card-present img{height:var(--h)}
+/* Жарық жеке қабатта: тек opacity қозғалады, сондықтан тежелмейді */
+.tilt::before{content:'';position:absolute;inset:0;border-radius:12px;box-shadow:0 0 46px 6px rgba(var(--glow),.6),0 0 110px 10px rgba(var(--glow),.28);animation:breathe 4s ease-in-out infinite}
+.card-present .tilt::before{animation-duration:3s}
+@keyframes breathe{0%,100%{opacity:.4}50%{opacity:.95}}
+.shine{position:absolute;inset:0;border-radius:10px;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,240,190,.34),transparent 46%);mix-blend-mode:screen}
+.cap{display:block;margin-top:.95rem;transition:transform .35s cubic-bezier(.22,1,.36,1)}.cap b{display:block;font-size:1.08rem;font-weight:600;letter-spacing:3px;color:#ecc95f}.cap small{font:1.08rem 'Crimson Text',serif;color:rgba(240,225,185,.78)}
+@media(hover:hover){.card:hover .shine{opacity:1}.card:hover .tilt{transform:translateY(-10px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03)}}
+.card:focus-visible{outline:0}.card:focus-visible .tilt{outline:3px solid #ffd95e;outline-offset:6px}
+.act{text-align:center;animation:rise .8s .55s both}
+.act .btn-gold{min-height:54px;padding:0 46px;font-size:1.05rem;letter-spacing:4px}
+.quote{margin-top:.9rem;font:italic 1.18rem/1.4 'Crimson Text',serif;color:rgba(240,225,185,.76);max-width:60ch}
+.foot{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 2rem;padding:.4rem 1rem 1.1rem}.foot a{font-size:.84rem;letter-spacing:1.5px;color:rgba(230,210,160,.66);text-decoration:none;padding:.35rem 0}.foot a:hover{color:#ffd95e}
+@media(max-height:760px) and (min-width:861px){.cards{--h:50vh}.cap{margin-top:.6rem}.act .btn-gold{min-height:46px}.quote{margin-top:.5rem}}
+@media(max-width:860px){
+.stage{padding-top:84px;gap:1.5rem}
+.cards{--h:auto;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 1.1rem;width:min(430px,100%)}
+.card-present{grid-column:1/-1;order:-1;justify-self:center}.card img,.card-present img{height:auto;width:100%}.card-present .tilt{width:min(62vw,250px);margin:auto}
+.stats>*{padding:0 .9rem}.foot{gap:.2rem 1.4rem}
+}
 .modal-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity 0.35s;}
-.modal-overlay.open{opacity:1;pointer-events:all;}
-.modal{width:min(460px,92vw);background:linear-gradient(160deg,rgba(22,12,42,0.98),rgba(8,4,18,0.99));border:1px solid rgba(168,85,247,0.28);border-radius:8px;padding:2.2rem;position:relative;}
-.modal-close{position:absolute;top:0.9rem;right:0.9rem;width:28px;height:28px;border-radius:50%;border:1px solid rgba(168,85,247,0.2);background:transparent;color:rgba(168,85,247,0.4);cursor:none;font-size:0.7rem;display:flex;align-items:center;justify-content:center;transition:all 0.3s;}
+.modal-overlay.open .modal{transform:none}.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{transform:translateY(14px) scale(.97);transition:transform .35s cubic-bezier(.22,1,.36,1);width:min(460px,92vw);background:linear-gradient(160deg,rgba(22,12,42,0.98),rgba(8,4,18,0.99));border:1px solid rgba(168,85,247,0.28);border-radius:8px;padding:2.2rem;position:relative;}
+.modal-close{position:absolute;top:0.9rem;right:0.9rem;width:28px;height:28px;border-radius:50%;border:1px solid rgba(168,85,247,0.2);background:transparent;color:rgba(168,85,247,0.4);cursor:pointer;font-size:0.7rem;display:flex;align-items:center;justify-content:center;transition:all 0.3s;}
 .modal-close:hover{border-color:rgba(168,85,247,0.5);color:rgba(200,150,255,0.8);}
-.modal-head{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:5px;color:rgba(168,85,247,0.75);margin-bottom:0.3rem;}
-.modal-sub{font-size:0.46rem;letter-spacing:2px;color:rgba(255,255,255,0.18);margin-bottom:1.8rem;}
+.modal-head{font-family:'Cinzel',serif;font-size:1.15rem;letter-spacing:3px;color:rgba(168,85,247,0.75);margin-bottom:0.3rem;}
+.modal-sub{font:1.05rem "Crimson Text",serif;color:rgba(230,215,255,.7);margin-bottom:1.8rem;}
 .field{margin-bottom:1.1rem;}
-.field label{display:block;font-size:0.46rem;letter-spacing:3px;color:rgba(168,85,247,0.5);margin-bottom:0.45rem;}
-.field textarea,.field input[type=datetime-local]{width:100%;padding:0.75rem 0.9rem;background:rgba(168,85,247,0.04);border:1px solid rgba(168,85,247,0.14);border-radius:3px;color:rgba(220,200,255,0.88);font-family:'Cinzel',serif;font-size:0.72rem;outline:none;transition:border-color 0.3s;resize:none;color-scheme:dark;}
+.field label{display:block;font-size:.85rem;letter-spacing:2px;color:rgba(205,165,255,.9);margin-bottom:0.45rem;}
+.field textarea,.field input[type=datetime-local]{width:100%;padding:0.75rem 0.9rem;background:rgba(168,85,247,0.04);border:1px solid rgba(168,85,247,0.14);border-radius:3px;color:rgba(220,200,255,0.88);font:1.15rem 'Crimson Text',serif;outline:none;transition:border-color 0.3s;resize:none;color-scheme:dark;}
 .field textarea{height:110px;}
 .field textarea:focus,.field input[type=datetime-local]:focus{border-color:rgba(168,85,247,0.38);}
 .modal-btns{display:flex;gap:0.8rem;justify-content:flex-end;margin-top:1rem;}
-.mbtn{padding:0.55rem 1.3rem;font-family:'Cinzel',serif;font-size:0.52rem;letter-spacing:3px;border-radius:2px;cursor:none;transition:all 0.3s;}
-.mbtn-cancel{background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.28);}
+.mbtn{padding:0.55rem 1.3rem;font-family:'Cinzel',serif;font-size:.85rem;font-weight:700;letter-spacing:2px;border-radius:2px;cursor:pointer;transition:all 0.3s;}
+.mbtn-cancel{background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,.7);}
 .mbtn-cancel:hover{border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.45);}
 .mbtn-save{background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.32);color:rgba(200,150,255,0.8);}
 .mbtn-save:hover{border-color:rgba(168,85,247,0.6);color:rgba(220,180,255,0.95);box-shadow:0 0 20px rgba(168,85,247,0.2);}
-.saved-msg{font-size:0.48rem;letter-spacing:2px;color:rgba(168,85,247,0.6);margin-top:0.8rem;text-align:center;opacity:0;transition:opacity 0.4s;}
+.saved-msg{font:1.08rem "Crimson Text",serif;min-height:1.3em;color:#d9bdff;margin-top:0.8rem;text-align:center;opacity:0;transition:opacity 0.4s;}
 .saved-msg.show{opacity:1;}
-.footer{position:fixed;bottom:0;left:0;right:0;z-index:10;padding:1.5rem;display:flex;justify-content:center;gap:2.5rem;background:linear-gradient(to top,rgba(0,0,0,0.5),transparent);}
-.footer-link{font-size:0.58rem;letter-spacing:3px;color:rgba(255,255,255,0.1);text-decoration:none;transition:color 0.5s;cursor:none;}
-.footer-link:hover{color:rgba(201,162,39,0.4);}
-@media(max-height:900px){.cards-wrap{transform:translateY(30px) scale(.86);}}
-@media(max-height:800px){.cards-wrap{transform:translateY(38px) scale(.7);}}
-@media(hover:none){html,body{cursor:auto}#cursorCanvas,.cursor-core{display:none}}
-@media(max-width:900px){
-html,body{height:auto;min-height:100%;overflow:auto;overflow-x:hidden}
-html{background:#0a0515}body{background:radial-gradient(ellipse at top,#1a0f2e 0%,#0a0515 60%)}
-.navbar{height:64px;padding:0 1rem}.logo-img{width:46px;height:46px}.logo-text{font-size:1.15rem;letter-spacing:3px}.nav-username{display:none}.nav-right{gap:.5rem}
-.stats-bar{position:absolute;top:78px;gap:.4rem;padding:.5rem .8rem}
-.center{position:relative;inset:auto;padding:160px 1rem 2rem}
-.cards-wrap{flex-direction:column;gap:2.2rem;transform:none}
-.card,.card-present{width:min(270px,72vw);transform:none}
-.footer{position:relative;flex-wrap:wrap;gap:.6rem 1.6rem}.footer-link{color:rgba(230,210,160,.6);padding:.4rem 0}
-.modal{max-height:92vh;overflow:auto;padding:1.6rem 1.2rem}.modal .field textarea,.modal .field input{font-size:16px!important}
-}
+
+@media(max-width:860px){.modal{max-height:92vh;overflow:auto;padding:1.7rem 1.2rem}}
 </style>
 </head>
 <body>
-<canvas id="starCanvas"></canvas>
-<canvas id="cursorCanvas"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="cursorCanvas" aria-hidden="true"></canvas>
 <div class="cursor-core" id="cursorCore"></div>
-<nav class="navbar">
-<a href="{% url 'main' %}" class="logo">
-<img src="{% static 'images/logo.png' %}" alt="IdeaSpell" class="logo-img">
-<span class="logo-text">IDEASPELL</span>
-</a>
-<div class="nav-right">
-<span class="nav-username">{{ user.username }}</span>
-<a href="{% url 'my_ideas' %}" class="nav-icon" title="Тарих">◈</a>
-<a href="{% url 'notifications' %}" class="nav-icon" title="Хабарламалар">◉</a>
-<a href="{% url 'logout' %}" class="nav-icon" title="Шығу">⏻</a>
+{% include 'spells/_nav.html' %}
+{% include 'spells/_toasts.html' %}
+<main class="stage">
+<h1 class="sr">IdeaSpell</h1>
+<div class="stats"><a href="{% url 'my_ideas' %}"><b>{{ stats.ideas }}</b><span>{% trans "Идея" %}</span></a><a href="{% url 'exchange_list' %}"><b>{{ stats.got }}</b><span>{% trans "Алмасу" %}</span></a><a href="{% url 'exchange_list' %}"><b>{{ stats.dev }}</b><span>{% trans "Дамыту" %}</span></a></div>
+<div class="cards">
+<a href="{% url 'my_ideas' %}" class="card card-past"><span class="tilt"><img src="{% static 'images/card_past.webp' %}" width="591" height="1137" alt=""><i class="shine"></i></span><span class="cap"><b>{% trans "ӨТКЕН ШАҚ" %}</b><small>{% trans "Идеяларың мен тарихы" %}</small></span></a>
+<a href="{% url 'create_idea' %}" class="card card-present"><span class="tilt"><img src="{% static 'images/card_present.webp' %}" width="591" height="1145" alt=""><i class="shine"></i></span><span class="cap"><b>{% trans "ОСЫ ШАҚ" %}</b><small>{% trans "Жаңа идея жазу" %}</small></span></a>
+<button type="button" id="futureCard" class="card card-future"><span class="tilt"><img src="{% static 'images/card_future.webp' %}" width="591" height="1146" alt=""><i class="shine"></i></span><span class="cap"><b>{% trans "БОЛАШАҚ" %}</b><small>{% trans "Уақыт капсуласы" %}</small></span></button>
 </div>
-</nav>
-<div class="stats-bar">
-<div class="stat-pill"><span class="stat-num">{{ ideas_count|default:"0" }}</span><span class="stat-lbl">ИДЕЯ</span></div>
-<a class="stat-pill" href="{% url 'exchange' %}" title="Идея алмасу" style="text-decoration:none"><span class="stat-num">{{ exchanges_count|default:"—" }}</span><span class="stat-lbl">АЛМАСУ</span></a>
-<div class="stat-pill"><span class="stat-num">{{ user.username|slice:":1"|upper }}</span><span class="stat-lbl">RANK</span></div>
-</div>
-<div class="center">
-<div class="cards-wrap">
-<a href="{% url 'my_ideas' %}" class="card card-past">
-<img src="{% static 'images/Өткен шақ.png' %}" style="width:100%;height:auto;display:block;border-radius:inherit;">
-</a>
-<a href="{% url 'create_idea' %}" class="card card-present">
-<img src="{% static 'images/Осы шақ.png' %}" style="width:100%;height:auto;display:block;border-radius:inherit;">
-</a>
-<div class="card card-future" id="futureCard">
-<img src="{% static 'images/Болашақ.png' %}" style="width:100%;height:auto;display:block;border-radius:inherit;">
-</div>
-</div>
-</div>
+<div class="act"><a class="btn-gold" href="{% url 'exchange' %}">{% trans "ИДЕЯ АЛМАСУ" %}</a><p class="quote">{{ quote }}</p></div>
+</main>
 {% csrf_token %}
 <div class="modal-overlay" id="futureModal">
-<div class="modal">
-<button class="modal-close" id="modalClose">✕</button>
-<div class="modal-head">◆ УАҚЫТ КАПСУЛАСЫ</div>
-<div class="modal-sub">ИДЕЯ МӨРЛЕНЕДІ · БЕЛГІЛІ УАҚЫТТА АШЫЛАДЫ</div>
+<div class="modal" role="dialog" aria-modal="true">
+<button class="modal-close" id="modalClose" aria-label="{% trans "Жабу" %}">✕</button>
+<div class="modal-head">◆ {% trans "УАҚЫТ КАПСУЛАСЫ" %}</div>
+<div class="modal-sub">{% trans "ИДЕЯ МӨРЛЕНЕДІ · БЕЛГІЛІ УАҚЫТТА АШЫЛАДЫ" %}</div>
 <div class="field">
-<label>ИДЕЯ</label>
-<textarea id="capsuleText" placeholder="Болашаққа жазба..."></textarea>
+<label for="capsuleText">{% trans "ИДЕЯ" %}</label>
+<textarea id="capsuleText" placeholder="{% trans "Болашаққа жазба..." %}"></textarea>
 </div>
 <div class="field">
-<label>АШЫЛУ УАҚЫТЫ</label>
+<label for="capsuleDate">{% trans "АШЫЛУ УАҚЫТЫ" %}</label>
 <input type="datetime-local" id="capsuleDate">
 </div>
 <div class="modal-btns">
-<button class="mbtn mbtn-cancel" id="modalCancel">БОЛДЫРМАУ</button>
-<button class="mbtn mbtn-save" id="modalSave">◆ МӨРЛЕУ</button>
+<button class="mbtn mbtn-cancel" id="modalCancel">{% trans "БОЛДЫРМАУ" %}</button>
+<button class="mbtn mbtn-save" id="modalSave">◆ {% trans "МӨРЛЕУ" %}</button>
 </div>
-<div class="saved-msg" id="savedMsg">✦ Идея мөрленді. Уақыты келгенде ашылады.</div>
+<div class="saved-msg" id="savedMsg"></div>
 </div>
 </div>
-<footer class="footer">
-<a href="{% url 'rules' %}" class="footer-link">ЕРЕЖЕЛЕР</a>
-<a href="{% url 'exchange' %}" class="footer-link">ИДЕЯ АЛМАСУ</a>
-<a href="{% url 'my_ideas' %}" class="footer-link">ПРОФИЛЬ</a>
-</footer>
+
+<footer class="foot"><a href="{% url 'rules' %}">{% trans "Ережелер" %}</a><a href="{% url 'hall' %}">{% trans "Даңқ залы" %}</a><a href="{% url 'exchange_list' %}">{% trans "Алмасу тарихы" %}</a><a href="{% url 'profile' %}">{% trans "Профиль" %}</a></footer>
 <script>
-const sc=document.getElementById('starCanvas'),sctx=sc.getContext('2d');
-let stars=[];
-function rsz(){sc.width=innerWidth;sc.height=innerHeight;}
-function iSt(){stars=Array.from({length:250},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.1+0.2,sp:0.002+Math.random()*0.006,ph:Math.random()*Math.PI*2}));}
-function dSt(t=0){sctx.clearRect(0,0,sc.width,sc.height);stars.forEach(s=>{const a=0.1+0.5*(0.5+0.5*Math.sin(t*s.sp+s.ph));sctx.beginPath();sctx.arc(s.x,s.y,s.r,0,Math.PI*2);sctx.fillStyle="rgba(220,200,255,"+a+")";sctx.shadowBlur=4;sctx.shadowColor="rgba(220,200,255,0.5)";sctx.fill();});requestAnimationFrame(dSt);}
-rsz();iSt();dSt();
-window.addEventListener('resize',()=>{rsz();iSt();cc.width=innerWidth;cc.height=innerHeight;});
+if(matchMedia('(hover:hover)').matches){
 const cc=document.getElementById('cursorCanvas'),cctx=cc.getContext('2d');
 cc.width=innerWidth;cc.height=innerHeight;
 const core=document.getElementById('cursorCore');
@@ -200,11 +156,19 @@ cctx.globalAlpha=1;return true;
 requestAnimationFrame(drawCursor);
 }
 drawCursor();
+addEventListener('resize',()=>{cc.width=innerWidth;cc.height=innerHeight;});
+document.querySelectorAll('.card').forEach(c=>{
+const t=c.querySelector('.tilt');
+c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=Math.min(1,(e.clientY-b.top)/t.offsetHeight);t.style.setProperty('--ry',(x-.5)*16+'deg');t.style.setProperty('--rx',(.5-y)*11+'deg');t.style.setProperty('--mx',x*100+'%');t.style.setProperty('--my',y*100+'%');});
+c.addEventListener('pointerleave',()=>{t.style.setProperty('--ry','0deg');t.style.setProperty('--rx','0deg');});
+});
+}
 const modal=document.getElementById('futureModal');
 const now=new Date(Date.now()+3600000);
 const pad=n=>String(n).padStart(2,'0');
 document.getElementById('capsuleDate').min=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
-document.getElementById('futureCard').addEventListener('click',()=>modal.classList.add('open'));
+document.getElementById('futureCard').addEventListener('click',()=>{modal.classList.add('open');document.getElementById('capsuleText').focus();});
+addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');});
 document.getElementById('modalClose').addEventListener('click',()=>modal.classList.remove('open'));
 document.getElementById('modalCancel').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
@@ -215,11 +179,11 @@ if(!txt||!dt)return;
 const msg=document.getElementById('savedMsg'),body=new FormData();
 body.append('text',txt);body.append('open_at',dt);
 fetch('{% url "create_capsule" %}',{method:'POST',body:body,headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value}})
-.then(r=>r.json()).catch(()=>({error:'Байланыс қатесі. Қайта көріңіз'}))
+.then(r=>r.json()).catch(()=>({error:'{% trans "Байланыс қатесі. Қайта көріңіз" %}'}))
 .then(d=>{
 const ok=d.status==='ok';
-msg.textContent=ok?'✦ Идея мөрленді. «Өткен шақ» бөлімінде уақыты келгенде ашылады.':d.error;
-msg.classList.add('show');
+msg.textContent=ok?'{% trans "Идея мөрленді. Уақыты келгенде «Өткен шақ» бөлімінде ашылады." %}':d.error;
+msg.classList.add('show');if(ok)Fx.burst(innerWidth/2,innerHeight/2,70);
 setTimeout(()=>{msg.classList.remove('show');if(ok){modal.classList.remove('open');document.getElementById('capsuleText').value='';document.getElementById('capsuleDate').value='';}},2800);
 });
 });

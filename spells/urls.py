@@ -4,7 +4,6 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('idea/<uuid:pk>/like/', views.like_idea, name='like_idea'),
     path('board/', views.ideaspell_board, name='ideaspell_board'),
     path('board/<uuid:pk>/', views.idea_board_pk, name='idea_board'),
     path('', views.home, name='home'),
@@ -24,6 +23,8 @@ urlpatterns = [
     path('exchange/pick/<int:index>/', views.exchange_pick, name='exchange_pick'),
     path('exchange/history/', views.exchange_list, name='exchange_list'),
     path('capsule/', views.create_capsule, name='create_capsule'),
+    path('hall/', views.hall, name='hall'),
+    path('profile/', views.profile, name='profile'),
     path('rules/', views.rules, name='rules'),
     path('notifications/', views.notifications, name='notifications'),
     path('proof/<uuid:pk>/', views.idea_proof, name='idea_proof'),

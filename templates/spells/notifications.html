@@ -1,18 +1,8 @@
-{% extends 'base.html' %}
-{% block content %}
-<div style="padding: 100px 2rem 2rem; max-width: 800px; margin: 0 auto;">
-  <h2 style="color: #ffd700; font-family: 'Cinzel', serif; margin-bottom: 2rem; letter-spacing: 4px;">✦ ХАБАРЛАМАЛАР</h2>
-  {% if notifs %}
-    {% for n in notifs %}
-    <div style="background: rgba(168,85,247,0.05); border: 1px solid rgba(168,85,247,0.2); border-radius: 4px; padding: 1.5rem; margin-bottom: 1rem;">
-      <p style="color: #ffd700; letter-spacing: 1px;">{{ n.title }}</p>
-      <p style="color: rgba(255,255,255,0.6); margin-top: 0.5rem; font-size: 0.85rem;">{{ n.message }}</p>
-      <small style="color: rgba(255,255,255,0.3);">{{ n.created_at|date:"d.m.Y H:i" }}</small>
-    </div>
-    {% endfor %}
-  {% else %}
-    <p style="color: rgba(255,255,255,0.3); letter-spacing: 2px;">Хабарлама жоқ.</p>
-  {% endif %}
-</div>
-  <p style="margin-top:2rem"><a style="color:#d4af37" href="{% url 'main' %}">← Басты бет</a></p>
-{% endblock %}
+{% extends 'base.html' %}{% load i18n %}
+{% block title %}{% trans "Хабарламалар" %} — IdeaSpell{% endblock %}
+{% block content %}<main class="wrap"><h1>{% trans "ХАБАРЛАМАЛАР" %}</h1>
+{% for n in notifs %}<a class="rowc{% if n.fresh %} new{% endif %}" style="--i:{{ forloop.counter0 }}" href="{% if n.related_idea_id %}{% url 'idea_board' n.related_idea_id %}{% else %}#{% endif %}">
+<b>{% if n.notification_type == 'idea_developed' %}{% trans "Идеяңыз дамытылды" %}{% elif n.notification_type == 'idea_received' %}{% trans "Идеяңыз жаңа иесін тапты" %}{% else %}{{ n.title }}{% endif %}</b>
+<p>{% if n.related_idea %}«{{ n.related_idea.title }}»{% if n.related_user %} · {{ n.related_user.username }}{% endif %}{% else %}{{ n.message }}{% endif %}</p><small>{{ n.created_at|date:"d.m.Y H:i" }}</small></a>
+{% empty %}<div class="void"><p>{% trans "Хабарлама әзірге жоқ. Біреу идеяңды алса немесе дамытса, осында көрінеді." %}</p><a class="btn-gold" href="{% url 'exchange' %}">{% trans "ИДЕЯ АЛМАСУ" %}</a></div>{% endfor %}
+</main>{% endblock %}

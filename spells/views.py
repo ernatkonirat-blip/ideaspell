@@ -1,23 +1,28 @@
-from django.utils.translation import gettext as _t
+from django.utils.translation import gettext as _t, gettext_lazy as _l
 import os
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import Http404, JsonResponse
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
+from django.db.models import F
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Idea, UserProfile, Exchange, Notification, IdeaVersion
 import base64
 import hashlib
 import json
+import random
 import re
 import uuid
 from io import BytesIO
@@ -41,7 +46,41 @@ def _json_for_script(data):
 STARTER = 'ideaspell'  # бастапқы идеялардың иесі — платформаның өзі (seed_ideas командасы)
 ATTACHMENTS = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.doc', '.docx', '.txt')
 FILE_MAX = 10 * 1024 * 1024
-BAD_WORDS = {'боқ', 'мас', 'жаман', 'ақымақ'}
+BAD_WORDS = re.compile(r'\b(ху[йеёяи]|пизд|бля[дт]|[её]б(ан|а[лт]|уч|ну|ло)|муда[кч]|долбо[её]б|қотақ|жәлеп|ақымақ|fuck|shit|bitch|asshole)'
+                       r'|\b(боқ|мас|көт|сука|бля|сігіл|сіктір)\b', re.I)
+SAME = 0.8  # сөздерінің 80%-ы бірдей болса, идея көшірме саналады
+QUOTES = [
+    _l('Айтылмаған идея — ашылмаған сбиток.'),
+    _l('Берілген идея жоғалмайды, ол екі адамда өмір сүреді.'),
+    _l('Әр ұлы іс бір сөйлемнен басталған.'),
+    _l('Идеяңды қызғанба: ол қолдан қолға өткен сайын күшейеді.'),
+    _l('Бүгінгі ой — ертеңгі заклинание.'),
+    _l('Бөтен ойға құлақ сал, ішінен өз ойыңды табасың.'),
+]
+
+
+def _copy_of(text):
+    """Дәл көшірмені ғана емес, бірер сөзі ауыстырылған идеяны да табады."""
+    words = set(re.findall(r'\w+', text.lower()))
+    for other in Idea.objects.filter(is_validated=True).values_list('content', flat=True).iterator():
+        theirs = set(re.findall(r'\w+', other.lower()))
+        if words and len(words & theirs) / len(words | theirs) >= SAME:
+            return True
+    return False
+
+
+def _stats(user):
+    got = Exchange.objects.filter(receiver=user)
+    return {'ideas': Idea.objects.filter(original_author=user, scheduled_at__isnull=True).count(),
+            'got': got.filter(status='completed').count(), 'dev': got.filter(status='developed').count(),
+            'credits': max(0, _credits(user))}
+
+
+def nav_context(request):
+    user = getattr(request, 'user', None)
+    if not user or not user.is_authenticated:
+        return {}
+    return {'unread_count': Notification.objects.filter(user=user, is_read=False).count()}
 
 
 def _pending(user):
@@ -79,10 +118,10 @@ def _visible_idea(user, pk):
     return idea
 
 
-def _notify(idea, kind, title, message, sender):
+def _notify(idea, kind, title, message, sender, hidden=False):
     if idea.original_author and idea.original_author != sender and idea.original_author.username != STARTER:
         Notification.objects.create(user=idea.original_author, notification_type=kind, title=title,
-                                    message=message, related_idea=idea)
+                                    message=message, related_idea=idea, related_user=None if hidden else sender)
 
 
 def _clean_image(upload):
@@ -125,19 +164,19 @@ def register(request):
         ctx = {'nickname':nickname,'first_name':first_name,
                'last_name':last_name,'email':email,'birthdate':birthdate}
         if not nickname:
-            messages.error(request,'Никнейм міндетті!')
+            messages.error(request, _t('Никнейм міндетті!'))
             return render(request,'spells/home.html',ctx)
         if not re.fullmatch(r'[\w.-]{3,30}', nickname):
-            messages.error(request,'Никнейм 3–30 таңба: әріп, сан, _ . -')
+            messages.error(request, _t('Никнейм 3–30 таңба: әріп, сан, _ . -'))
             return render(request,'spells/home.html',ctx)
         if len(password) < 8:
-            messages.error(request,'Құпиясөз кемінде 8 таңба!')
+            messages.error(request, _t('Құпиясөз кемінде 8 таңба!'))
             return render(request,'spells/home.html',ctx)
         if password != password2:
-            messages.error(request,'Құпиясөздер сәйкес емес!')
+            messages.error(request, _t('Құпиясөздер сәйкес емес!'))
             return render(request,'spells/home.html',ctx)
         if User.objects.filter(username__iexact=nickname).exists():
-            messages.error(request,'Бұл никнейм алынған!')
+            messages.error(request, _t('Бұл никнейм алынған!'))
             return render(request,'spells/home.html',ctx)
         user = User.objects.create_user(
             username=nickname, password=password,
@@ -145,7 +184,8 @@ def register(request):
         try:
             from .models import UserProfile
             UserProfile.objects.get_or_create(user=user, defaults={
-                'nickname': nickname, 'birthdate': birthdate or None})
+                'nickname': nickname, 'birthdate': birthdate or None,
+                'profession': request.POST.get('profession', '').strip()[:100]})
         except Exception:
             pass
         login(request, user)
@@ -165,7 +205,7 @@ def user_login(request):
             login(request, user)
             return redirect('main')
         else:
-            messages.error(request, 'Логин немесе құпия сөз қате!')
+            messages.error(request, _t('Логин немесе құпия сөз қате!'))
     return redirect('home')
 
 
@@ -176,59 +216,8 @@ def user_logout(request):
 
 @login_required
 def main(request):
-    from django.db.models import Q
-    return render(request, 'spells/main.html', {
-        'ideas_count': Idea.objects.filter(original_author=request.user).count(),
-        'exchanges_count': Exchange.objects.filter(Q(giver=request.user) | Q(receiver=request.user)).exclude(status='pending').count(),
-    })
+    return render(request, 'spells/main.html', {'stats': _stats(request.user), 'quote': random.choice(QUOTES)})
 
-
-def _get_js_lang(request):
-    return {
-        'PAGE_TITLE':   _t('Идеяңызды жазып көріңіз'),
-        'PH_TITLE':     _t('Идея атауын енгізіңіз...'),
-        'PH_CONTENT':   _t('Идеяңызды осында жазыңыз...'),
-        'BTN_CHECK':    _t('Тексеріп көру'),
-        'CHIP':         _t('Өрістер тексеріліп жатыр...'),
-        'F_TITLE':      _t('Атауы'),
-        'F_CONTENT':    _t('Мазмұны'),
-        'C_FIELDS':     _t('Барлық өрістер толтырылған'),
-        'C_20':         _t('Кемінде 50 таңба енгізіңіз'),
-        'C_SYM':        _t('Артық таңбалар табылмады'),
-        'C_LANG':       _t('Мәтін бір тілде жазылған'),
-        'C_WORDS':      _t('Сөздер дұрыс жазылған'),
-        'M_CHECKING':   _t('Тексерілуде...'),
-        'M_PASSED':     _t('Тексеру сәтті өтті'),
-        'M_FAILED':     _t('Кейбір қателер табылды'),
-        'S_OK':         _t('Өтті'),
-        'S_ERR':        _t('Қате'),
-        'BTN_SUBMIT':   _t('Жіберу'),
-        'BTN_CLOSE':    _t('Жабу'),
-        'BTN_FINISH':   _t('Аяқтау'),
-        'BTN_CONTINUE': _t('Жалғастыру'),
-        'SUCCESS':      _t('Идея платформаға жіберілді!'),
-        'BTN_SHARE':    _t('Идея алмасу'),
-        'BACK':         _t('Артқа'),
-            'ERR_SYM_PREFIX': _t('Қате символ табылды'),
-            'LANG_KK':          _t('ҚАЗАҚША'),
-            'LANG_RU':          _t('ОРЫСША'),
-            'LANG_EN':          _t('АҒЫЛШЫНША'),
-            'LANG_OTHER':       _t('БЕЛГІСІЗ'),
-            'LANG_OK_TITLE':    _t('Тіл тексерілуде...'),
-            'LANG_OK':          _t('Тіл дұрыс анықталды'),
-            'LANG_MIXED_TITLE': _t('Аралас тіл анықталды'),
-            'LANG_MIXED_ERR':   _t('Мәтін аралас тілде жазылған!'),
-            'LANG_SINGLE_PLEASE': _t('Тек бір тілде жазуыңызды өтінеміз'),
-            'LANG_REMOVE':       _t('алып тастаңыз'),
-            'WORDS_ERR_TITLE': _t('Қате сөз табылды'),
-            'WORDS_ERR_FIX':   _t('жөндеңіз'),
-            'WORDS_ERR_HINT':  _t('Қайталанған әріптерді алып тастаңыз'),
-            'WORDS_ERR_MSG':   _t('{word} — қате жазылған'),
-            'ERR_SYM_SUFFIX': _t('— алып тастаңыз'),
-        'ERR_T':        _t('Тақырып жазылмаған — тақырып жазыңыз'),
-        'ERR_C':        _t('Мазмұны жазылмаған — мазмұнын жазыңыз'),
-        'ERR_B':        _t('Тақырып пен мазмұны жазылмаған — толтырыңыз'),
-    }
 
 @login_required
 def create_idea(request):
@@ -240,24 +229,24 @@ def create_idea(request):
         content = request.POST.get('content', '').strip()
         error = ''
         if not title or len(title) > 200:
-            error = 'Тақырып пен мазмұнды толтырыңыз'
+            error = _t('Тақырып пен мазмұнды толтырыңыз')
         elif not 50 <= len(content) <= 5000:
-            error = 'Идея 50 таңбадан кем болмауы керек'
-        elif BAD_WORDS & set(re.findall(r'\w+', (title + ' ' + content).lower())):
-            error = 'Боқтық сөздер табылды!'
-        elif Idea.objects.filter(content__iexact=content).exists():
-            error = 'Мұндай идея бар!'
+            error = _t('Идея 50 таңбадан кем болмауы керек')
+        elif BAD_WORDS.search(title + ' ' + content):
+            error = _t('Боқтық сөздер табылды!')
+        elif _copy_of(content):
+            error = _t('Мұндай идея бар!')
         attachment = ''
         if not error and request.FILES.get('attachment'):
             attachment = _save_attachment(request.FILES['attachment'])
             if not attachment:
-                error = 'Файл түрі жарамайды немесе 10 МБ-тан үлкен'
+                error = _t('Файл түрі жарамайды немесе 10 МБ-тан үлкен')
         ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
         if error:
             if ajax:
                 return JsonResponse({'status': 'error', 'error': error}, status=400)
             messages.error(request, error)
-            return render(request, 'spells/create_idea.html', {'title': title, 'content': content, 'js_lang': _get_js_lang(request)})
+            return render(request, 'spells/create_idea.html', {'title': title, 'content': content})
         anonymous = request.POST.get('is_anonymous') == '1'
         fields = dict(title=title, content=content, original_author=request.user, current_owner=request.user,
                       status='in_pool', is_validated=True, is_anonymous=anonymous,
@@ -274,13 +263,14 @@ def create_idea(request):
             except IntegrityError:  # екі адам бір сәтте сақтаса, нөмір қайталанып қалуы мүмкін
                 if attempt == 4:
                     raise
+        request.session['burn'] = True  # алмасу бетінде сбиток бір рет өртенеді
         if ajax:
             return JsonResponse({'status': 'ok', 'redirect_url': reverse('exchange'), 'id': str(idea.pk),
                                  'qr': 'data:image/png;base64,' + _qr_png(request.build_absolute_uri(f'/proof/{idea.pk}/'))})
-        messages.success(request, 'Идея қабылданды!')
+        messages.success(request, _t('Идея қабылданды!'))
         return redirect('exchange')
 
-    return render(request, 'spells/create_idea.html', {'js_lang': _get_js_lang(request)})
+    return render(request, 'spells/create_idea.html')
 
 @login_required
 def idea_detail(request, pk):
@@ -299,7 +289,7 @@ def create_capsule(request):
     except (ValueError, OverflowError):
         when = None
     if not text or not when or when <= timezone.now():
-        return JsonResponse({'status': 'error', 'error': 'Мәтін мен болашақ уақытты көрсетіңіз'}, status=400)
+        return JsonResponse({'status': 'error', 'error': _t('Мәтін мен болашақ уақытты көрсетіңіз')}, status=400)
     Idea.objects.create(title=text[:60], content=text, original_author=request.user, current_owner=request.user,
                         status='draft', scheduled_at=when)
     return JsonResponse({'status': 'ok'})
@@ -319,7 +309,8 @@ def exchange(request):
     else:
         state = 'need_idea'
     request.session['offer'] = ids
-    return render(request, 'spells/exchange.html', {'state': state, 'cards': range(len(ids)), 'last': last})
+    burn = bool(state == 'cards' and last and request.session.pop('burn', False))
+    return render(request, 'spells/exchange.html', {'state': state, 'burn': burn, 'cards': range(len(ids)), 'last': last})
 
 
 @login_required
@@ -342,6 +333,46 @@ def exchange_pick(request, index):
                                 current_owner=idea.original_author, status='in_pool', is_validated=True)
     return JsonResponse({'status': 'ok', 'title': idea.title, 'content': idea.content[:180],
                          'redirect_url': reverse('receive_idea', args=[idea.pk])})
+
+
+@login_required
+def hall(request):
+    """Даңқ залы: тек атауы, авторы және саны. Мәтіні ашылмайды."""
+    ideas = (Idea.objects.filter(is_validated=True).annotate(score=F('development_count') * 2 + F('exchange_count'))
+             .filter(score__gt=0).exclude(original_author__username=STARTER).select_related('original_author').order_by('-score', 'created_at')[:20])
+    return render(request, 'spells/hall.html', {'ideas': ideas})
+
+
+@login_required
+def profile(request):
+    user = request.user
+    p, _ = UserProfile.objects.get_or_create(user=user, defaults={'nickname': user.username})
+    if request.POST.get('save') == 'info':
+        get = lambda name, size: request.POST.get(name, '').strip()[:size]
+        email = get('email', 254)
+        try:
+            if email:
+                validate_email(email)
+        except ValidationError:
+            messages.error(request, _t('Email қате жазылған'))
+            return redirect('profile')
+        user.first_name, user.last_name, user.email = get('first_name', 50), get('last_name', 50), email
+        p.profession, p.bio = get('profession', 100), get('bio', 500)
+        user.save()
+        p.save()
+        messages.success(request, _t('Сақталды'))
+        return redirect('profile')
+    if request.POST.get('save') == 'password':
+        form = PasswordChangeForm(user, request.POST)
+        if form.is_valid():
+            update_session_auth_hash(request, form.save())
+            messages.success(request, _t('Құпиясөз ауысты'))
+        elif 'old_password' in form.errors:
+            messages.error(request, _t('Қазіргі құпиясөз қате'))
+        else:
+            messages.error(request, _t('Жаңа құпиясөздер сәйкес емес немесе тым оңай'))
+        return redirect('profile')
+    return render(request, 'spells/profile.html', {'p': p, 'stats': _stats(user)})
 
 
 def rules(request):
@@ -430,7 +461,7 @@ def accept_idea(request, pk):
         idea.save()
         _notify(idea, 'idea_received', 'Идеяңыз жаңа иесін тапты',
                 f'{request.user.username} «{idea.title}» идеяңызды қабылдады', request.user)
-    messages.success(request, 'Идея сіздікі болды!')
+    messages.success(request, _t('Идея сіздікі болды!'))
     return redirect('my_ideas')
 
 
@@ -472,7 +503,7 @@ def modify_idea(request, pk):
         if attachment:
             attachment_name = _save_attachment(attachment)
             if not attachment_name:
-                messages.error(request, 'Файл түрі жарамайды немесе 10 МБ-тан үлкен')
+                messages.error(request, _t('Файл түрі жарамайды немесе 10 МБ-тан үлкен'))
                 return redirect('modify_idea', pk=idea.pk)
         has_change = new_content and new_content != (idea.content or '').strip()
         has_notes  = bool(comments_list)
@@ -511,11 +542,11 @@ def modify_idea(request, pk):
                 Idea.objects.filter(pk=idea.pk).update(status='in_pool', development_count=idea.development_count + 1)
                 who = 'Анонимді пайдаланушы' if is_anon else request.user.username
                 _notify(idea, 'idea_developed', 'Идеяңыз дамытылды',
-                        f'{who} «{idea.title}» идеяңызды дамытты', request.user)
-            messages.success(request, 'Идея сәтті дамытылды!')
+                        f'{who} «{idea.title}» идеяңызды дамытты', request.user, is_anon)
+            messages.success(request, _t('Идея сәтті дамытылды!'))
             return redirect('idea_detail', pk=idea.pk)
         else:
-            messages.info(request, 'Өзгеріс жоқ.')
+            messages.info(request, _t('Өзгеріс жоқ.'))
             return redirect('modify_idea', pk=idea.pk)
     v1 = idea.versions.filter(version_number=1).first()
     original_content = v1.content if v1 else (idea.content or '')
@@ -541,8 +572,10 @@ def exchange_list(request):
 
 @login_required
 def notifications(request):
-    notifs = Notification.objects.filter(user=request.user).order_by('-created_at')
-    notifs.filter(is_read=False).update(is_read=True)
+    notifs = list(Notification.objects.filter(user=request.user).select_related('related_idea', 'related_user')[:100])
+    for n in notifs:
+        n.fresh = not n.is_read
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
     return render(request, 'spells/notifications.html', {'notifs': notifs})
 
 
@@ -702,7 +735,7 @@ def idea_proof_pdf(request, pk):
     p.setFillColor(HexColor('#a0832a'))
     p.setFont(F, 7)
     p.drawCentredString(w/2, 62, "Электрондық верификация: " + request.build_absolute_uri(f'/proof/{idea.pk}/'))
-    p.drawCentredString(w/2, 50, f"IdeaSpell Digital Registry © {idea.created_at.strftime('%Y')} | ideaspell.com")
+    p.drawCentredString(w/2, 50, f"IdeaSpell Digital Registry © {idea.created_at.strftime('%Y')} | {request.get_host()}")
     p.drawCentredString(w/2, 38, f"Тіркелген күні: {idea.created_at.strftime('%d.%m.%Y %H:%M')} UTC+5")
     p.showPage()
     p.save()
@@ -739,18 +772,6 @@ def ideaspell_board(request):
 
 
 @login_required
-def like_idea(request, pk):
-    from django.http import JsonResponse
-    try:
-        idea = Idea.objects.get(pk=pk)
-        idea.view_count = (idea.view_count or 0) + 1
-        idea.save()
-        return JsonResponse({'status': 'ok', 'count': idea.view_count})
-    except Idea.DoesNotExist:
-        return JsonResponse({'status': 'error'}, status=404)
-
-
-@login_required
 def idea_board_pk(request, pk):
     import json
     from django.shortcuts import render as dj_render
@@ -763,7 +784,7 @@ def idea_board_pk(request, pk):
         ver_list.append({
             'version': 1,
             'content': idea.content or '',
-            'commit': 'Бастапқы нұсқа',
+            'commit': _t('Бастапқы нұсқа'),
             'author': idea.author_label,
             'is_anon': False,
             'comments': [],
@@ -774,7 +795,7 @@ def idea_board_pk(request, pk):
         ver_list.append({
             'version': v.version_number,
             'content': v.content or '',
-            'commit': ch.get('commit', '') or 'Бастапқы нұсқа',
+            'commit': _t(ch.get('commit') or 'Бастапқы нұсқа'),
             'author': v.modified_by.username if v.modified_by else '',
             'is_anon': ch.get('anonymous', False),
             'comments': ch.get('comments', []),

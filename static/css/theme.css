@@ -1,0 +1,80 @@
+@font-face{font-family:'Cinzel';font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/cinzel-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Cinzel';font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/cinzel-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Cinzel';font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/cinzel-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Cinzel Decorative';font-weight:400 900;font-style:normal;font-display:swap;src:url(../fonts/cinzel-decorative-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'IM Fell English SC';font-weight:400 700;font-style:normal;font-display:swap;src:url(../fonts/im-fell-english-sc-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Cinzel';font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:108%}
+@font-face{font-family:'Cinzel';font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:108%}
+@font-face{font-family:'Cinzel';font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:108%}
+@font-face{font-family:'Cinzel Decorative';font-weight:400 900;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:108%}
+@font-face{font-family:'IM Fell English SC';font-weight:400 700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:108%}
+@font-face{font-family:'Cinzel';font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-ext-600-normal.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F;size-adjust:108%}
+@font-face{font-family:'Cinzel';font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-ext-600-normal.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F;size-adjust:108%}
+@font-face{font-family:'Cinzel';font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-ext-700-normal.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F;size-adjust:108%}
+@font-face{font-family:'Cinzel Decorative';font-weight:400 900;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-ext-700-normal.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F;size-adjust:108%}
+@font-face{font-family:'IM Fell English SC';font-weight:400 700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-sc-cyrillic-ext-600-normal.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F;size-adjust:108%}
+@font-face{font-family:'Crimson Text';font-weight:400 700;font-style:normal;font-display:swap;src:url(../fonts/crimson-text-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Crimson Text';font-weight:400 700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:108%}
+@font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Crimson Text';font-weight:400 700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-ext-600-normal.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F;size-adjust:108%}
+@font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-ext-500-normal.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+@font-face{font-family:'Crimson Text';font-weight:400 700;font-style:italic;font-display:swap;src:url(../fonts/crimson-text-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122}
+@font-face{font-family:'Crimson Text';font-weight:400 700;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-600-italic.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:108%}
+@font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-500-italic.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Crimson Text';font-weight:400 700;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-ext-600-italic.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F;size-adjust:108%}
+@font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-ext-500-italic.woff2) format('woff2');unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+
+/* lang=kk болғанда латын «i» әрпі «İ» болып кетпеуі үшін */
+html{font-feature-settings:'locl' 0}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation-duration:.22s}::view-transition-new(root){animation-duration:.38s}
+:focus-visible{outline:2px solid #f4cf67;outline-offset:3px}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Жоғарғы жол: барлық бетте бірдей */
+.topnav{position:fixed;inset:0 0 auto;height:72px;z-index:500;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 2rem;background:linear-gradient(180deg,rgba(3,2,10,.94) 30%,rgba(3,2,10,.7) 70%,transparent)}
+.topnav a{text-decoration:none}
+.tn-brand{display:flex;align-items:center;gap:.6rem;font:1.45rem 'IM Fell English SC',serif;letter-spacing:5px;color:#e3bd45}
+.tn-brand img{width:52px;height:auto;filter:drop-shadow(0 0 10px rgba(255,215,0,.35))}
+.tn-right{display:flex;align-items:center;gap:.55rem}
+.tn-i{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(201,162,39,.28);background:rgba(201,162,39,.05);color:rgba(244,207,103,.8);transition:color .25s,border-color .25s,box-shadow .25s,transform .25s cubic-bezier(.22,1,.36,1)}
+.tn-i svg{width:18px;height:18px}
+.tn-i.on{color:#ffd700;border-color:rgba(244,207,103,.8);background:rgba(201,162,39,.16)}
+.tn-b{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:#8b46e8;color:#fff;font:700 11px/1 system-ui,sans-serif}
+.tn-lang{display:flex;margin:0 .5rem 0 0;border:1px solid rgba(212,175,55,.28);border-radius:22px;padding:3px}
+.tn-lang button{border:0;background:none;cursor:pointer;padding:7px 11px;border-radius:18px;font:700 .75rem Cinzel,serif;letter-spacing:1px;color:rgba(230,205,140,.68);transition:color .2s,background .2s}
+.tn-lang button[aria-current]{background:rgba(212,175,55,.2);color:#ffd95e}
+@media(hover:hover){.tn-i:hover{color:#ffd700;border-color:rgba(244,207,103,.7);box-shadow:0 0 16px rgba(201,162,39,.3);transform:translateY(-1px)}.tn-lang button:hover{color:#ffd95e}}
+
+/* Ортақ бөлшектер */
+.btn-gold,.btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 28px;border-radius:30px;border:1px solid transparent;cursor:pointer;text-decoration:none;font:700 .88rem Cinzel,serif;letter-spacing:2.5px;text-align:center;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .25s,border-color .25s,background .25s}
+.btn-gold{color:#0a0618;background:linear-gradient(135deg,#c9a227,#d4af37,#f4d567);box-shadow:0 4px 20px rgba(212,175,55,.35)}
+.btn-line{color:#ecc95f;border-color:rgba(212,175,55,.5);background:rgba(8,4,20,.55)}
+.btn-gold:active,.btn-line:active{transform:scale(.97)}
+@media(hover:hover){.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,175,55,.55)}.btn-line:hover{border-color:#f4cf67;background:rgba(212,175,55,.12)}}
+.wrap{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:116px 1.2rem 4rem}
+.wrap>h1{margin:0 0 .5rem;text-align:center;font-weight:600;font-size:clamp(1.5rem,4.6vw,2.4rem);letter-spacing:clamp(3px,1vw,9px);color:#d4af37;text-shadow:0 0 30px rgba(212,175,55,.45)}
+.wrap>.lead{margin:0 auto 2.2rem;max-width:56ch;text-align:center;font:1.2rem/1.55 'Crimson Text',serif;color:rgba(240,225,185,.82)}
+.rowc{display:block;padding:1.05rem 1.3rem;margin-bottom:.8rem;border:1px solid rgba(212,175,55,.22);border-radius:12px;background:rgba(14,8,32,.72);text-decoration:none;color:inherit;transition:border-color .25s,background .25s;animation:rise .55s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(min(var(--i,0),10)*55ms)}
+a.rowc:hover{border-color:rgba(244,207,103,.65);background:rgba(28,16,56,.8)}
+.rowc.new{border-color:rgba(168,110,255,.65);background:rgba(50,22,96,.55)}
+.rowc b{display:block;font-size:1.02rem;letter-spacing:.5px;color:#f4cf67;overflow-wrap:anywhere}
+.rowc p{margin:.35rem 0 0;font:1.12rem/1.5 'Crimson Text',serif;color:rgba(240,228,196,.9);overflow-wrap:anywhere}
+.rowc small{display:block;margin-top:.45rem;font:.85rem system-ui,sans-serif;color:rgba(225,210,170,.62)}
+.void{margin:3rem auto;text-align:center;font:1.2rem/1.6 'Crimson Text',serif;color:rgba(240,225,185,.8)}.void a{margin-top:1.3rem}
+.toasts{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9000;width:min(520px,92vw);margin:0;padding:0;list-style:none}
+.toasts li{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.5rem;padding:.8rem 1.1rem;border-radius:10px;font:600 1.12rem/1.35 'Crimson Text',serif;background:#122a20;border:1px solid #3c9466;color:#b9f5d2;box-shadow:0 10px 34px rgba(0,0,0,.5);animation:toast .4s cubic-bezier(.22,1,.36,1) both;transition:opacity .4s}
+.toasts li.error,.toasts li.warning{background:#331318;border-color:#a8434e;color:#ffc6c6}
+.toasts button{border:0;background:none;color:inherit;font-size:1rem;cursor:pointer;padding:.3rem}
+@keyframes toast{from{opacity:0;transform:translateY(14px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:700px){
+.topnav{height:64px;padding:0 .7rem;gap:.4rem}.tn-brand span{display:none}.tn-brand img{width:42px}
+.tn-right{gap:.3rem}.tn-lang{margin-right:0;padding:2px}.tn-lang button{padding:7px 5px;font-size:.68rem;letter-spacing:0}.tn-i{width:34px;height:34px}
+.wrap{padding-top:92px}
+}
+@media(max-width:380px){.topnav{padding:0 .4rem}.tn-brand img{width:34px}.tn-i{width:30px;height:30px}.tn-right{gap:.2rem}.tn-lang button{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

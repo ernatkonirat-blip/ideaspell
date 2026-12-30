@@ -1,228 +1,56 @@
-<!DOCTYPE html>
-<html lang="kk">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>{{ idea.title }} — IdeaSpell</title>
-{% load static %}
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+{% extends 'base.html' %}{% load static i18n %}
+{% block title %}{{ idea.title }} — IdeaSpell{% endblock %}
+{% block content %}
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-html,body{height:100%;width:100%;overflow:hidden;background:#050d1f;font-family:'Cinzel',serif;-webkit-font-smoothing:antialiased;}
-.bg{
-  position:fixed;inset:0;z-index:0;
-  background:
-    radial-gradient(ellipse 80% 60% at 30% 40%,rgba(60,10,120,.55) 0%,transparent 55%),
-    radial-gradient(ellipse 60% 50% at 75% 65%,rgba(20,5,80,.45) 0%,transparent 50%),
-    radial-gradient(ellipse 50% 40% at 50% 20%,rgba(80,20,150,.3) 0%,transparent 45%),
-    linear-gradient(160deg,#060818 0%,#03060e 100%);
-}
-
-.embers{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
-.ember{
-  position:absolute;
-  border-radius:50%;
-  animation:emberFloat linear infinite;
-  filter:blur(.5px);
-}
-@keyframes emberFloat{
-  0%{transform:translateY(0) translateX(0) scale(1);opacity:0;}
-  10%{opacity:1;}
-  80%{opacity:.8;}
-  100%{transform:translateY(-100vh) translateX(var(--dx)) scale(.1);opacity:0;}
-}
-
-.nebula{
-  position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(ellipse 40% 30% at 20% 50%,rgba(100,40,200,.12) 0%,transparent 60%),
-    radial-gradient(ellipse 35% 25% at 80% 30%,rgba(40,80,180,.1) 0%,transparent 55%),
-    radial-gradient(ellipse 30% 35% at 60% 80%,rgba(120,20,160,.08) 0%,transparent 50%);
-  filter:blur(30px);
-  animation:nebPulse 8s ease-in-out infinite alternate;
-}
-@keyframes nebPulse{from{opacity:.6;}to{opacity:1;}}
-.stars{position:fixed;inset:0;z-index:0;}
-.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle ease-in-out infinite;}
-@keyframes twinkle{0%,100%{opacity:.08;}50%{opacity:.7;}}
-.star.gold{background:rgba(201,162,39,1);}
-.star.blue{background:rgba(140,160,255,1);}
-.parts{position:fixed;inset:0;z-index:1;pointer-events:none;}
-.p{position:absolute;border-radius:50%;background:rgba(201,162,39,.7);animation:pF linear infinite;}
-@keyframes pF{0%{opacity:.6;transform:translateY(0);}100%{opacity:0;transform:translateY(-70px) scale(.1);}}
-@keyframes up{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
-@keyframes cardIn{from{opacity:0;transform:scale(.93);}to{opacity:1;transform:none;}}
-
-.page{
-  position:fixed;inset:0;z-index:2;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  padding:10px 8px 6px;gap:8px;
-}
-
-/* TOP TITLE */
-.top-title{text-align:center;flex-shrink:0;opacity:0;animation:up .7s .2s ease forwards;}
-.top-title h1{
-  font-size:clamp(22px,4.5vw,42px);
-  font-weight:600;letter-spacing:clamp(2px,0.8vw,5px);
-  color:rgba(240,215,150,.97);
-  line-height:1.3;
-  text-shadow:0 0 30px rgba(201,162,39,.4),0 0 60px rgba(120,60,200,.2);
-}
-.top-div{width:min(420px,82vw);height:1px;flex-shrink:0;background:linear-gradient(90deg,transparent,rgba(201,162,39,.35),transparent);opacity:0;animation:up .4s .6s ease forwards;}
-
-/* THE CARD — fills remaining space */
-.card{
-  position:relative;
-  width:min(760px,96vw);
-  flex:1;
-  max-height:78vh;
-  animation:cardIn 1s .5s cubic-bezier(.22,1,.36,1) both;
-}
-.card-bg{
-  position:absolute;inset:0;
-  background:url("{% static 'images/scroll_bg.png' %}") center center / cover no-repeat;
-  border-radius:4px;
-  box-shadow:0 0 0 1.5px rgba(201,162,39,.42),0 20px 80px rgba(0,0,0,.85),0 0 60px rgba(201,162,39,.07);
-}
-.card-bg::after{content:'';position:absolute;inset:0;background:rgba(4,10,28,.5);border-radius:4px;}
-.card-frame{position:absolute;inset:8px;border:1px solid rgba(201,162,39,.44);border-radius:3px;z-index:1;pointer-events:none;}
-.card-frame::before{content:'';position:absolute;inset:5px;border:1px solid rgba(201,162,39,.17);}
-.co{position:absolute;width:26px;height:26px;}
-.co svg{width:100%;height:100%;}
-.co.tl{top:-1px;left:-1px;}.co.tr{top:-1px;right:-1px;transform:scaleX(-1);}
-.co.bl{bottom:-1px;left:-1px;transform:scaleY(-1);}.co.br{bottom:-1px;right:-1px;transform:scale(-1);}
-.emblem{position:absolute;top:-2px;left:50%;transform:translateX(-50%);z-index:2;}
-.card-inner{
-  position:absolute;inset:0;z-index:2;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:flex-start;
-  padding:80px clamp(44px,10vw,76px) 36px;gap:12px;overflow-y:auto;
-}
-.idea-lbl{font-size:11px;letter-spacing:8px;color:rgba(201,162,39,.5);opacity:0;animation:up .4s 1.2s both;}
-.idea-ttl{font-size:clamp(13px,1.8vw,18px);font-weight:600;letter-spacing:3px;color:rgba(245,225,165,.99);text-shadow:0 0 25px rgba(201,162,39,.5);text-align:center;text-shadow:0 0 18px rgba(201,162,39,.22);opacity:0;animation:up .5s 1.4s both;}
-.idea-sep{width:75%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.6),transparent);flex-shrink:0;opacity:0;animation:up .4s 1.5s both;}
-.idea-body{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(22px,3.5vw,30px);
-  font-style:italic;line-height:1.85;
-  color:rgba(232,212,162,.92);
-  text-align:center;
-  white-space:pre-wrap;word-break:break-word;flex-shrink:0;
-  text-shadow:0 1px 16px rgba(0,0,0,.65);
-  opacity:0;animation:up .8s 1.7s cubic-bezier(.22,1,.36,1) both;
-}
-.idea-seal{text-align:center;flex-shrink:0;opacity:0;animation:up .4s 2.3s both;}
-.idea-seal-s{font-size:10px;color:rgba(201,162,39,.35);display:block;margin-bottom:2px;}
-.idea-seal-t{font-size:clamp(6px,1.2vw,8px);letter-spacing:4px;color:rgba(201,162,39,.25);}
-
-/* BOTTOM META */
-.assoc{display:block;flex-shrink:0;width:min(420px,100%);border:1px solid rgba(201,162,39,.45);border-radius:8px;opacity:0;animation:up .5s 1.8s both}
-.afile{flex-shrink:0;color:#f4cf67;font-size:14px}
-.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;flex-shrink:0;position:relative;z-index:3}.acts form{margin:0}
-.acts button,.acts a{display:inline-block;padding:11px 24px;border-radius:26px;border:1px solid rgba(212,175,55,.55);background:rgba(8,4,20,.7);color:#f0cf74;font:700 .78rem Cinzel,serif;letter-spacing:2px;text-decoration:none;cursor:pointer}
-.acts .ok{background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);color:#0a0618}
-.meta-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem 1.2rem}
-@media(max-width:800px){.rlogo{display:none!important}}
-@media(max-width:600px){.bot-meta{padding:.6rem .8rem!important}}
-.bot-meta{text-align:center;flex-shrink:0;opacity:0;animation:up .5s 2s ease forwards;}
-.bot-meta{opacity:0;animation:up .5s 2s ease forwards;}
-.bot-meta .sep{color:rgba(201,162,39,.28);margin:0 6px;}
+.rc{position:relative;z-index:2;min-height:100vh;min-height:100dvh;padding:84px 1rem 2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;text-align:center}
+.rc h1{font-size:clamp(1.3rem,3.6vw,2.3rem);font-weight:600;letter-spacing:clamp(1px,.5vw,5px);color:rgba(244,220,160,.98);text-shadow:0 0 30px rgba(201,162,39,.45);animation:rise .7s .1s both}
+.sc{position:relative;width:min(720px,100%);padding:3.4rem clamp(1.5rem,7vw,4.6rem) 2.6rem;border-radius:6px;background:linear-gradient(rgba(4,10,32,.62),rgba(4,10,32,.72)),#04102f url('{% static "images/scroll_bg.webp" %}') center/cover;box-shadow:0 0 0 1.5px rgba(201,162,39,.5),0 24px 80px rgba(0,0,0,.7),0 0 70px rgba(130,70,230,.28);animation:unroll 1s cubic-bezier(.22,1,.36,1) both}
+@keyframes unroll{from{clip-path:inset(48% 0 48% 0);transform:scale(.96);filter:brightness(2)}to{clip-path:inset(-120px)}}
+.sc::before{content:'';position:absolute;inset:9px;border:1px solid rgba(201,162,39,.4);border-radius:4px;pointer-events:none}
+.co{position:absolute;width:26px;height:26px}.co.tl{top:8px;left:8px}.co.tr{top:8px;right:8px;transform:scaleX(-1)}.co.bl{bottom:8px;left:8px;transform:scaleY(-1)}.co.br{bottom:8px;right:8px;transform:scale(-1)}
+.em{position:absolute;top:-24px;left:50%;margin-left:-24px}
+.sc h2{font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:600;letter-spacing:1.5px;color:#f6dc95;overflow-wrap:anywhere;animation:rise .6s .45s both}
+.sep{height:1px;margin:1.1rem auto;width:70%;background:linear-gradient(90deg,transparent,rgba(201,162,39,.75),transparent);animation:rise .6s .55s both}
+.sc .tx{font:500 clamp(1.25rem,2.6vw,1.6rem)/1.6 'Cormorant Garamond',serif;color:rgba(242,226,184,.98);white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .7s .65s both}
+.as{display:block;width:min(400px,100%);height:auto;margin:1.4rem auto 0;border:1px solid rgba(201,162,39,.5);border-radius:8px;animation:rise .6s .8s both}
+.af{display:inline-block;margin-top:1.1rem;color:#f4cf67;font:1.12rem 'Crimson Text',serif}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;animation:rise .6s .85s both}
+.note{max-width:62ch;font:1.1rem/1.45 'Crimson Text',serif;color:rgba(240,225,185,.78);animation:rise .6s .95s both}
+.mt{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.4rem;font:1.05rem 'Crimson Text',serif;color:rgba(240,225,185,.8);animation:rise .6s 1s both}.mt b{color:#f0cf74;font-weight:600}
+.sc.take{animation:take .85s cubic-bezier(.5,0,.75,0) forwards}@keyframes take{to{transform:translate(var(--tx),var(--ty)) scale(.03) rotate(8deg);opacity:.2}}
+.sc.drop{animation:drop .6s cubic-bezier(.5,0,.75,0) forwards}@keyframes drop{to{clip-path:inset(49% 0 49% 0);transform:scale(.92);opacity:0;filter:brightness(1.8)}}
+@media(max-width:560px){.acts{width:100%}.acts>*{flex:1 1 auto}.acts .btn-gold,.acts .btn-line{width:100%;padding:0 14px;letter-spacing:1px}}
 </style>
-</head>
-<body>
-<div class="rlogo" style="position:fixed;top:16px;right:20px;z-index:10;display:flex;align-items:center;gap:0.5rem;">
-  <img src="{% static 'images/logo.png' %}" style="width:55px;height:55px;filter:drop-shadow(0 0 12px rgba(212,175,55,0.7));" alt="logo">
-  <span style="font-family:Cinzel,serif;color:#d4af37;font-size:1.2rem;letter-spacing:3px;font-weight:700;">IdeaSpell</span>
-</div>
-<div class="bg"></div>
-<div class="nebula"></div>
-<div class="embers" id="embers"></div>
-<div class="stars" id="stars"></div>
-<div class="parts" id="parts"></div>
-<div class="page">
-  <div class="top-title"><h1>{% if pending %}ИДЕЯ АЛДЫҢЫЗ{% elif idea.original_author_id == user.pk %}ИДЕЯ ПЛАТФОРМАҒА ЕНГІЗІЛДІ{% else %}СІЗДІҢ ИДЕЯҢЫЗ{% endif %}</h1></div>
-  <div class="top-div"></div>
-  <div class="card">
-    <div class="card-bg"></div>
-    <div class="card-frame">
-      <div class="co tl"><svg viewBox="0 0 26 26" fill="none"><path d="M1 17V1h16" stroke="rgba(201,162,39,.82)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.35)" stroke-width=".7"/></svg></div>
-      <div class="co tr"><svg viewBox="0 0 26 26" fill="none"><path d="M1 17V1h16" stroke="rgba(201,162,39,.82)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.35)" stroke-width=".7"/></svg></div>
-      <div class="co bl"><svg viewBox="0 0 26 26" fill="none"><path d="M1 17V1h16" stroke="rgba(201,162,39,.82)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.35)" stroke-width=".7"/></svg></div>
-      <div class="co br"><svg viewBox="0 0 26 26" fill="none"><path d="M1 17V1h16" stroke="rgba(201,162,39,.82)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.35)" stroke-width=".7"/></svg></div>
-    </div>
-    <div class="emblem">
-      <svg viewBox="0 0 48 48" width="48" height="48" fill="none">
-        <polygon points="24,2 46,24 24,46 2,24" fill="#060f22" stroke="rgba(201,162,39,.55)" stroke-width="1"/>
-        <polygon points="24,9 39,24 24,39 9,24" fill="none" stroke="rgba(201,162,39,.22)" stroke-width=".5"/>
-        <circle cx="24" cy="24" r="4" fill="rgba(201,162,39,.65)"/>
-      </svg>
-    </div>
-    <div class="card-inner">
-      <div class="idea-lbl">ИДЕЯ</div>
-      <div class="idea-ttl">{{ idea.title|upper }}</div>
-      <div class="idea-sep"></div>
-      <div class="idea-body">{{ idea.content }}</div>
-      {% if idea.image %}<img class="assoc" src="{{ idea.image.url }}" alt="Идея ассоциациясы">{% endif %}
-      {% if attachment %}<a class="afile" href="/media/idea_attachments/{{ attachment }}">Қосылған файлды жүктеу</a>{% endif %}
-      
-    </div>
-  </div>
-  <div class="acts">{% if pending %}<form method="post" action="{% url 'accept_idea' idea.pk %}">{% csrf_token %}<button class="ok">ҚАБЫЛДАУ</button></form>
-  <a href="{% url 'modify_idea' idea.pk %}">ДАМЫТУ</a>
-  <form method="post" action="{% url 'reject_idea' idea.pk %}">{% csrf_token %}<button>БАС ТАРТУ</button></form>
-  {% else %}<a class="ok" href="{% url 'exchange' %}">ИДЕЯ АЛМАСУ</a><a href="{% url 'idea_proof' idea.pk %}">КУӘЛІК</a><a href="{% url 'main' %}">БАСТЫ БЕТ</a>{% endif %}</div>
-  <div class="bot-meta" style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;padding:0.8rem 2rem;background:rgba(6,3,15,0.6);border-radius:12px;border:1px solid rgba(212,175,55,0.2);backdrop-filter:blur(10px);box-shadow:0 0 20px rgba(212,175,55,0.08);">
-    <div class="meta-row">
-      <div style="display:flex;align-items:center;gap:0.4rem;">
-        <span style="color:rgba(212,175,55,0.45);font-size:0.65rem;letter-spacing:2px;">АВТОР</span>
-        <span style="color:#f4cf67;font-family:Cinzel,serif;font-size:0.85rem;letter-spacing:2px;font-weight:600;">{{ idea.author_label|upper }}</span>
-      </div>
-      <span style="color:rgba(212,175,55,0.2);font-size:0.8rem;">✦</span>
-      <div style="display:flex;align-items:center;gap:0.4rem;">
-        <span style="color:rgba(212,175,55,0.45);font-size:0.65rem;letter-spacing:2px;">КҮНІ</span>
-        <span style="color:rgba(212,175,55,0.85);font-family:Cinzel,serif;font-size:0.8rem;letter-spacing:1px;">{{ idea.created_at|date:"d.m.Y" }} · {{ idea.created_at|date:"H:i" }}</span>
-      </div>
-      <span style="color:rgba(212,175,55,0.2);font-size:0.8rem;">✦</span>
-      <div style="display:flex;align-items:center;gap:0.4rem;">
-        <span style="color:rgba(212,175,55,0.45);font-size:0.65rem;letter-spacing:2px;">ID</span>
-        <span style="color:rgba(212,175,55,0.7);font-family:Cinzel,serif;font-size:0.8rem;letter-spacing:2px;">SP&#8209;{{ short_id }}</span>
-      </div>
-    </div>
-    <div style="width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.25),transparent);"></div>
-    <div style="font-family:Cinzel,serif;color:rgba(212,175,55,0.3);font-size:0.58rem;letter-spacing:4px;">✦ IDEASPELL DIGITAL REGISTRY ✦</div>
-  </div>
-</div>
-<script>
-(function(){
-  var s=document.getElementById('stars');
-  var types=['','gold','blue'];
-  for(var i=0;i<90;i++){
-    var d=document.createElement('div');
-    var t=i%7===0?'star gold':i%11===0?'star blue':'star';
-    d.className=t;
-    var sz=i%15===0?Math.random()*2+1.5:Math.random()*1.2+.3;
-    d.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-duration:'+(Math.random()*4+2)+'s;animation-delay:'+(Math.random()*6)+'s;';
-    s.appendChild(d);
-  }
-  var p=document.getElementById('parts'),cx=window.innerWidth/2,cy=window.innerHeight/2;
-  for(var i=0;i<22;i++){var d=document.createElement('div');d.className='p';var sz=Math.random()*2.5+1,r=Math.random()*200+40,a=Math.random()*Math.PI*2;d.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(cx+Math.cos(a)*r)+'px;top:'+(cy+Math.sin(a)*r)+'px;animation-duration:'+(Math.random()*3+2)+'s;animation-delay:'+(Math.random()*3)+'s;';p.appendChild(d);}
-  // Embers / fire sparks
-  var em=document.getElementById('embers');
-  var colors=['rgba(255,120,20,','rgba(255,180,40,','rgba(255,80,10,','rgba(255,200,60,','rgba(200,80,255,','rgba(120,100,255,'];
-  for(var i=0;i<55;i++){
-    var d=document.createElement('div');d.className='ember';
-    var sz=Math.random()*3+1;
-    var col=colors[Math.floor(Math.random()*colors.length)];
-    var dur=(Math.random()*8+5)+'s';
-    var delay=(Math.random()*8)+'s';
-    var dx=(Math.random()*120-60)+'px';
-    var left=(Math.random()*100)+'%';
-    var top=(60+Math.random()*40)+'%';
-    d.style.cssText='width:'+sz+'px;height:'+sz+'px;background:'+col+'0.9);left:'+left+';top:'+top+';animation-duration:'+dur+';animation-delay:'+delay+';--dx:'+dx+';box-shadow:0 0 '+(sz*2)+'px '+col+'0.8);';
-    em.appendChild(d);
-  }
-})();
-</script>
-</body>
-</html>
+<main class="rc">
+<h1>{% if pending %}{% trans "ИДЕЯ АЛДЫҢЫЗ" %}{% elif idea.original_author_id == user.pk %}{% trans "СЕНІҢ ИДЕЯҢ" %}{% else %}{% trans "СЕНДЕГІ ИДЕЯ" %}{% endif %}</h1>
+<article class="sc" id="sc"><i class="co tl"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M1 17V1h16" stroke="rgba(201,162,39,.9)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.5)" stroke-width=".8"/></svg></i><i class="co tr"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M1 17V1h16" stroke="rgba(201,162,39,.9)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.5)" stroke-width=".8"/></svg></i><i class="co bl"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M1 17V1h16" stroke="rgba(201,162,39,.9)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.5)" stroke-width=".8"/></svg></i><i class="co br"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M1 17V1h16" stroke="rgba(201,162,39,.9)" stroke-width="1.5"/><path d="M5 11V5h6" stroke="rgba(201,162,39,.5)" stroke-width=".8"/></svg></i>
+<svg class="em" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M24 2 46 24 24 46 2 24Z" fill="#060f22" stroke="rgba(201,162,39,.8)"/><path d="M24 9 39 24 24 39 9 24Z" fill="none" stroke="rgba(201,162,39,.4)" stroke-width=".7"/><circle cx="24" cy="24" r="4" fill="#d4af37"/></svg>
+<h2>{{ idea.title }}</h2><div class="sep"></div><div class="tx">{{ idea.content }}</div>
+{% if idea.image %}<img class="as" src="{{ idea.image.url }}" alt="{% trans "Идея ассоциациясы" %}">{% endif %}
+{% if attachment %}<a class="af" href="/media/idea_attachments/{{ attachment }}">{% trans "Қосылған файлды жүктеу" %}</a>{% endif %}
+</article>
+<div class="acts">{% if pending %}<form method="post" data-fx="take" action="{% url 'accept_idea' idea.pk %}">{% csrf_token %}<button class="btn-gold">{% trans "ҚАБЫЛДАУ" %}</button></form>
+<a class="btn-line" href="{% url 'modify_idea' idea.pk %}">{% trans "ДАМЫТУ" %}</a>
+<form method="post" data-fx="drop" action="{% url 'reject_idea' idea.pk %}">{% csrf_token %}<button class="btn-line">{% trans "БАС ТАРТУ" %}</button></form>
+{% else %}<a class="btn-gold" href="{% url 'exchange' %}">{% trans "ИДЕЯ АЛМАСУ" %}</a><a class="btn-line" href="{% url 'idea_board' idea.pk %}">{% trans "ТАРИХЫ" %}</a><a class="btn-line" href="{% url 'idea_proof' idea.pk %}">{% trans "КУӘЛІК" %}</a>{% endif %}</div>
+{% if pending %}<p class="note">{% trans "Қабылдасаң, идея сенікі болады. Дамытсаң, жаңа нұсқасы пулға қайтады. Бас тартсаң, басқа карта таңдайсың." %}</p>{% endif %}
+<div class="mt"><span>{% trans "Автор" %}: <b>{% if idea.is_anonymous or not idea.original_author %}{% trans "Анонимді" %}{% else %}{{ idea.author_label }}{% endif %}</b></span><span>{% trans "Күні" %}: <b>{{ idea.created_at|date:"d.m.Y H:i" }}</b></span><span>№ <b>{{ idea.serial_number }}</b></span></div>
+</main>
+{% endblock %}
+{% block extra_js %}<script>
+document.addEventListener('DOMContentLoaded',function(){
+  {% if pending %}if(!sessionStorage.getItem('fw{{ idea.pk }}')){sessionStorage.setItem('fw{{ idea.pk }}',1);setTimeout(Fx.fireworks,350);}{% endif %}
+  // Қабылдағанда карта «Менің идеяларым» белгісіне ұшып барады, бас тартқанда оралып жабылады
+  var sc=document.getElementById('sc'),go=false;
+  document.querySelectorAll('form[data-fx]').forEach(function(f){f.addEventListener('submit',function(e){
+    if(go||Fx.calm)return;
+    e.preventDefault();go=true;
+    if(f.dataset.fx==='take'){
+      var a=sc.getBoundingClientRect(),b=document.querySelector('.tn-i').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+      sc.style.setProperty('--tx',x-a.left-a.width/2+'px');sc.style.setProperty('--ty',y-a.top-a.height/2+'px');
+      setTimeout(function(){Fx.burst(x,y,34);},800);
+    }
+    sc.classList.add(f.dataset.fx);setTimeout(function(){f.submit();},f.dataset.fx==='take'?1150:600);
+  });});
+});
+</script>{% endblock %}

@@ -56,6 +56,7 @@ TEMPLATES = [
                 'django.template.context_processors.i18n',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'spells.views.nav_context',
             ],
         },
     },
@@ -109,6 +110,9 @@ LANGUAGE_COOKIE_NAME = 'django_language'
 LANGUAGE_COOKIE_AGE  = 365 * 24 * 60 * 60  # 1 year
 
 if not DEBUG:
+    # Файл атына хэш қосылады: сайт жаңарғанда браузер ескі CSS/JS-ті көрсетпейді
+    STORAGES = {'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+                'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'}}
     CSRF_TRUSTED_ORIGINS = ['https://' + h for h in ALLOWED_HOSTS]
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
