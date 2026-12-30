@@ -2,15 +2,14 @@
 {% block title %}{{ idea.title }} — IdeaSpell{% endblock %}
 {% block content %}
 <style>
-.rc{position:relative;z-index:2;min-height:100vh;min-height:100dvh;max-width:1180px;margin:0 auto;padding:84px 1.4rem 1.6rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);align-items:center;align-content:center;gap:1rem 3.4rem}
+.rc{position:relative;z-index:2;min-height:100vh;min-height:100dvh;max-width:1400px;margin:0 auto;padding:84px 1.4rem 1.6rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);align-items:center;align-content:center;gap:1rem 3.4rem}
 .rc h1{grid-column:1/-1;text-align:center;font-size:clamp(1.4rem,3.4vw,2.3rem);font-weight:600;letter-spacing:clamp(1px,.5vw,5px);color:rgba(244,220,160,.98);text-shadow:0 0 30px rgba(201,162,39,.45);animation:rise .7s .1s both}
-/* Сбиток: рамкасы созылмайды, жоғарғы және төменгі бөлігі бүтін қалады */
-.sc{position:relative;justify-self:center;width:min(500px,100%);min-height:min(640px,calc(100vh - 170px));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:104px 68px 92px;border-radius:10px;background:url('{% static "images/scroll_bg.webp" %}') center/100% 100%;box-shadow:0 24px 80px rgba(0,0,0,.7),0 0 80px rgba(var(--k),.3);animation:unroll 1.1s cubic-bezier(.22,1,.36,1) both}
+/* Сбиток жазу бетіндегідей (create_idea.html): атауы жоғарыда, мәтіні сол жақтан, сол қаріп пен жоларалық */
+.sc{position:relative;justify-self:center;width:min(880px,100%);min-height:clamp(460px,calc(100vh - 175px),740px);padding:clamp(62px,9.5vh,80px) calc(9% + 1rem) 76px;border-radius:14px;background:url('{% static "images/scroll_bg.webp" %}') center/100% 100%;box-shadow:0 24px 80px rgba(0,0,0,.7),0 0 80px rgba(var(--k),.3);animation:unroll 1.1s cubic-bezier(.22,1,.36,1) both}
 @keyframes unroll{from{clip-path:inset(48% -10% 48% -10%);filter:brightness(2.2)}to{clip-path:inset(-20%)}}
-.sc h2{font-size:clamp(1.2rem,2.3vw,1.6rem);font-weight:600;line-height:1.3;color:rgb(var(--k));text-wrap:balance;overflow-wrap:anywhere;animation:rise .6s .55s both}
-.sep{flex:none;height:1px;margin:1.1rem auto;width:62%;background:linear-gradient(90deg,transparent,rgba(var(--k),.85),transparent);animation:sepIn .8s .7s cubic-bezier(.22,1,.36,1) both}@keyframes sepIn{from{transform:scaleX(0)}}
-.sc .tx{font:500 clamp(1.25rem,2vw,1.5rem)/1.5 'Cormorant Garamond',serif;color:rgba(245,230,192,.98);white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty}
-.as{display:block;width:100%;height:auto;margin:1.3rem auto 0;border:1px solid rgba(var(--k),.5);border-radius:8px;animation:rise .6s 1.4s both}
+.sc h2{margin-bottom:.7rem;text-align:center;font-size:1.3rem;font-weight:400;letter-spacing:2px;line-height:1.35;color:rgb(var(--k));text-wrap:balance;overflow-wrap:anywhere;animation:rise .6s .55s both}
+.sc .tx{font:400 22px/2 'Crimson Text',serif;color:rgba(240,220,160,.95);white-space:pre-wrap;overflow-wrap:anywhere}.k-shadow .tx{color:#c9adff}
+.as{display:block;width:min(420px,100%);height:auto;margin:1.3rem auto 0;border:1px solid rgba(var(--k),.5);border-radius:8px;animation:rise .6s 1.4s both}
 .af{display:inline-block;margin-top:1.1rem;color:rgb(var(--k));font:1.12rem 'Crimson Text',serif}
 .sd{display:flex;flex-direction:column;align-items:center;gap:clamp(.55rem,1.6vh,1.1rem);text-align:center}
 .sd .seal{--s:clamp(196px,30vh,272px)}
@@ -27,11 +26,11 @@
 .sc.drop{animation:drop .6s cubic-bezier(.5,0,.75,0) forwards}@keyframes drop{to{clip-path:inset(49% 0 49% 0);transform:scale(.92);opacity:0;filter:brightness(1.8)}}
 @media(min-width:901px){.acts{grid-template-columns:1fr 1fr}.acts>:first-child{grid-column:1/-1}.acts .row{grid-column:1/-1}.acts form,.acts .op{height:100%}}
 @media(min-width:901px) and (max-height:800px){.kind-t{display:none}.op{gap:0 .7rem;padding-inline:.8rem}.op span{font-size:.98rem}.rc{padding-top:78px;gap:.5rem 3.4rem}}
-@media(max-width:900px){.rc{grid-template-columns:minmax(0,1fr);justify-items:center}.sd{width:min(440px,100%);gap:1rem}.sd .seal{--s:min(290px,76vw)}.sc{min-height:0;aspect-ratio:auto;padding:92px 15% 84px}}
+@media(max-width:900px){.rc{grid-template-columns:minmax(0,1fr);justify-items:center}.sd{width:min(440px,100%);gap:1rem}.sd .seal{--s:min(290px,76vw)}.sc{min-height:min(540px,140vw);padding:74px calc(9% + 1rem) 70px}.sc h2{letter-spacing:.5px}}
 </style>
 <main class="rc k-{{ idea.kind }}">
 <h1>{% if pending %}{% trans "ИДЕЯ АЛДЫҢЫЗ" %}{% elif idea.original_author_id == user.pk %}{% trans "СЕНІҢ ИДЕЯҢ" %}{% else %}{% trans "СЕНДЕГІ ИДЕЯ" %}{% endif %}</h1>
-<article class="sc" id="sc"><h2>{{ idea.title }}</h2><div class="sep"></div><div class="tx" id="tx">{{ idea.content }}</div>
+<article class="sc" id="sc"><h2>{{ idea.title }}</h2><div class="tx" id="tx">{{ idea.content }}</div>
 {% if idea.image %}<img class="as" src="{{ idea.image.url }}" alt="{% trans "Идея ассоциациясы" %}">{% endif %}
 {% if attachment %}<a class="af" href="/media/idea_attachments/{{ attachment }}">{% trans "Қосылған файлды жүктеу" %}</a>{% endif %}
 </article>

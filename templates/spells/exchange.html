@@ -21,8 +21,8 @@
 .fc{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(212,175,55,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem}
 .fc.a{background:url('{% static "images/card_back_bg.jpg" %}') center/104% 100%;box-shadow:0 0 34px rgba(160,90,255,.45),0 20px 50px rgba(0,0,0,.6);transition:box-shadow .3s}
 .fc.a img{width:92px;filter:drop-shadow(0 0 18px rgba(244,207,103,.85))}
-.fc.b{transform:rotateY(180deg);padding:2.6rem 1.9rem;background:linear-gradient(rgba(4,8,30,.55),rgba(4,8,30,.55)),url('{% static "images/scroll_bg.webp" %}') center/100% 100%;box-shadow:0 0 60px rgba(var(--k,212,175,55),.7)}
-.fc.b b{font:600 1.02rem/1.3 Cinzel,serif;color:rgb(var(--k,244,207,103));overflow-wrap:anywhere}.fc.b span{font:italic 1.06rem/1.4 'Crimson Text',serif;color:rgba(245,228,185,.97);overflow-wrap:anywhere;overflow:hidden}
+.fc.b{justify-content:flex-start;transform:rotateY(180deg);padding:2.6rem 1.9rem;background:linear-gradient(rgba(4,8,30,.55),rgba(4,8,30,.55)),url('{% static "images/scroll_bg.webp" %}') center/100% 100%;box-shadow:0 0 60px rgba(var(--k,212,175,55),.7)}
+.fc.b b{font:600 1.02rem/1.3 Cinzel,serif;color:rgb(var(--k,244,207,103));overflow-wrap:anywhere}.fc.b span{align-self:stretch;text-align:left;font:1.06rem/1.5 'Crimson Text',serif;color:rgba(245,228,185,.97);overflow-wrap:anywhere;overflow:hidden}
 .box{max-width:540px;margin:2rem 0 1.4rem;padding:1.8rem;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(8,4,20,.75);font:1.24rem/1.55 'Crimson Text',serif;color:rgba(245,228,185,.96)}
 .lnk{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:.4rem}
 @media(max-width:760px){.table{min-height:300px}.deck{gap:.6rem;flex-wrap:nowrap;width:100%}.mc{flex:0 1 170px;width:auto;height:min(52vw,270px)}.mc.sel{position:absolute;left:50%;top:0;width:225px;height:340px;margin-left:-112px;transform:rotateY(180deg)}.table:has(.sel){min-height:360px}.fc.a img{width:56%}.fc.b{padding:2.2rem 1.6rem}.btn-line{padding:0 18px;font-size:.8rem;letter-spacing:1px}}
@@ -45,14 +45,14 @@ document.addEventListener('DOMContentLoaded',function(){
   function paint(){return new Promise(function(done){
     var img=new Image();img.onerror=done;
     img.onload=function(){
-      var x=own.getContext('2d'),title=JSON.parse($('own-title').textContent),text=JSON.parse($('own-text').textContent),y=170;
-      function put(t,font,color,lh,max){
-        x.font=font;x.fillStyle=color;var line='',n=0;
-        t.split(/\s+/).forEach(function(w){if(n>=max)return;if(x.measureText(line+w).width>300&&line){x.fillText(line,240,y);y+=lh;n++;line='';}line+=w+' ';});
-        if(n<max&&line){x.fillText(line,240,y);y+=lh;}
+      var x=own.getContext('2d'),title=JSON.parse($('own-title').textContent),text=JSON.parse($('own-text').textContent),y=130;
+      function put(t,font,color,lh,max,left){
+        x.textAlign=left?'left':'center';var at=left?88:240;x.font=font;x.fillStyle=color;var line='',n=0;
+        t.split(/\s+/).forEach(function(w){if(n>=max)return;if(x.measureText(line+w).width>300&&line){x.fillText(line,at,y);y+=lh;n++;line='';}line+=w+' ';});
+        if(n<max&&line){x.fillText(line,at,y);y+=lh;}
       }
-      x.drawImage(img,0,0,480,696);x.textAlign='center';
-      put(title,'600 30px Cinzel, serif','#f4cf67',38,3);y+=20;put(text,'italic 28px "Crimson Text", serif','rgba(245,228,185,.95)',36,9);done();
+      x.drawImage(img,0,0,480,696);
+      put(title,'600 30px Cinzel, serif','#f4cf67',38,3);y+=20;put(text,'28px "Crimson Text", serif','rgba(245,228,185,.95)',40,9,true);done();
     };img.src=own.dataset.bg;});}
   (own?document.fonts.ready.then(paint).then(function(){return wait(1000);}).then(function(){say('{% trans "Идеяң күлге айналып жатыр…" %}');return Fx.burn(own,2300);}):wait(500))
   .then(function(){if(own)own.remove();$('sigil').classList.add('on');say('{% trans "Бөгде заклинание табылды…" %}');return wait(1050);})
