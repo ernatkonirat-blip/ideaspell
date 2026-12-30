@@ -19,17 +19,17 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
 
 .stars{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 25% 35%,rgba(40,80,180,.16) 0%,transparent 55%),radial-gradient(ellipse at 75% 65%,rgba(130,80,200,.14) 0%,transparent 50%),radial-gradient(ellipse at 50% 10%,rgba(201,162,39,.1) 0%,transparent 45%)}
 /* MAIN */
-.main{max-width:1240px;margin:0 auto;padding:108px 1.4rem 3rem;position:relative;z-index:1;}
+.main{max-width:1240px;margin:0 auto;padding:calc(var(--nav) + 34px) 1.4rem 3rem;position:relative;z-index:1;}
 
 /* PAGE TITLE */
-.page-hd{margin-bottom:2.5rem;text-align:center;}
-.page-title{font-weight:600;font-size:clamp(1.5rem,4.6vw,2.4rem);letter-spacing:8px;color:var(--gold);margin-bottom:.5rem;text-shadow:0 0 30px rgba(201,162,39,.3);}
-.page-sub{font:1.2rem 'Crimson Text',serif;color:var(--td);}
+.page-hd{margin-bottom:1.3rem;text-align:center;}
+.page-title{font-weight:600;font-size:var(--h1);letter-spacing:.12em;color:var(--gold);margin-bottom:.5rem;text-shadow:0 0 30px rgba(201,162,39,.3);}
+.page-sub{font:1.1rem 'Crimson Text',serif;color:var(--td);}
 
 /* TABS */
 .tabs{display:flex;gap:.3rem;margin-bottom:2rem;border-bottom:1px solid var(--br);padding-bottom:0;justify-content:center;}
 .tab{background:none;border:0;font:600 .92rem Cinzel,serif;letter-spacing:1.5px;color:var(--td);padding:.6rem 1.2rem;cursor:pointer;
-  border-bottom:2px solid transparent;transition:all .15s;text-transform:uppercase;}
+  border-bottom:2px solid transparent;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;text-transform:uppercase;}
 .tab:hover{color:var(--t);}
 .tab.active{color:var(--gold);border-bottom-color:var(--gold);}
 .tab-count{display:inline-block;font-size:13.0px;background:var(--gf);border:1px solid var(--gd);
@@ -41,11 +41,11 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
 
 /* GRID */
 .grid .card{animation:rise .55s cubic-bezier(.22,1,.36,1) both}.grid .card:nth-child(2){animation-delay:.06s}.grid .card:nth-child(3){animation-delay:.12s}.grid .card:nth-child(n+4){animation-delay:.18s}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem;}
 
 /* IDEA CARD */
 .card{background:var(--b2);border:1px solid var(--br);border-radius:var(--r);
-  overflow:hidden;cursor:pointer;transition:all .18s;position:relative;}
+  overflow:hidden;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;position:relative;}
 .card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.5);}
 .card.changed{border-color:rgba(201,162,39,.25);}
 .card.changed:hover{border-color:rgba(201,162,39,.5);box-shadow:0 8px 30px rgba(201,162,39,.1);}
@@ -104,7 +104,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
 .modal-meta{font-size:13.1px;letter-spacing:2px;color:var(--tf);margin-bottom:.8rem;}
 .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem;}
 .btn{padding:.6rem;font-family:'Cinzel',serif;font-size:13.1px;letter-spacing:3px;cursor:pointer;
-  border-radius:3px;border:1px solid;background:none;text-align:center;text-decoration:none;display:block;transition:all .15s;}
+  border-radius:3px;border:1px solid;background:none;text-align:center;text-decoration:none;display:block;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;}
 .btn-gold{border-color:var(--gd);color:var(--gold);}
 .btn-gold:hover{background:var(--gf);}
 .btn-blue{border-color:var(--bd);color:var(--blue);}
@@ -320,7 +320,7 @@ html,body{min-height:100%;background:#030508;font-family:'Cinzel',serif;color:va
 <!-- Modal -->
 <div class="mov" id="mov" onclick="if(event.target===this)closeMov()">
   <div class="modal">
-    <button class="modal-close" onclick="closeMov()">✕</button>
+    <button class="modal-close" onclick="closeMov()" aria-label="{% trans "Жабу" %}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal-title" id="m-title"></div>
     <div class="modal-meta" id="m-meta"></div>
     <div class="modal-btns" id="m-btns"></div>

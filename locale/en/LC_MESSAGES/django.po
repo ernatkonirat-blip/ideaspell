@@ -194,9 +194,6 @@ msgstr ""
 "Give your idea and get someone else’s in return. Accept it, develop it or "
 "give it back."
 
-msgid "ИДЕЯЛАР РЕЕСТРІ"
-msgstr "REGISTRY OF IDEAS"
-
 msgid "Идеяңды бер, орнына басқа адамның идеясын ал."
 msgstr "Give your idea and get someone else’s in return."
 
@@ -244,9 +241,6 @@ msgstr "Profession"
 
 msgid "ҚҰПИЯ СӨЗДІ РАСТАУ"
 msgstr "REPEAT PASSWORD"
-
-msgid "Идея алу үшін — беру керек"
-msgstr "To receive an idea, give one"
 
 msgid "ИДЕЯ АВТОРЫНЫҢ КУӘЛІГІ"
 msgstr "IDEA AUTHOR CERTIFICATE"

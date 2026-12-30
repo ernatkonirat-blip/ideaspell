@@ -3,19 +3,19 @@
 {% block content %}
 <style>
 body{background:#050a1c radial-gradient(ellipse at 50% 0,#14264a,#081230 45%,#040817 100%);background-attachment:fixed}
-.gw{position:relative;z-index:2;max-width:1500px;margin:0 auto;padding:100px 1.4rem 3.5rem}
-.gh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;margin-bottom:1.3rem}
-.gh h1{font-size:clamp(1.4rem,3.2vw,2.2rem);font-weight:600;letter-spacing:1.5px;line-height:1.25;color:#f0cf74;overflow-wrap:anywhere}
-.gm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.5rem;font:1.1rem 'Crimson Text',serif;color:rgba(235,225,195,.82)}
+.gw{position:relative;z-index:2;max-width:1360px;margin:0 auto;padding:calc(var(--nav) + 22px) 1.4rem 3rem}
+.gh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.6rem 2rem;margin-bottom:.9rem}
+.gh h1{font-size:var(--h1);font-weight:600;letter-spacing:.5px;line-height:1.25;color:#f0cf74;overflow-wrap:anywhere}
+.gm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.35rem;font:1.04rem 'Crimson Text',serif;color:rgba(235,225,195,.82)}
 .ga{display:flex;flex-wrap:wrap;gap:.6rem}
-.ask{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;margin-bottom:.7rem;padding:.8rem 1.1rem;border-radius:12px;border:1px solid rgba(var(--k),.5);background:linear-gradient(90deg,rgba(var(--k),.16),rgba(var(--k),.04));animation:rise .5s both}
-.ask p{flex:1 1 260px;font:1.15rem/1.4 'Crimson Text',serif;color:rgba(245,238,215,.94)}.ask .btn-gold,.ask .btn-line{min-height:40px;padding:0 20px;font-size:.82rem;letter-spacing:1.5px}
-.tabs{display:flex;gap:.2rem;margin:1.4rem 0 1rem;border-bottom:1px solid rgba(212,175,55,.25);overflow-x:auto;scrollbar-width:none}
-.tabs button{display:flex;align-items:center;gap:.5rem;padding:.75rem 1.1rem;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:rgba(230,215,175,.7);font:600 .95rem Cinzel,serif;letter-spacing:1px;white-space:nowrap;transition:color .2s,border-color .2s}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;margin-bottom:.5rem;padding:.45rem .5rem .45rem .8rem;border-radius:12px;border:1px solid rgba(var(--k),.42);background:linear-gradient(90deg,rgba(var(--k),.16),rgba(var(--k),.04));animation:rise .5s both}
+.ask p{flex:1 1 260px;font:1.06rem/1.35 'Crimson Text',serif;color:rgba(245,238,215,.94)}.ask .btn-gold,.ask .btn-line{min-height:34px;padding:0 16px;font-size:.78rem;letter-spacing:.8px}
+.tabs{display:flex;gap:.2rem;margin:.7rem 0 .8rem;border-bottom:1px solid rgba(212,175,55,.25);overflow-x:auto;scrollbar-width:none}
+.tabs button{display:flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:rgba(230,215,175,.7);font:600 .95rem Cinzel,serif;letter-spacing:1px;white-space:nowrap;transition:color .2s,border-color .2s}
 .tabs svg{width:18px;height:18px}.tabs button[aria-selected=true]{color:#ffd95e;border-color:#ffd95e}.tabs button:hover{color:#ffd95e}
 .pane[hidden]{display:none}.pane{animation:rise .4s cubic-bezier(.22,1,.36,1) both}
 /* Граф */
-.graph{position:relative;height:clamp(420px,62vh,640px);overflow:hidden;border:1px solid rgba(120,160,230,.2);border-radius:16px;background:radial-gradient(circle at 1px 1px,rgba(150,185,255,.15) 1px,transparent 1.5px) 0 0/28px 28px,rgba(4,9,26,.6);cursor:grab;touch-action:none}
+.graph{position:relative;height:clamp(380px,58vh,600px);overflow:hidden;border:1px solid rgba(120,160,230,.2);border-radius:16px;background:radial-gradient(circle at 1px 1px,rgba(150,185,255,.15) 1px,transparent 1.5px) 0 0/28px 28px,rgba(4,9,26,.6);cursor:grab;touch-action:none}
 .graph.drag{cursor:grabbing}.world{position:absolute;left:0;top:0;transform-origin:0 0}.world>svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 .cc{position:absolute;width:256px;padding:0;border:1px solid rgba(var(--k),.5);border-radius:12px;background:linear-gradient(150deg,rgba(9,20,50,.97),rgba(5,11,30,.97));box-shadow:0 10px 30px rgba(0,0,0,.5);color:#efe6cc;text-align:left;cursor:pointer;overflow:hidden;user-select:none;transition:border-color .2s,box-shadow .25s}
 .cc::before{content:'';display:block;height:3px;background:linear-gradient(90deg,rgb(var(--k)),transparent)}
@@ -35,7 +35,7 @@ body{background:#050a1c radial-gradient(ellipse at 50% 0,#14264a,#081230 45%,#04
 /* Кім жазды */
 .share{display:flex;height:14px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.08)}.share i{background:rgb(var(--k));transition:width .9s cubic-bezier(.22,1,.36,1)}.share i+i{border-left:2px solid #071028}
 .ppl{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:1rem 0 1.5rem}.ppl button{display:flex;align-items:center;gap:.6rem;border:0;background:none;cursor:pointer;color:rgba(240,230,200,.92);font:1.14rem 'Crimson Text',serif}.ppl b{color:rgb(var(--k))}
-.bl{padding:1.6rem clamp(1.1rem,4vw,2.4rem);border:1px solid rgba(212,175,55,.25);border-radius:14px;background:rgba(5,11,32,.75);font:1.3rem/2 'Crimson Text',serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.bl{padding:1.6rem clamp(1.1rem,4vw,2.4rem);border:1px solid rgba(212,175,55,.25);border-radius:14px;background:rgba(5,11,32,.75);font:1.18rem/1.9 'Crimson Text',serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .bl span{color:rgb(var(--k));border-bottom:2px solid rgba(var(--k),.5);background:rgba(var(--k),.07);cursor:pointer;transition:opacity .25s,background .25s}.bl span:hover{background:rgba(var(--k),.24)}.bl.pick span:not(.on){opacity:.22}
 .terms{margin-top:2rem;border-top:1px solid rgba(212,175,55,.2);padding-top:1rem}.terms summary{cursor:pointer;font:600 1rem Cinzel,serif;color:#ecc95f;letter-spacing:1px}.terms dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem 2rem;margin-top:1.1rem}.terms dt{display:flex;align-items:center;gap:.55rem;color:#ecc95f;font:600 1rem Cinzel,serif}.terms dt svg{width:20px;height:20px}.terms dd{margin-top:.25rem;font:1.1rem/1.45 'Crimson Text',serif;color:rgba(235,225,195,.84)}
 /* Коммит терезесі */
@@ -45,9 +45,9 @@ dialog[open]{animation:pop .32s cubic-bezier(.22,1,.36,1)}@keyframes pop{from{op
 .dg .x{position:absolute;right:.9rem;top:.9rem;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:none;color:inherit;cursor:pointer}
 .dg .i{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.8rem 0 1.1rem;font:1.08rem 'Crimson Text',serif;color:rgba(235,225,195,.84)}.dg .i button{border:0;background:none;cursor:pointer;color:inherit;padding:0;text-decoration:underline;text-underline-offset:3px}
 .dg .diff{padding:1.1rem 1.3rem;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(0,0,0,.25);font:1.22rem/1.75 'Crimson Text',serif}
-.note{margin-top:.7rem;padding:.7rem 1rem;border-left:3px solid rgb(104,204,255);background:rgba(104,204,255,.08);font:1.12rem/1.4 'Crimson Text',serif}.note q{display:block;font-style:italic;color:#9fdcff;quotes:'«' '»'}
+.note{margin-top:.7rem;padding:.7rem 1rem;border:1px solid rgba(104,204,255,.35);border-radius:10px;background:rgba(104,204,255,.08);font:1.12rem/1.4 'Crimson Text',serif}.note q{display:block;font-style:italic;color:#9fdcff;quotes:'«' '»'}
 .dg .b{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.3rem}.dg .b:empty{display:none}
-@media(max-width:700px){.gw{padding:84px .8rem 3rem}.lr{padding:.65rem .75rem;gap:.15rem .65rem}.tabs button{padding:.7rem .7rem;font-size:.85rem;letter-spacing:0}.graph{height:66vh}}
+@media(max-width:700px){.gw{padding:calc(var(--nav) + 16px) .8rem 3rem}.lr{padding:.65rem .75rem;gap:.15rem .65rem}.tabs button{padding:.7rem .7rem;font-size:.85rem;letter-spacing:0}.graph{height:66vh}}
 </style>
 <main class="gw">
 <header class="gh"><div><h1>{{ idea.title }}</h1><div class="gm">{% include 'spells/_kind.html' with kind=idea.kind %}<span>{% trans "Коммит" %}: {{ commits|length }}</span><span>{% trans "Тармақ" %}: {{ branches|length|add:1 }}</span><span>№ {{ idea.serial_number }}</span></div></div>
@@ -68,7 +68,7 @@ dialog[open]{animation:pop .32s cubic-bezier(.22,1,.36,1)}@keyframes pop{from{op
 
 <details class="terms"><summary>{% trans "Идеяға арналған Git қалай жұмыс істейді?" %}</summary><dl><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6"/></svg>{% trans "Коммит" %}</dt><dd>{% trans "Идеяның сақталған бір қадамы. Мәтіні, хабары, авторы және өзіне ғана тән коды болады." %}</dd></div><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 4-8 2.5-11.5 7.5"/></svg>{% trans "Тармақ (branch)" %}</dt><dd>{% trans "Идеяның қатар өсіп жатқан көшірмесі. Онда кез келген нәрсені байқап көруге болады, негізгі идея өзгермейді." %}</dd></div><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8M8 7h8M8 17h8"/><rect x="3" y="1.5" width="18" height="21" rx="3" opacity=".5"/></svg>{% trans "Айырма (diff)" %}</dt><dd>{% trans "Екі коммиттің арасында қай сөз қосылғанын, қайсысы өшкенін көрсетеді." %}</dd></div><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="15" r="2.5"/><path d="M6 7.5v9M6 7.5c0 5 5 7 9.5 7.3"/></svg>{% trans "Біріктіру (merge)" %}</dt><dd>{% trans "Автор ұнаған тармақты негізгі идеяға қосады. Екеуі бір сөйлемді өзгертсе, қайшылықты автор шешеді." %}</dd></div><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></svg>{% trans "Қайтару (revert)" %}</dt><dd>{% trans "Ескі нұсқаға оралу. Тарих өшпейді, үстіне жаңа коммит қосылады." %}</dd></div><div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>{% trans "Кім жазды (blame)" %}</dt><dd>{% trans "Әр сөзді кім қосқанын және әр адамның үлесін көрсетеді." %}</dd></div></dl></details>
 </main>
-<dialog id="dlg"><div class="dg"><button type="button" class="x" aria-label="{% trans "Жабу" %}">✕</button><h2 id="d-m"></h2><div class="i" id="d-i"></div><div class="diff" id="d-d"></div><div id="d-n"></div><div class="b" id="d-b"></div></div></dialog>
+<dialog id="dlg"><div class="dg"><button type="button" class="x" aria-label="{% trans "Жабу" %}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="d-m"></h2><div class="i" id="d-i"></div><div class="diff" id="d-d"></div><div id="d-n"></div><div class="b" id="d-b"></div></div></dialog>
 <form method="post" id="rv" hidden>{% csrf_token %}</form>
 {{ data|json_script:"git-data" }}
 {% endblock %}

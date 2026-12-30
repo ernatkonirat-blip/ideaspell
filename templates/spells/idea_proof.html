@@ -18,11 +18,11 @@ body {
 .certificate {
   animation: rise .8s cubic-bezier(.22,1,.36,1) both;
   z-index: 1;
-  max-width: 680px;
+  max-width: 900px;
   width: 100%;
   border: 1px solid rgba(201,162,39,0.4);
   border-radius: 4px;
-  padding: 3rem 2.5rem;
+  padding: 1.8rem 2.2rem 1.5rem;
   position: relative;
   background: linear-gradient(160deg, #0f0a18, #050508);
   box-shadow: 0 0 60px rgba(201,162,39,0.1);
@@ -85,11 +85,13 @@ body {
   background: linear-gradient(135deg, rgba(201,162,39,0.2), rgba(107,33,168,0.2));
   border: 1px solid rgba(201,162,39,0.4); color: #ffd700;
   padding: 0.875rem; border-radius: 2px; text-decoration: none;
-  font-size: 0.83rem; letter-spacing: 3px; transition: all 0.4s; margin-bottom: 1rem;
+  font-size: 0.83rem; letter-spacing: 3px; transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s; margin-bottom: 1rem;
 }
 .btn-pdf:hover { box-shadow: 0 0 24px rgba(201,162,39,0.3); }
 .footer { text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(201,162,39,0.1); }
 .footer p { font-size: 0.81rem; letter-spacing: 2px; color: rgba(255,255,255,.66); line-height: 1.8; }
+.logo h1{font-size:1.6rem!important;letter-spacing:5px!important}.verified{margin:.8rem auto!important}.divider{display:none}.pg2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.6rem 2.2rem;align-items:center;margin-top:1rem}.pg2 .seal{--s:230px}.fields,.hash-box,.idea-title-box{margin-bottom:.9rem!important}.idea-title-box{padding:.8rem 1rem!important}.fields{padding:.5rem 1rem!important}.field-row{padding:.4rem 0!important}
+@media(max-width:760px){.pg2{grid-template-columns:minmax(0,1fr);justify-items:center}.pg2>div:last-child{width:100%}}
 @media(max-width:560px){body{padding:1rem .6rem}.certificate{padding:2rem 1.1rem}.field-row{grid-template-columns:1fr;gap:.1rem}.logo h1{letter-spacing:4px}}
 </style>
 </head>
@@ -107,9 +109,9 @@ body {
 
   <hr class="divider">
 
-  <div style="display:grid;justify-items:center;gap:.8rem;margin-bottom:1.5rem"><div class="seal" id="seal"></div>{% include 'spells/_kind.html' with kind=idea.kind %}</div>
+  <div class="pg2"><div style="display:grid;justify-items:center;gap:.8rem"><div class="seal" id="seal"></div>{% include 'spells/_kind.html' with kind=idea.kind %}</div>
   {{ seal|json_script:"seal-data" }}
-
+<div>
   <div class="idea-title-box">
     <label>{% trans "ИДЕЯ АТАУЫ" %}</label>
     <h2>{{ idea.title }}</h2>
@@ -145,6 +147,7 @@ body {
     <p class="hash-value">{{ sha256_hash }}</p>
   </div>
 
+</div></div>
   <a href="{% url 'idea_proof_pdf' idea.pk %}" class="btn-pdf">
     {% trans "PDF КУӘЛІКТІ ЖҮКТЕУ" %}
   </a>

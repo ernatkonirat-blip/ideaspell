@@ -20,13 +20,13 @@ body{
     linear-gradient(160deg, #07102a 0%, #0b1630 45%, #060e20 100%);
   color:var(--t);
 }
-.pg{position:relative;z-index:2;padding:100px 1.5rem 3rem;max-width:1600px;margin:0 auto;}
+.pg{position:relative;z-index:2;padding:calc(var(--nav) + 18px) 1.4rem 2rem;max-width:1280px;margin:0 auto;}
 .bc{font-size:13.1px;letter-spacing:3px;color:var(--tf);margin-bottom:1.2rem;display:flex;gap:.4rem;align-items:center;}
 .bc a{color:var(--tf);text-decoration:none;}.bc a:hover{color:var(--gd);}
-.hd{text-align:center;margin-bottom:2rem;}
+.hd{text-align:center;margin-bottom:.9rem;}
 .hd-icon{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.5rem;animation:pulse 3s ease-in-out infinite;}
-.hd-title{font-weight:600;font-size:clamp(1.3rem,4vw,2.1rem);letter-spacing:clamp(2px,.7vw,7px);color:var(--gold);text-shadow:0 0 40px rgba(201,162,39,.5);}
-.hd-sub{font:1.2rem 'Crimson Text',serif;color:rgba(240,225,185,.8);margin-top:.4rem;}
+.hd-title{font-weight:600;font-size:var(--h1);letter-spacing:.12em;color:var(--gold);text-shadow:0 0 40px rgba(201,162,39,.5);}
+.hd-sub{font:1.1rem 'Crimson Text',serif;color:rgba(240,225,185,.8);margin-top:.4rem;}
 @keyframes pulse{0%,100%{opacity:.85;}50%{opacity:1;text-shadow:0 0 55px rgba(201,162,39,.6);}}
 .alert{padding:.6rem 1rem;border-radius:5px;margin-bottom:.8rem;font-size:13px;letter-spacing:2px;}
 .ae{background:rgba(255,60,60,.09);border:1px solid rgba(255,60,60,.2);color:#ff9090;}
@@ -35,14 +35,14 @@ body{
 .sc{background:var(--b2);border:1px solid var(--br);border-radius:var(--r);padding:.5rem .7rem;text-align:center;}
 .sv{font-size:1.4rem;color:var(--gold);display:block;font-weight:600;}
 .sl{font-size:13.0px;letter-spacing:2px;color:var(--tf);margin-top:.1rem;display:block;}
-.legend{display:flex;flex-wrap:wrap;gap:1.2rem;margin-bottom:1rem;background:var(--b2);border:1px solid var(--br);border-radius:var(--r);padding:.5rem 1rem;align-items:center;}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin-bottom:.7rem;justify-content:center;}
 .lg{display:flex;align-items:center;gap:.4rem;font-size:13.1px;letter-spacing:2px;color:var(--td);}
 .ld{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .dpanel{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1rem;}
 .dp{background:rgba(8,18,45,.75);border:1px solid var(--br);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 25px rgba(0,0,0,.4);transition:border-color .25s,box-shadow .25s;}
 .dp:focus-within{border-color:rgba(201,162,39,.4);box-shadow:0 4px 35px rgba(0,0,0,.5),0 0 25px rgba(201,162,39,.08);}
 .dph{padding:.5rem 1rem;font-size:13.1px;letter-spacing:3px;border-bottom:1px solid var(--brs);display:flex;justify-content:space-between;align-items:center;color:var(--td);flex-shrink:0;background:rgba(255,255,255,.025);}
-.dpb{padding:1.1rem 1.3rem;font-family:'Crimson Text',serif;font-size:19px;line-height:2.1;flex:1;min-height:min(420px,52vh);overflow-y:auto;word-break:break-word;}
+.dpb{padding:1.1rem 1.3rem;font-family:'Crimson Text',serif;font-size:18px;line-height:1.75;flex:1;min-height:min(260px,31vh);max-height:60vh;overflow-y:auto;word-break:break-word;}
 .dpb::-webkit-scrollbar{width:4px;}.dpb::-webkit-scrollbar-thumb{background:rgba(201,162,39,.3);border-radius:2px;}
 .dpb.orig-pane{color:rgba(255,255,255,.66);}
 .dpb.edit-pane{color:rgba(255,255,255,.92);outline:none;white-space:pre-wrap;cursor:text;background:rgba(201,162,39,.025);}
@@ -59,18 +59,18 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 .hi{display:flex;align-items:flex-start;gap:.35rem;padding:.12rem 0;}
 .hdd{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:.14rem;flex-shrink:0;}
 .ht2{font-size:13px;color:var(--td);}.hd2{font-size:13.1px;color:var(--tf);}
-.lnk-s{font-size:13.1px;letter-spacing:2px;color:var(--bd);text-decoration:none;padding:.12rem .35rem;border:1px solid var(--bd);border-radius:3px;transition:all .15s;}
+.lnk-s{font-size:13.1px;letter-spacing:2px;color:var(--bd);text-decoration:none;padding:.12rem .35rem;border:1px solid var(--bd);border-radius:3px;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;}
 .lnk-s:hover{border-color:var(--blue);color:var(--blue);}
-.sep{height:1px;background:var(--br);margin:1rem 0;}
-.lbl{font-size:13.2px;letter-spacing:3px;color:var(--gd);margin-bottom:.35rem;display:block;}
-.fdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;height:65px;background:var(--b2);border:1px dashed var(--br);border-radius:5px;cursor:pointer;transition:all .2s;gap:.25rem;}
+.sep{display:none}
+.lbl{margin-top:.9rem;font-size:13.2px;letter-spacing:3px;color:var(--gd);margin-bottom:.35rem;display:block;}
+.fdrop{display:flex;align-items:center;justify-content:center;gap:.6rem;height:46px;background:var(--b2);border:1px dashed var(--br);border-radius:5px;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;gap:.25rem;}
 .fdrop:hover,.fdrop.ov{border-color:var(--gd);background:var(--gf);}
 .fdrop.sel{border-color:rgba(80,220,130,.35);}
 .fic{font-size:1.2rem;}.fht{font-size:13.1px;letter-spacing:2px;color:var(--tf);}
 .ci{width:100%;padding:.6rem .9rem;background:var(--b2);border:1px solid var(--br);border-radius:5px;color:rgba(255,255,255,.7);font-family:'Cinzel',serif;font-size:13px;outline:none;transition:border .18s;margin-top:.65rem;}
 .ci:focus{border-color:var(--gd);}.ci::placeholder{color:var(--tf);}
-.brow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;position:sticky;bottom:0;z-index:50;background:linear-gradient(to top,rgba(10,6,20,0.98) 80%,transparent);padding:.9rem .2rem .7rem;margin-top:1.1rem;}
-.btn{display:flex;flex-direction:column;align-items:center;gap:.18rem;padding:.85rem .7rem .78rem;font-family:'Cinzel',serif;font-size:13px;letter-spacing:3px;cursor:pointer;border-radius:var(--r);transition:all .25s;border:1px solid;background:none;position:relative;overflow:hidden;}
+.brow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:.7rem;margin-top:1rem;}
+.btn{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:46px;padding:.4rem .8rem;font-family:'Cinzel',serif;font-size:13px;letter-spacing:3px;cursor:pointer;border-radius:var(--r);transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;border:1px solid;background:none;position:relative;overflow:hidden;}
 .btn::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.08),transparent 70%);}
 .btn:hover::before{opacity:1;}
 .btn .bi{font-size:1.2rem;line-height:1;}.btn .bs{font-size:13.0px;letter-spacing:2px;opacity:.45;margin-top:.1rem;}
@@ -105,7 +105,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 .selbox{min-height:30px;padding:.26rem .46rem;background:var(--bf);border:1px solid var(--bd);border-radius:3px;font-size:13.2px;color:rgba(56,189,248,.66);font-style:italic;margin-bottom:.38rem;}
 .cta{width:100%;height:120px;background:var(--b3);border:1px solid var(--br);border-radius:3px;color:var(--t);font-family:'Crimson Text',serif;font-size:15px;padding:.5rem .65rem;resize:none;outline:none;line-height:1.7;}
 .cta:focus{border-color:var(--bd);}.cta::placeholder{color:var(--tf);}
-.cadd{margin-top:.38rem;width:100%;padding:.5rem;background:var(--bf);border:1px solid var(--bd);color:var(--blue);font-family:'Cinzel',serif;font-size:13.2px;letter-spacing:2px;cursor:pointer;border-radius:3px;transition:all .17s;}
+.cadd{margin-top:.38rem;width:100%;padding:.5rem;background:var(--bf);border:1px solid var(--bd);color:var(--blue);font-family:'Cinzel',serif;font-size:13.2px;letter-spacing:2px;cursor:pointer;border-radius:3px;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;}
 .cadd:hover{background:rgba(56,189,248,.12);}
 
 /* ── ЗАКЛИНАНИЕ режимі ── */
@@ -192,7 +192,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
 .csd{right:-105vw;width:100vw;min-width:0;max-width:none}
 .dpanel{grid-template-columns:1fr}.dpb{min-height:220px!important}
 .stats{grid-template-columns:1fr 1fr}
-.brow{gap:.4rem}.brow .btn{letter-spacing:0!important;font-size:0.82rem!important;padding-left:.3rem!important;padding-right:.3rem!important}
+.brow{gap:.4rem}.brow .btn{flex-direction:column;gap:.1rem;letter-spacing:0!important;font-size:0.82rem!important;padding-left:.3rem!important;padding-right:.3rem!important}
 }
 </style>
 
@@ -203,7 +203,6 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
     <span>{% trans "ДАМЫТУ" %}</span>
   </div>
   <div class="hd">
-    <span class="hd-icon">&#10022;</span>
     <h1 class="hd-title">{% trans "ИДЕЯНЫ ДАМЫТУ" %}</h1>
     <div class="hd-sub">{% if to_main %}{% trans "Бұл сенің идеяң: коммит бірден негізгі тармаққа түседі." %}{% elif branch %}{% trans "Өз тармағыңды жалғастырып жатырсың." %}{% else %}{% trans "Өзгерісің бөлек тармаққа жазылады. Авторы қарап, негізгі идеяға біріктіреді." %}{% endif %}</div>
   </div>
@@ -234,14 +233,14 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
     <input type="hidden" name="is_anonymous" id="ha" value="0"/>
     <input type="hidden" name="comments_json" id="hc" value="[]"/>
     <div class="sep"></div>
+    <div class="cm"><label>{% trans "Коммит хабары: не өзгерттің?" %}<input type="text" name="commit_message" id="cmsg" class="ci" value="{{ message }}" placeholder="{% trans "Мысалы: құны мен мерзімін қостым" %}" maxlength="200" autocomplete="off"/></label>
+    {% if not to_main and not branch %}<label>{% trans "Тармақ атауы" %}<input type="text" name="branch_name" id="bname" class="ci" placeholder="{{ user.username|lower }}" maxlength="30" autocomplete="off"/></label>{% endif %}</div>
     <span class="lbl"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg> {% trans "ФАЙЛ / СУРЕТ ҚОСУ" %}</span>
     <label class="fdrop" id="fdr" for="fin">
       <input type="file" name="attachment" id="fin" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none">
       <div class="fic" id="fic"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.5a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></div>
       <div class="fht" id="fht">{% trans "Файлды сүйреп немесе бас" %}</div>
     </label>
-    <div class="cm"><label>{% trans "Коммит хабары: не өзгерттің?" %}<input type="text" name="commit_message" id="cmsg" class="ci" value="{{ message }}" placeholder="{% trans "Мысалы: құны мен мерзімін қостым" %}" maxlength="200" autocomplete="off"/></label>
-    {% if not to_main and not branch %}<label>{% trans "Тармақ атауы" %}<input type="text" name="branch_name" id="bname" class="ci" placeholder="{{ user.username|lower }}" maxlength="30" autocomplete="off"/></label>{% endif %}</div>
     <div class="brow">
       <button type="button" class="btn btn-b" onclick="openSidebar()"><span class="bi"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>SPELL NOTE<span class="bs" id="cc">0 {% trans "белгі" %}</span></button>
       <button type="button" class="btn btn-p" id="spell-btn" onclick="castSpell()"><span class="bi">&#10022;</span>{% trans "ЗАКЛИНАНИЕ" %}<span class="bs" id="spell-bs">{% trans "жасырын режим" %}</span></button>

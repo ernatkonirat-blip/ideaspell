@@ -3,11 +3,11 @@
 {% block content %}
 {% load static %}
 <a href="{% url 'main' %}" id="backBtn"
-  style="position:fixed;top:82px;left:20px;display:flex;align-items:center;gap:8px;text-decoration:none;padding:10px 22px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;transition:all 0.2s;z-index:400;box-shadow:0 4px 20px rgba(212,175,55,0.4);cursor:pointer;"
+  style="position:fixed;top:calc(var(--nav) + 14px);left:20px;display:flex;align-items:center;gap:8px;text-decoration:none;padding:8px 16px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;z-index:400;box-shadow:0 4px 20px rgba(212,175,55,0.4);cursor:pointer;"
   onmouseenter="this.style.borderColor='rgba(212,175,55,0.9)';this.style.boxShadow='0 0 15px rgba(212,175,55,0.3)';"
   onmouseleave="this.style.borderColor='rgba(212,175,55,0.5)';this.style.boxShadow='none';">
   <span style="color:#0a0618;font-size:1rem;">&#8592;</span>
-  <span style="font-family:Cinzel,serif;font-size:0.83rem;letter-spacing:4px;color:#0a0618;font-weight:800;">{% trans "АРТҚА" %}</span>
+  <span style="font-family:Cinzel,serif;font-size:.8rem;letter-spacing:1.5px;color:#0a0618;font-weight:800;">{% trans "АРТҚА" %}</span>
 </a>
 <style>
 @keyframes idCounterIn{from{opacity:0}to{opacity:1}}
@@ -30,18 +30,18 @@ body{
     linear-gradient(155deg,#060e20 0%,#0a1228 50%,#040b18 100%);
   min-height:100vh;font-family:'Cinzel',serif;color:var(--txt);overflow-y:auto;
 }
-.page{min-height:100vh;padding:80px 3vw 0;display:flex;flex-direction:column;position:relative;z-index:5;}
-.hd{text-align:center;padding:1rem 0 .8rem;position:relative;z-index:10;}
-.hd-title{font-weight:600;font-size:2.4rem;letter-spacing:10px;color:var(--gold);animation:htitle 4s ease-in-out infinite;}
+.page{padding:calc(var(--nav) + 12px) 1.2rem 0;display:flex;flex-direction:column;position:relative;z-index:5;}
+.hd{text-align:center;padding:0 0 .9rem;position:relative;z-index:10;}
+.hd-title{font-weight:600;font-size:var(--h1);letter-spacing:.12em;color:var(--gold);animation:htitle 4s ease-in-out infinite;}
 .hd-sub{font-size:0.80rem;letter-spacing:5px;color:rgba(201,162,39,.66);margin-top:.3rem;}
 @keyframes htitle{0%,100%{text-shadow:0 0 25px rgba(201,162,39,.38);}50%{text-shadow:0 0 60px rgba(201,162,39,.72);}}
 .alert{padding:.55rem 1rem;border-radius:8px;margin-bottom:.7rem;font-size:0.78rem;letter-spacing:2.5px;max-width:1180px;margin-left:auto;margin-right:auto;}
 .alert-err{background:rgba(255,60,60,.08);border:1px solid rgba(255,60,60,.2);color:#fca5a5;}
 .alert-ok{background:rgba(60,200,100,.07);border:1px solid rgba(60,200,100,.18);color:#86efac;}
-.form-wrap{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:.7rem;padding-bottom:1rem;flex:1;}
+.form-wrap{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:.7rem;}
 
 /* CARD ZONE */
-.card-zone{position:relative;width:min(75vw,960px);margin:0 auto;height:calc(100vh - 160px);min-height:600px;}
+.card-zone{position:relative;width:min(92vw,860px);margin:0 auto;height:clamp(400px,calc(100vh - 235px),580px);}
 .ptcl-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;}
 .ptcl-dot{position:absolute;border-radius:50%;width:3px;height:3px;animation:ptfly .9s ease-out forwards;opacity:0;}
 @keyframes ptfly{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0);}}
@@ -50,20 +50,19 @@ body{
 .card-flipper.flipped{transform:rotateY(180deg);}
 .card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;}
 .card-front{z-index:2;}
-.scroll-img{width:100%;height:100%;object-fit:fill;display:block;position:absolute;inset:0;z-index:0;}
 
 /* TITLE OVERLAY */
-.card-title-overlay{position:absolute;top:10%;left:12%;right:12%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:.3rem;}
-.card-title-inp{width:80%;padding:.45rem .8rem;background:transparent;border:none;color:rgba(240,220,160,.9);font-family:'Cinzel',serif;font-size:1.1rem;letter-spacing:3px;outline:none;transition:all .25s;text-align:center;caret-color:rgba(240,200,100,.9);}
+.card-title-overlay{position:absolute;top:clamp(44px,8vh,58px);left:12%;right:12%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:.3rem;}
+.card-title-inp{width:80%;padding:.45rem .8rem;background:transparent;border:none;color:rgba(240,220,160,.9);font-family:'Cinzel',serif;font-size:1.22rem;font-weight:600;letter-spacing:1px;outline:none;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;text-align:center;caret-color:rgba(240,200,100,.9);}
 .card-title-inp::placeholder{color:rgba(200,175,100,.66);font-size:0.83rem;}
 
 /* TEXTAREA */
 .idea-ta{
-  position:absolute;top:14%;left:9%;right:9%;bottom:6%;
+  position:absolute;top:clamp(84px,13.4vh,102px);left:clamp(46px,8%,70px);right:clamp(46px,8%,70px);bottom:44px;
   width:auto;height:auto;padding:.8rem 1rem;
   background:transparent!important;border:none;box-shadow:none;
   color:rgba(240,220,160,.92);
-  font-family:'Crimson Text',serif;font-size:22px;line-height:2;
+  font-family:'Crimson Text',serif;font-size:19px;line-height:1.75;
   outline:none;resize:none;z-index:2;overflow-y:auto;
   caret-color:rgba(240,200,100,.9);
   transition:color .3s;
@@ -77,25 +76,24 @@ body{
 
 /* CARD BACK */
 .card-back{transform:rotateY(180deg);position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;}
-.cb-bg-img{clip-path:inset(0 4px);position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;}
-.cb-inner{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;}
-.cb-draw-wrap{position:relative;width:88%;flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.cb-inner{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(44px,8.5vh,58px) 0 34px;}
+.cb-draw-wrap{position:relative;width:min(calc(100% - 130px),76%);flex:1;display:flex;flex-direction:column;overflow:hidden;}
 .cb-draw-canvas{width:100%;flex:1;border-radius:8px;border:none;background:transparent;cursor:crosshair;display:block;touch-action:none;}
 .cb-draw-tools{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-shrink:0;padding:.3rem 0;}
 .cb-color-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);cursor:pointer;transition:transform .15s;flex-shrink:0;}
 .cb-color-dot:hover,.cb-color-dot.active{transform:scale(1.3);border-color:rgba(255,255,255,.7);}
-.cb-tool-btn{font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:1px;padding:.12rem .4rem;border-radius:4px;border:1px solid rgba(201,162,39,.3);background:rgba(0,0,0,.5);color:rgba(201,162,39,.66);cursor:pointer;transition:all .2s;}
+.cb-tool-btn{font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:1px;padding:.12rem .4rem;border-radius:4px;border:1px solid rgba(201,162,39,.3);background:rgba(0,0,0,.5);color:rgba(201,162,39,.66);cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;}
 .cb-tool-btn:hover{border-color:rgba(201,162,39,.7);color:#ffd700;}
 .cb-desc{font-family:'Crimson Text',serif;font-size:16px;color:rgba(255,255,255,.66);text-align:center;font-style:italic;}
 .cb-tags{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;}
 .cb-tag{font-size:0.78rem;letter-spacing:1.5px;padding:.12rem .45rem;border-radius:20px;background:rgba(127,119,221,.14);border:1px solid rgba(127,119,221,.28);color:var(--p200);}
-.cb-btn{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.8rem;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:linear-gradient(135deg,rgba(201,162,39,.14),rgba(107,33,168,.08));color:#ffd700;font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:3px;cursor:pointer;transition:all .3s;}
+.cb-btn{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.8rem;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:linear-gradient(135deg,rgba(201,162,39,.14),rgba(107,33,168,.08));color:#ffd700;font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:3px;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;}
 .cb-btn:hover{box-shadow:0 0 28px rgba(201,162,39,.3);transform:translateY(-2px);}
 
 /* SIDE BUTTONS */
 .side-left{position:fixed;left:calc(50% - min(37.5vw,480px) - 155px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:1.2rem;z-index:10;}
 .side-right{position:fixed;right:calc(50% - min(37.5vw,480px) - 155px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:1.2rem;z-index:10;}
-.side-btn{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:0.81rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;text-align:center;text-decoration:none;border:1px solid;}
+.side-btn{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:0.81rem;letter-spacing:2.5px;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;position:relative;overflow:hidden;text-align:center;text-decoration:none;border:1px solid;}
 .side-btn-ico{font-size:1.6rem;line-height:1;transition:transform .3s;}
 .side-btn:hover .side-btn-ico{transform:scale(1.15);}
 .side-btn-sub{font-size:0.78rem;letter-spacing:1px;opacity:.35;}
@@ -107,7 +105,7 @@ body{
 @keyframes pulse-p{0%,100%{box-shadow:0 0 20px rgba(127,119,221,.35);}50%{box-shadow:0 0 35px rgba(127,119,221,.6);}}
 .side-btn-ghost{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025);color:rgba(255,255,255,.66);}
 .side-btn-ghost:hover{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.65);transform:translateY(-3px);}
-.side-file-lbl{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:0.81rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;border:1px solid rgba(201,162,39,.2);background:rgba(201,162,39,.05);color:rgba(201,162,39,.66);text-align:center;}
+.side-file-lbl{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:0.81rem;letter-spacing:2.5px;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;border:1px solid rgba(201,162,39,.2);background:rgba(201,162,39,.05);color:rgba(201,162,39,.66);text-align:center;}
 .side-file-lbl:hover{border-color:rgba(201,162,39,.5);color:#ffd700;box-shadow:0 0 20px rgba(201,162,39,.2);transform:translateY(-3px);}
 .side-file-name{font-size:0.78rem;color:rgba(80,200,130,.8);text-align:center;max-width:130px;word-break:break-all;margin-top:.2rem;}
 .sfab-cnt{font-size:0.78rem;background:rgba(127,119,221,.25);border:1px solid rgba(127,119,221,.4);padding:.1rem .45rem;border-radius:20px;color:var(--p200);}
@@ -124,7 +122,7 @@ body{
 .sm-clr:hover{color:rgba(255,255,255,.66);}
 .sm-close{background:none;border:1px solid var(--bdr);color:var(--txt2);font-size:.8rem;cursor:pointer;padding:.14rem .44rem;border-radius:6px;font-family:'Cinzel',serif;}
 .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem;}
-.sp-card{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:16px;padding:1rem .9rem;cursor:pointer;transition:all .3s;text-align:center;position:relative;overflow:hidden;}
+.sp-card{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:16px;padding:1rem .9rem;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;text-align:center;position:relative;overflow:hidden;}
 .sp-card:hover{background:rgba(127,119,221,.09);border-color:var(--p400);transform:translateY(-3px);}
 .sp-card.sel{border-color:var(--p400);background:rgba(127,119,221,.17);box-shadow:0 0 20px rgba(127,119,221,.3);}
 .sp-card.sel-gold{border-color:rgba(201,162,39,.6);background:rgba(201,162,39,.1);box-shadow:0 0 20px rgba(201,162,39,.25);}
@@ -193,11 +191,11 @@ body{
 }
 #spell-bg-overlay.active{opacity:1;}
 
-.emo-trigger-outer{display:none;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:48px;min-height:48px;font-family:'Cinzel',serif;font-size:1rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;border:1px solid rgba(201,162,39,.35);background:rgba(201,162,39,.08);color:rgba(201,162,39,.7);text-align:center;}
+.emo-trigger-outer{display:none;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:48px;min-height:48px;font-family:'Cinzel',serif;font-size:1rem;letter-spacing:2.5px;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;border:1px solid rgba(201,162,39,.35);background:rgba(201,162,39,.08);color:rgba(201,162,39,.7);text-align:center;}
 .emo-trigger-outer:hover{border-color:rgba(201,162,39,.6);color:#ffd700;box-shadow:0 0 20px rgba(201,162,39,.2);transform:translateY(-3px) scale(1.03);}
 .emoji-panel-outer{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);display:none;flex-wrap:wrap;gap:8px;justify-content:center;background:rgba(6,8,28,.97);border:1px solid rgba(124,90,240,.4);border-radius:20px;padding:16px;z-index:500;width:300px;}
 .emoji-panel-outer.open{display:flex;}
-.emo-item-outer{width:56px;height:56px;border-radius:20px;border:1px solid rgba(124,90,240,.2);background:rgba(255,255,255,.04);cursor:pointer;font-size:24px;transition:all .15s;}
+.emo-item-outer{width:56px;height:56px;border-radius:20px;border:1px solid rgba(124,90,240,.2);background:rgba(255,255,255,.04);cursor:pointer;font-size:24px;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;}
 .emo-item-outer:hover{background:rgba(124,90,240,.2);transform:scale(1.15);}
 .emo-item-outer.sel{background:rgba(124,90,240,.35);border-color:#7c5af0;}
 .emo-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:none;z-index:15;}
@@ -228,9 +226,9 @@ body{
 }
 @media(max-width:700px){
 .card-title-inp{width:100%!important;letter-spacing:0!important;padding:.4rem 0!important}.card-title-inp::placeholder{letter-spacing:0}
-.page{padding-top:122px!important}
+.page{padding-top:calc(var(--nav) + 58px)!important}.card-zone{height:min(560px,128vw)}.card-title-overlay{top:58px}.idea-ta{top:104px;left:13%;right:13%;bottom:50px;padding:.4rem}.cb-draw-wrap{width:74%}
 .hd-title{font-size:1.25rem!important;letter-spacing:4px!important}
-#backBtn{padding:8px 14px!important;letter-spacing:2px!important;left:10px!important;top:72px!important}
+#backBtn{padding:8px 14px!important;letter-spacing:2px!important;left:10px!important;top:calc(var(--nav) + 10px)!important}
 .emoji-panel-outer{width:min(300px,92vw);max-height:80vh;overflow:auto}
 #id-check-modal>div{max-width:94vw}
 }
@@ -261,7 +259,7 @@ body{
 
             <!-- FRONT -->
             <div class="card-face card-front" id="cardFront">
-              <img class="scroll-img" src="{% static 'images/scroll_bg.webp' %}" alt="">
+              <i class="fr"></i>
               <div class="card-title-overlay">
                 <input type="text" name="title" class="card-title-inp"
                   placeholder="Идея атауын енгізіңіз..."
@@ -275,12 +273,12 @@ body{
 
             <!-- BACK -->
             <div class="card-face card-back">
-              <img class="cb-bg-img" src="{% static 'images/card_back_bg.jpg' %}" alt="">
+              <i class="fr back"></i>
               <div class="cb-inner">
                 <div class="cb-draw-wrap">
                   <canvas class="cb-draw-canvas" id="drawCanvas" width="900" height="700"></canvas>
                   <div class="cb-draw-tools">
-                    <button type="button" class="cb-tool-btn" onclick="clearDraw()">&#10005;</button>
+                    <button type="button" class="cb-tool-btn" onclick="clearDraw()" aria-label="{% trans "тазалау" %}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                   </div>
                 </div>
                 <div class="cb-desc" id="cbDesc"></div>
@@ -310,27 +308,27 @@ body{
 </div>
 
 
-<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px auto;position:relative;z-index:50;">
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px auto 10px;position:relative;z-index:50;">
         <button type="button" id="finishBtnBottom" onclick="showQROverlay()"
-          style="display:none;margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;">
-          <span id="finishBtnLabel" style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:5px;color:#0a0618;display:block;">АЯҚТАУ</span>
+          style="display:none;margin-bottom:8px;padding:11px 28px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;font-weight:800;">
+          <span id="finishBtnLabel" style="font-family:Cinzel,serif;font-size:.88rem;letter-spacing:2px;color:#0a0618;display:block;">АЯҚТАУ</span>
         </button>
         <button type="button" id="emoTriggerOuter" onclick="toggleEmoPanelOuter()"
-          style="display:none;margin-bottom:8px;padding:14px 20px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;"
+          style="display:none;margin-bottom:8px;padding:11px 20px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;font-weight:800;"
           onmouseenter="this.style.background='linear-gradient(135deg,#7c5af0,#9b7ff5,#b8a0ff)';this.style.boxShadow='0 4px 30px rgba(124,90,240,0.7)';"
           onmouseleave="this.style.background='linear-gradient(135deg,#c9a227,#d4af37,#f0cc55)';this.style.boxShadow='0 4px 20px rgba(212,175,55,0.4)';">
-          <span style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:4px;color:#0a0618;display:block;"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg> {% trans "ЭМОДЗИ" %}</span>
+          <span style="font-family:Cinzel,serif;font-size:.88rem;letter-spacing:2px;color:#0a0618;display:block;"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg> {% trans "ЭМОДЗИ" %}</span>
         </button>
         <button type="button" id="checkBtn" onclick="runCheck(event)"
-          style="margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;">
-          <span id="checkBtnLabel" style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:5px;color:#0a0618;display:block;">ТЕКСЕРУ</span>
+          style="margin-bottom:8px;padding:11px 28px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;font-weight:800;">
+          <span id="checkBtnLabel" style="font-family:Cinzel,serif;font-size:.88rem;letter-spacing:2px;color:#0a0618;display:block;">ТЕКСЕРУ</span>
         </button>
         <button type="button" onclick="openModal(event)"
           id="zaklBtn"
           onmouseenter="this.style.background='linear-gradient(135deg,#7c5af0,#9b7ff5,#b8a0ff)';this.style.boxShadow='0 4px 30px rgba(124,90,240,0.7),0 0 50px rgba(124,90,240,0.3)';this.querySelector('span').style.color='#fff';"
           onmouseleave="this.style.background='linear-gradient(135deg,#c9a227,#d4af37,#f0cc55)';this.style.boxShadow='0 4px 20px rgba(212,175,55,0.4)';this.querySelector('span').style.color='#0a0618';"
-          style="margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.3s;font-weight:800;">
-          <span id="zaklBtnLabel" style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:5px;color:#0a0618;display:block;transition:color 0.3s;">ЗАКЛИНАНИЯ</span>
+          style="margin-bottom:8px;padding:11px 28px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;font-weight:800;">
+          <span id="zaklBtnLabel" style="font-family:Cinzel,serif;font-size:.88rem;letter-spacing:2px;color:#0a0618;display:block;transition:color 0.3s;">ЗАКЛИНАНИЯ</span>
         </button>
         <button type="button" class="side-btn side-btn-gold" id="sealBtn" onclick="go(event)" style="display:none;">
         <span class="side-btn-ico">&#10022;</span>
@@ -347,17 +345,17 @@ body{
     <span class="sm-title">{% trans "ЗАКЛИНАНИЕ ТАҢДА" %}</span>
     <div class="sm-acts">
       <button type="button" class="sm-clr" onclick="clearSpells()">{% trans "тазалау" %}</button>
-      <button type="button" class="sm-close" onclick="closeModal()">&#10005;</button>
+      <button type="button" class="sm-close" onclick="closeModal()" aria-label="{% trans "Жабу" %}"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
   <div class="sp-grid">
     <div class="sp-card" data-spell="anonymous" data-color="purple" onclick="pickSpell(this,event)">
-      <span class="sp-card-ico">&#9920;</span>
+      <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z"/></svg></span>
       <span class="sp-card-name">{% trans "Көлеңке тұлға" %}</span>
       <span class="sp-card-desc">{% trans "Атың мәңгі жасырылады. Сен — елессің." %}</span>
     </div>
     <div class="sp-card" data-spell="skip" data-color="gold" onclick="castSkipSpell(this,event)">
-      <span class="sp-card-ico">&#9670;</span>
+      <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg></span>
       <span class="sp-card-name">{% trans "Ойды жіберу" %}</span>
       <span class="sp-card-desc">{% trans "Жазбай-ақ өткізіп жіберу." %}</span>
     </div>
@@ -377,8 +375,8 @@ body{
 <div class="dn-b"><a class="btn-gold" id="idea-share-btn" href="#">{% trans "ИДЕЯ АЛМАСУ" %}</a><button type="button" class="btn-line" id="qr-dl-btn">{% trans "QR ЖҮКТЕУ" %}</button><a class="btn-line" id="dn-proof" href="#">{% trans "КУӘЛІК" %}</a></div></div>
 </div></template>
 <style>
-#success-screen{--s:min(330px,74vw);position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.2rem;padding:1.4rem 1rem;overflow:auto;text-align:center;background:radial-gradient(circle at 50% 42%,rgba(52,26,98,.97),rgba(6,2,16,.985) 62%);animation:idCounterIn .5s ease both}
-.dn-h{display:grid;font-size:clamp(1.1rem,3.4vw,1.9rem);font-weight:600;letter-spacing:clamp(1px,.4vw,4px);color:#f4cf67;text-shadow:0 0 34px rgba(212,175,55,.6)}.dn-h span{grid-area:1/1;transition:opacity .5s}.dn-h span+span,.ready .dn-h span{opacity:0}.ready .dn-h span+span{opacity:1}
+#success-screen{--s:clamp(200px,40vh,300px);position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.95rem;padding:1.2rem 1rem;overflow:auto;text-align:center;background:radial-gradient(circle at 50% 42%,rgba(52,26,98,.97),rgba(6,2,16,.985) 62%);animation:idCounterIn .5s ease both}
+.dn-h{display:grid;font-size:clamp(1.1rem,2.6vw,1.6rem);font-weight:600;letter-spacing:clamp(1px,.4vw,4px);color:#f4cf67;text-shadow:0 0 34px rgba(212,175,55,.6)}.dn-h span{grid-area:1/1;transition:opacity .5s}.dn-h span+span,.ready .dn-h span{opacity:0}.ready .dn-h span+span{opacity:1}
 .dn-r{display:flex;flex-direction:column;align-items:center;gap:.7rem;opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .6s .15s,transform .6s .15s cubic-bezier(.22,1,.36,1)}.ready .dn-r{opacity:1;transform:none;visibility:visible}
 .dn-r h3{max-width:30ch;font-size:1.25rem;font-weight:600;color:rgb(var(--k,244,207,103));overflow-wrap:anywhere;text-wrap:balance}.dn-r p{font:1.15rem 'Crimson Text',serif;color:rgba(240,225,185,.85)}.dn-r p b{font-weight:600;color:#f0cf74}.dn-r .kind[hidden]{display:none}
 .dn-an,.k-shadow .dn-me{display:none}.k-shadow .dn-an{display:inline}
@@ -812,6 +810,8 @@ var drawCanvas,drawCtx,drawing=false,drawColor='#ffd700',brushSize=3;
 function initDraw(){
   drawCanvas=document.getElementById('drawCanvas');
   if(!drawCanvas)return;
+  // Сызба картаның нақты пропорциясында сақталады, сонда суреті қысылмайды
+  drawCanvas.width=900;drawCanvas.height=Math.round(900*drawCanvas.clientHeight/(drawCanvas.clientWidth||1))||700;
   drawCtx=drawCanvas.getContext('2d');
   drawCtx.lineCap='round';drawCtx.lineJoin='round';
   function getXY(e){var rect=drawCanvas.getBoundingClientRect();var src=e.touches?e.touches[0]:e;return{x:(src.clientX-rect.left)*drawCanvas.width/rect.width,y:(src.clientY-rect.top)*drawCanvas.height/rect.height};}
@@ -1874,10 +1874,10 @@ function showCheckModal(checks, results, form) {
             ms.id  = 'id-modal-css';
             ms.textContent = [
                 '#id-check-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0e0920 0%,#080418 60%,#0b0620 100%);border:1px solid rgba(212,175,55,.3);border-radius:22px;padding:0;z-index:20000;font-family:Montserrat,sans-serif;width:430px;max-width:92vw;overflow:hidden;box-shadow:0 0 100px rgba(212,175,55,.12),0 40px 100px rgba(0,0,0,.9),inset 0 1px 0 rgba(212,175,55,.2);animation:idModalIn 0.45s cubic-bezier(0.34,1.4,0.64,1) forwards;}',
-                '.id-row{display:flex;align-items:center;gap:1rem;padding:.9rem 2rem;border-bottom:1px solid rgba(212,175,55,.07);opacity:0;transition:all .5s ease;position:relative;}',
-                '.id-icon{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;transition:all .4s ease;color:rgba(212,175,55,.66);background:rgba(212,175,55,.03);}',
-                '.id-lbl{color:rgba(212,175,55,.66);font-size:0.83rem;letter-spacing:1.5px;flex:1;transition:all .4s ease;font-weight:500;}',
-                '.id-status{font-size:0.81rem;letter-spacing:2.5px;color:rgba(212,175,55,.66);transition:all .4s ease;min-width:44px;text-align:right;}'
+                '.id-row{display:flex;align-items:center;gap:1rem;padding:.9rem 2rem;border-bottom:1px solid rgba(212,175,55,.07);opacity:0;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;position:relative;}',
+                '.id-icon{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;color:rgba(212,175,55,.66);background:rgba(212,175,55,.03);}',
+                '.id-lbl{color:rgba(212,175,55,.66);font-size:0.83rem;letter-spacing:1.5px;flex:1;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;font-weight:500;}',
+                '.id-status{font-size:0.81rem;letter-spacing:2.5px;color:rgba(212,175,55,.66);transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;min-width:44px;text-align:right;}'
             ].join('');
             document.head.appendChild(ms);
         }
@@ -1970,7 +1970,7 @@ function showCheckModal(checks, results, form) {
                                 titleEl.style.fontSize = '1rem';
                                 bar.style.background   = 'linear-gradient(90deg,#b8941f,#d4af37,#f4cf67)';
                                 resultEl.innerHTML     =
-                                    '<button id="id-send-btn" style="padding:.9rem 3.5rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67,#d4af37);background-size:200% auto;border:none;border-radius:30px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:4px;font-size:0.83rem;box-shadow:0 8px 30px rgba(212,175,55,.45);opacity:0;animation:idSuccessPop .6s cubic-bezier(0.34,1.56,0.64,1) .2s forwards;transition:all .3s ease;">✦ &nbsp; '+(IS_LANG.BTN_SUBMIT||'ЖІБЕРУ').toUpperCase()+' &nbsp; ✦</button>';
+                                    '<button id="id-send-btn" style="padding:.9rem 3.5rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67,#d4af37);background-size:200% auto;border:none;border-radius:30px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:4px;font-size:0.83rem;box-shadow:0 8px 30px rgba(212,175,55,.45);opacity:0;animation:idSuccessPop .6s cubic-bezier(0.34,1.56,0.64,1) .2s forwards;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;">✦ &nbsp; '+(IS_LANG.BTN_SUBMIT||'ЖІБЕРУ').toUpperCase()+' &nbsp; ✦</button>';
                                 var sendBtn = document.getElementById('id-send-btn');
                                 sendBtn.addEventListener('mouseenter', function() {
                                     this.style.backgroundPosition = 'right center';
@@ -1992,7 +1992,7 @@ function showCheckModal(checks, results, form) {
                                 titleEl.style.textShadow = '0 0 20px rgba(255,100,100,.4)';
                                 bar.style.background     = 'linear-gradient(90deg,rgba(180,50,50,.8),rgba(220,80,80,.9))';
                                 resultEl.innerHTML       =
-                                    '<button id="id-close-btn" style="padding:.9rem 3rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:30px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;letter-spacing:4px;font-size:0.83rem;opacity:0;animation:idSuccessPop .5s ease .2s forwards;transition:all .3s ease;">ЖАБУ</button>';
+                                    '<button id="id-close-btn" style="padding:.9rem 3rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:30px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;letter-spacing:4px;font-size:0.83rem;opacity:0;animation:idSuccessPop .5s ease .2s forwards;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s;">ЖАБУ</button>';
                                 var closeBtn = document.getElementById('id-close-btn');
                                 closeBtn.addEventListener('mouseenter', function() {
                                     this.style.background   = 'rgba(212,175,55,.1)';
