@@ -1,72 +1,2094 @@
-{% extends 'base.html' %}{% load static i18n spells_ui %}
-{% block title %}{% trans 'Идея жазу' %} — IdeaSpell{% endblock %}
-{% block back %}{% url 'my_ideas' %}{% endblock %}
-{% block wrap %}page{% endblock %}
-{% block extra_css %}<style>
-.page{min-height:100vh;padding:80px 3vw 2rem;display:flex;flex-direction:column;position:relative;z-index:5}
-.hd{text-align:center;padding:1rem 0 .8rem;position:relative;z-index:10}
-#spell-bg-overlay{position:fixed;inset:0;z-index:0;pointer-events:none;background:url('{% static "images/bg_main.jpg" %}') center/cover no-repeat;opacity:0;transition:opacity 1.2s ease}
-#spell-bg-overlay.active{opacity:1}
-#fog{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.4s}#fog.active{opacity:1}
-#fog i{position:absolute;width:46vw;height:30vh;border-radius:50%;background:radial-gradient(closest-side,rgba(150,90,255,.28),transparent);animation:fogMove 16s ease-in-out infinite alternate}
-@keyframes fogMove{to{transform:translate(28vw,-8vh) scale(1.35)}}
-.card-scene{width:min(960px,94vw);margin:0 auto;aspect-ratio:3/4;perspective:2200px;transition:filter .8s}
-.zone-shadow-active{animation:zone-pulse 1.8s ease-in-out infinite}
-@keyframes zone-pulse{0%,100%{filter:drop-shadow(0 0 20px rgba(160,60,255,1)) drop-shadow(0 0 50px rgba(120,30,240,.9))}50%{filter:drop-shadow(0 0 32px rgba(180,90,255,1)) drop-shadow(0 0 80px rgba(120,30,240,1))}}
-#cardFlipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.4,0,.2,1)}
-#cardFlipper.flipped{transform:rotateY(180deg)}
-.card-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px}
-.scroll-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-.card-title-overlay{position:absolute;top:10%;left:12%;right:12%;z-index:4;text-align:center}
-.card-title-inp{width:80%;padding:.45rem .8rem;background:transparent;border:0;border-radius:6px;color:rgba(240,220,160,.95);font:600 clamp(1rem,2.2vw,1.35rem) 'Cinzel',serif;letter-spacing:3px;text-align:center;outline:none;caret-color:rgba(240,200,100,.9);transition:.25s}
-.idea-ta{position:absolute;top:15.5%;left:9%;right:9%;bottom:12%;padding:.8rem 1rem;width:82%;background:transparent;border:0;border-radius:6px;color:rgba(240,220,160,.94);font:clamp(18px,2.3vw,22px)/2 'Crimson Text',serif;outline:none;resize:none;overflow-y:auto;caret-color:rgba(240,200,100,.9);transition:color .3s,box-shadow .3s}
-.card-title-inp::placeholder,.idea-ta::placeholder{color:rgba(224,190,100,.62)}
-.card-title-inp:focus,.idea-ta:focus{box-shadow:0 0 0 1px rgba(212,175,55,.25)}
-.idea-ta.sp-shadow{color:#d9c2ff;text-shadow:0 0 12px rgba(167,100,255,.75)}
-.bad-field{box-shadow:0 0 18px rgba(255,90,90,.6),0 0 6px rgba(255,90,90,.9)!important}.good-field{box-shadow:0 0 18px rgba(80,220,120,.6),0 0 6px rgba(80,220,120,.9)!important}
-.idea-ta::-webkit-scrollbar{width:12px}.idea-ta::-webkit-scrollbar-track{background:rgba(10,8,25,.6);border-radius:20px;border:2px solid rgba(212,175,55,.3)}
-.idea-ta::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffd700,#d4af37 50%,#c9a227);border-radius:20px;border:2px solid rgba(212,175,55,.6);box-shadow:0 0 20px #d4af37}.idea-ta::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#fff44f,#f4cf67 50%,#d4af37)}
-.ctr{position:absolute;right:21%;bottom:8.5%;z-index:4;color:rgba(214,178,76,.75);font:.85rem 'Cinzel',serif}
-.card-back{transform:rotateY(180deg);background:url('{% static "images/card_back_bg.jpg" %}') center/100% 100% no-repeat}
-#drawSvg{position:absolute;inset:7%;width:86%;height:86%;cursor:crosshair;touch-action:none}
-#emoCenter{position:absolute;inset:7%;pointer-events:none}#emoCenter span{position:absolute;transform:translate(-50%,-50%);line-height:1;animation:emoBig .35s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 0 12px rgba(212,175,55,.5))}
-@keyframes emoBig{from{transform:translate(-50%,-50%) scale(0)}}
-.bottom-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px auto;position:relative;z-index:50}
-.gbtn{display:inline-flex;align-items:center;gap:.6rem;min-height:50px;padding:14px 34px;border:0;border-radius:30px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);color:#0a0618;font:700 .9rem 'Cinzel',serif;letter-spacing:4px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,.4);transition:.2s}
-.gbtn:hover,.gbtn.on{background:linear-gradient(135deg,#7c5af0,#9b7ff5,#b8a0ff);box-shadow:0 4px 30px rgba(124,90,240,.7)}
-.gbtn[hidden]{display:none}.gbtn.round{padding:14px 18px}
-.pop{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);z-index:60;padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.45);background:rgba(8,4,20,.97)}.pop[hidden]{display:none}
-#emoPanel{display:grid;grid-template-columns:repeat(8,40px);gap:4px;justify-content:center}#emoPanel[hidden]{display:none}#emoPanel button{height:40px;border:0;border-radius:8px;background:none;font-size:1.5rem;cursor:pointer}#emoPanel button:hover{background:rgba(212,175,55,.18)}#emoPanel .on{background:rgba(212,175,55,.35)}#emoPanel .wide{grid-column:1/-1;font:600 .8rem 'Cinzel',serif;color:#f4cf67}
-#brushPanel{min-width:230px;text-align:center;color:#d4af37}#brushPanel .dots{display:flex;gap:8px;justify-content:center;margin:.6rem 0}#brushPanel .dots button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}#brushPanel .dots .on{border-color:#fff;transform:scale(1.15)}#brushPanel input{width:100%;accent-color:#d4af37}
-@media(max-width:560px){#emoPanel{grid-template-columns:repeat(6,40px)}.gbtn{padding:12px 20px;letter-spacing:2px}.card-title-overlay{left:8%;right:8%}.idea-ta{top:16.5%}}
-.sp-overlay{position:fixed;inset:0;z-index:900;display:none;background:rgba(5,3,15,.75);backdrop-filter:blur(8px)}.sp-overlay.open{display:grid;place-items:center}
-.sp-modal{width:min(420px,92vw);padding:30px;border-radius:16px;text-align:center;border:1px solid rgba(167,100,255,.45);background:linear-gradient(135deg,rgba(10,5,25,.98),rgba(20,8,45,.98));box-shadow:0 0 60px rgba(130,60,255,.25),0 0 120px rgba(130,60,255,.1)}
-.sp-modal small{font:600 .68rem 'Cinzel',serif;letter-spacing:4px;color:rgba(190,140,255,.75)}.sp-modal h2{margin:.5rem 0 1.4rem;color:#d3b4ff;letter-spacing:3px;text-shadow:0 0 20px rgba(167,100,255,.6)}
-.sp-card{display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;margin-bottom:14px;border-radius:10px;border:1px solid rgba(167,100,255,.35);background:rgba(130,60,255,.08);color:#d3b4ff;text-align:left;cursor:pointer;transition:.25s}.sp-card:hover,.sp-card.sel{background:rgba(130,60,255,.22);border-color:#a764ff}.sp-card b{display:block;font:600 .9rem 'Cinzel',serif;letter-spacing:2px}.sp-card span span{color:rgba(239,230,255,.75)}
-@media(hover:hover) and (pointer:fine){.feather,.feather input,.feather textarea,.feather button,.feather a{cursor:url('{% static "images/cursor.png" %}') 3 29,auto!important}}
-.cursor-trail{position:fixed;z-index:800;width:7px;height:7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ffe58a,rgba(212,175,55,0));transform:translate(-50%,-50%);animation:trailOut .8s ease-out forwards}@keyframes trailOut{to{opacity:0;transform:translate(-50%,-50%) scale(.3)}}
-</style>{% endblock %}
+{% extends 'base.html' %}
 {% block content %}
-<div class="hd"><h1 class="hd-title" id="hd-title">{% trans 'ИДЕЯНЫ ЖАЗ' %}</h1><div class="hd-sub" id="hd-sub">{% trans 'ЖАҢА ИДЕЯ ТІРКЕУ' %}</div></div>
-<form method="post" id="ideaForm" novalidate>{% csrf_token %}<input type="hidden" name="spell" id="h-spell"><input type="hidden" name="drawing" id="h-draw">
-<div class="card-scene" id="cardScene"><div id="cardFlipper">
-<div class="card-face card-front" id="cardFront"><img class="scroll-img" src="{% static 'images/scroll_bg.png' %}" alt="">
-<div class="card-title-overlay"><input type="text" name="title" id="t-inp" class="card-title-inp" maxlength="200" value="{{ title }}" placeholder="{% trans 'Идея атауын енгізіңіз…' %}" aria-label="{% trans 'Идея атауын енгізіңіз…' %}" autocomplete="off"></div>
-<textarea class="idea-ta" name="content" id="c-inp" maxlength="5000" placeholder="{% trans 'Идеяңызды жазыңыз…' %}" aria-label="{% trans 'Идеяңызды жазыңыз…' %}">{{ content }}</textarea>
-<div class="ctr" id="ctr">0 / 5000</div></div>
-<div class="card-face card-back" id="cardBack" inert><svg id="drawSvg" role="img" aria-label="{% trans 'Идея ассоциациясы' %}"></svg><div id="emoCenter"></div></div></div></div>
-<div class="bottom-bar">
-<button type="button" class="gbtn" id="checkBtn">{% trans 'Тексеру' %}</button>
-<button type="button" class="gbtn" id="zaklBtn">{% icon 'sparkles' %}{% trans 'Заклинания' %}</button>
-<button type="button" class="gbtn round" id="brushBtn" aria-label="{% trans 'Қылқалам' %}" title="{% trans 'Қылқалам' %}" hidden>{% icon 'brush' 20 %}</button>
-<button type="button" class="gbtn" id="finishBtn" hidden>{% trans 'АЯҚТАУ' %}</button>
-<button type="button" class="gbtn" id="emoBtn" hidden>{% icon 'smile' 20 %}{% trans 'ЭМОДЗИ' %}</button>
-<div class="pop" id="emoPanel" hidden></div><div class="pop" id="brushPanel" hidden></div></div></form>
-<div class="sp-overlay" id="spOverlay"><div class="sp-modal" role="dialog" aria-modal="true" aria-labelledby="sp-h"><small>✦ IDEASPELL ✦</small><h2 id="sp-h">{% trans 'Заклинание таңда' %}</h2>
-<button type="button" class="sp-card" id="spAnon" data-spell="anonymous">{% icon 'ghost' 30 %}<span><b>{% trans 'Анонимос' %}</b><span>{% trans 'Автордың аты жасырылады — идея анонимді' %}</span></span></button>
-<button type="button" class="btn" id="spClose">{% trans 'Жабу' %}</button></div></div>
-{{ js_strings|json_script:'js-strings' }}{% endblock %}
-{% block messages %}<div id="spell-bg-overlay"></div><div id="fog"><i style="left:-10%;top:55%"></i><i style="left:30%;top:20%;animation-delay:-6s"></i><i style="left:55%;top:65%;animation-delay:-11s"></i></div>{% endblock %}
-{% block extra_js %}<script>window.IS_ICONS = '{% static "images/icons.svg" %}'; window.IS_LANG = JSON.parse(document.getElementById('js-strings').textContent);</script>
-<script src="{% static 'js/fireworks.js' %}"></script>
-<script src="{% static 'js/create_idea.js' %}"></script>{% endblock %}
+{% load static %}
+<a href="{% url 'main' %}" id="backBtn"
+  style="position:fixed;top:14px;left:14px;display:flex;align-items:center;gap:8px;text-decoration:none;padding:10px 22px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;transition:all 0.2s;z-index:9999;box-shadow:0 4px 20px rgba(212,175,55,0.4);cursor:pointer;"
+  onmouseenter="this.style.borderColor='rgba(212,175,55,0.9)';this.style.boxShadow='0 0 15px rgba(212,175,55,0.3)';"
+  onmouseleave="this.style.borderColor='rgba(212,175,55,0.5)';this.style.boxShadow='none';">
+  <span style="color:#0a0618;font-size:1rem;">&#8592;</span>
+  <span style="font-family:Cinzel,serif;font-size:0.75rem;letter-spacing:4px;color:#0a0618;font-weight:800;">АРТҚА</span>
+</a>
+<style>
+@keyframes idCounterIn{from{opacity:0}to{opacity:1}}
+@keyframes idHeroIn{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes idHeroPulse{50%{text-shadow:0 0 60px rgba(244,207,103,.95)}}
+@keyframes idFirework{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--fx),var(--fy))}}
+
+:root{
+  --gold:#c9a227;--gd:rgba(201,162,39,.28);
+  --p400:#7F77DD;--p200:#AFA9EC;--p600:#534AB7;
+  --txt:rgba(255,255,255,.88);--txt2:rgba(255,255,255,.42);--txt3:rgba(255,255,255,.15);
+  --bdr:rgba(255,255,255,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 68% 52% at 50% 28%,rgba(128,76,8,.4) 0%,transparent 60%),
+    radial-gradient(ellipse 46% 40% at 8% 12%,rgba(72,26,118,.32) 0%,transparent 58%),
+    radial-gradient(ellipse 40% 36% at 92% 82%,rgba(8,26,96,.3) 0%,transparent 60%),
+    linear-gradient(155deg,#060e20 0%,#0a1228 50%,#040b18 100%);
+  min-height:100vh;font-family:'Cinzel',serif;color:var(--txt);overflow-y:auto;
+}
+.page{min-height:100vh;padding:80px 3vw 0;display:flex;flex-direction:column;position:relative;z-index:5;}
+.hd{text-align:center;padding:1rem 0 .8rem;position:relative;z-index:10;}
+.hd-title{font-size:2.5rem;letter-spacing:12px;color:var(--gold);animation:htitle 4s ease-in-out infinite;}
+.hd-sub{font-size:.55rem;letter-spacing:5px;color:rgba(201,162,39,.3);margin-top:.3rem;}
+@keyframes htitle{0%,100%{text-shadow:0 0 25px rgba(201,162,39,.38);}50%{text-shadow:0 0 60px rgba(201,162,39,.72);}}
+.alert{padding:.55rem 1rem;border-radius:8px;margin-bottom:.7rem;font-size:.36rem;letter-spacing:2.5px;max-width:1180px;margin-left:auto;margin-right:auto;}
+.alert-err{background:rgba(255,60,60,.08);border:1px solid rgba(255,60,60,.2);color:#fca5a5;}
+.alert-ok{background:rgba(60,200,100,.07);border:1px solid rgba(60,200,100,.18);color:#86efac;}
+.form-wrap{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:.7rem;padding-bottom:1rem;flex:1;}
+
+/* CARD ZONE */
+.card-zone{position:relative;width:min(75vw,960px);margin:0 auto;height:calc(100vh - 160px);min-height:600px;}
+.ptcl-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;}
+.ptcl-dot{position:absolute;border-radius:50%;width:3px;height:3px;animation:ptfly .9s ease-out forwards;opacity:0;}
+@keyframes ptfly{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0);}}
+.card-scene{width:100%;height:100%;perspective:1400px;}
+.card-flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.4,0,.2,1);}
+.card-flipper.flipped{transform:rotateY(180deg);}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;}
+.card-front{z-index:2;}
+.scroll-img{width:100%;height:100%;object-fit:fill;display:block;position:absolute;inset:0;z-index:0;}
+
+/* TITLE OVERLAY */
+.card-title-overlay{position:absolute;top:10%;left:12%;right:12%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:.3rem;}
+.card-title-inp{width:80%;padding:.45rem .8rem;background:transparent;border:none;color:rgba(240,220,160,.9);font-family:'Cinzel',serif;font-size:1.1rem;letter-spacing:3px;outline:none;transition:all .25s;text-align:center;caret-color:rgba(240,200,100,.9);}
+.card-title-inp::placeholder{color:rgba(200,175,100,.25);font-size:.75rem;}
+
+/* TEXTAREA */
+.idea-ta{
+  position:absolute;top:14%;left:9%;right:9%;bottom:6%;
+  width:auto;height:auto;padding:.8rem 1rem;
+  background:transparent!important;border:none;box-shadow:none;
+  color:rgba(240,220,160,.92);
+  font-family:'Crimson Text',serif;font-size:22px;line-height:2;
+  outline:none;resize:none;z-index:2;overflow-y:auto;
+  caret-color:rgba(240,200,100,.9);
+  transition:color .3s;
+}
+.idea-ta::placeholder{color:rgba(200,180,100,.3);font-size:19px;font-style:italic;}
+.idea-ta.sp-shadow{color:rgba(180,150,255,.7)!important;}
+.idea-ta::-webkit-scrollbar{width:5px;}
+.idea-ta::-webkit-scrollbar-track{background:rgba(201,162,39,.05);border-radius:10px;}
+.idea-ta::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(201,162,39,.7),rgba(127,119,221,.7),rgba(201,162,39,.7));border-radius:10px;}
+.ctr{font-size:.25rem;letter-spacing:2.5px;color:var(--txt3);text-align:right;margin-top:.3rem;}
+
+/* CARD BACK */
+.card-back{transform:rotateY(180deg);position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;}
+.cb-bg-img{clip-path:inset(0 4px);position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;}
+.cb-inner{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;}
+.cb-draw-wrap{position:relative;width:88%;flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.cb-draw-canvas{width:100%;flex:1;border-radius:8px;border:none;background:transparent;cursor:crosshair;display:block;touch-action:none;}
+.cb-draw-tools{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-shrink:0;padding:.3rem 0;}
+.cb-color-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);cursor:pointer;transition:transform .15s;flex-shrink:0;}
+.cb-color-dot:hover,.cb-color-dot.active{transform:scale(1.3);border-color:rgba(255,255,255,.7);}
+.cb-tool-btn{font-family:'Cinzel',serif;font-size:.22rem;letter-spacing:1px;padding:.12rem .4rem;border-radius:4px;border:1px solid rgba(201,162,39,.3);background:rgba(0,0,0,.5);color:rgba(201,162,39,.6);cursor:pointer;transition:all .2s;}
+.cb-tool-btn:hover{border-color:rgba(201,162,39,.7);color:#ffd700;}
+.cb-desc{font-family:'Crimson Text',serif;font-size:16px;color:rgba(255,255,255,.5);text-align:center;font-style:italic;}
+.cb-tags{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;}
+.cb-tag{font-size:.22rem;letter-spacing:1.5px;padding:.12rem .45rem;border-radius:20px;background:rgba(127,119,221,.14);border:1px solid rgba(127,119,221,.28);color:var(--p200);}
+.cb-btn{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.8rem;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:linear-gradient(135deg,rgba(201,162,39,.14),rgba(107,33,168,.08));color:#ffd700;font-family:'Cinzel',serif;font-size:.4rem;letter-spacing:3px;cursor:pointer;transition:all .3s;}
+.cb-btn:hover{box-shadow:0 0 28px rgba(201,162,39,.3);transform:translateY(-2px);}
+
+/* SIDE BUTTONS */
+.side-left{position:fixed;left:calc(50% - min(37.5vw,480px) - 155px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:1.2rem;z-index:10;}
+.side-right{position:fixed;right:calc(50% - min(37.5vw,480px) - 155px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:1.2rem;z-index:10;}
+.side-btn{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;text-align:center;text-decoration:none;border:1px solid;}
+.side-btn-ico{font-size:1.6rem;line-height:1;transition:transform .3s;}
+.side-btn:hover .side-btn-ico{transform:scale(1.15);}
+.side-btn-sub{font-size:.28rem;letter-spacing:1px;opacity:.35;}
+.side-btn-gold{border-color:rgba(201,162,39,.5);background:linear-gradient(135deg,rgba(201,162,39,.15),rgba(107,33,168,.1));color:#ffd700;}
+.side-btn-gold:hover{box-shadow:0 0 30px rgba(201,162,39,.4);transform:translateY(-3px) scale(1.03);border-color:rgba(201,162,39,.8);}
+.side-btn-purple{border-color:rgba(127,119,221,.35);background:rgba(127,119,221,.1);color:var(--p200);}
+.side-btn-purple:hover{border-color:var(--p400);background:rgba(127,119,221,.18);box-shadow:0 0 25px rgba(127,119,221,.35);transform:translateY(-3px) scale(1.03);}
+.side-btn-purple.active{border-color:var(--p400);box-shadow:0 0 20px rgba(127,119,221,.4);animation:pulse-p 2s ease-in-out infinite;}
+@keyframes pulse-p{0%,100%{box-shadow:0 0 20px rgba(127,119,221,.35);}50%{box-shadow:0 0 35px rgba(127,119,221,.6);}}
+.side-btn-ghost{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025);color:rgba(255,255,255,.35);}
+.side-btn-ghost:hover{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.65);transform:translateY(-3px);}
+.side-file-lbl{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:140px;min-height:80px;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;border:1px solid rgba(201,162,39,.2);background:rgba(201,162,39,.05);color:rgba(201,162,39,.55);text-align:center;}
+.side-file-lbl:hover{border-color:rgba(201,162,39,.5);color:#ffd700;box-shadow:0 0 20px rgba(201,162,39,.2);transform:translateY(-3px);}
+.side-file-name{font-size:.28rem;color:rgba(80,200,130,.8);text-align:center;max-width:130px;word-break:break-all;margin-top:.2rem;}
+.sfab-cnt{font-size:.3rem;background:rgba(127,119,221,.25);border:1px solid rgba(127,119,221,.4);padding:.1rem .45rem;border-radius:20px;color:var(--p200);}
+
+/* SPELL MODAL */
+.sp-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(4,8,20,.6);backdrop-filter:blur(5px);}
+.sp-overlay.open{display:block;}
+.sp-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(540px,90vw);background:rgba(6,10,24,.93);border:1px solid rgba(127,119,221,.24);border-radius:18px;padding:1.4rem 1.5rem;z-index:201;display:none;animation:min .28s cubic-bezier(.34,1.56,.64,1);}
+@keyframes min{from{opacity:0;transform:translate(-50%,-52%) scale(.95);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+.sm-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;}
+.sm-title{font-size:.34rem;letter-spacing:3px;color:var(--p200);}
+.sm-acts{display:flex;gap:.45rem;align-items:center;}
+.sm-clr{background:none;border:none;color:rgba(255,255,255,.2);font-size:.25rem;cursor:pointer;font-family:'Cinzel',serif;padding:.1rem .28rem;}
+.sm-clr:hover{color:rgba(255,255,255,.5);}
+.sm-close{background:none;border:1px solid var(--bdr);color:var(--txt2);font-size:.8rem;cursor:pointer;padding:.14rem .44rem;border-radius:6px;font-family:'Cinzel',serif;}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem;}
+.sp-card{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:16px;padding:1rem .9rem;cursor:pointer;transition:all .3s;text-align:center;position:relative;overflow:hidden;}
+.sp-card:hover{background:rgba(127,119,221,.09);border-color:var(--p400);transform:translateY(-3px);}
+.sp-card.sel{border-color:var(--p400);background:rgba(127,119,221,.17);box-shadow:0 0 20px rgba(127,119,221,.3);}
+.sp-card.sel-gold{border-color:rgba(201,162,39,.6);background:rgba(201,162,39,.1);box-shadow:0 0 20px rgba(201,162,39,.25);}
+.sp-card-ico{font-size:1.8rem;display:block;margin-bottom:.4rem;}
+.sp-card-name{font-size:.32rem;letter-spacing:2.5px;color:var(--txt2);display:block;margin-bottom:.2rem;}
+.sp-card:hover .sp-card-name,.sp-card.sel .sp-card-name{color:var(--txt);}
+.sp-card-desc{font-size:.24rem;color:var(--txt3);line-height:1.55;}
+.card-rpl{position:absolute;border-radius:50%;width:5px;height:5px;background:rgba(127,119,221,.5);transform:scale(0);animation:crpl .55s ease-out forwards;pointer-events:none;}
+@keyframes crpl{to{transform:scale(28);opacity:0;}}
+
+@keyframes card-burn{
+  0%{opacity:1;filter:brightness(1) blur(0);transform:scale(1);}
+  15%{opacity:1;filter:brightness(2.5) blur(0);transform:scale(1.02);}
+  40%{opacity:.8;filter:brightness(1.8) blur(1px);transform:scale(1.01);}
+  70%{opacity:.4;filter:brightness(1) blur(4px);transform:scale(.97);}
+  100%{opacity:0;filter:brightness(.5) blur(12px);transform:scale(.9);}
+}
+.card-face.card-front.burning{animation:card-burn 1.6s ease-in forwards;}
+.bright-flash{position:fixed;inset:0;z-index:502;background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(201,162,39,.55) 0%,rgba(127,119,221,.25) 50%,transparent 80%);pointer-events:none;opacity:0;animation:bf .5s ease-out forwards;}
+@keyframes bf{0%{opacity:0;}15%{opacity:.6;}100%{opacity:0;}}
+.burn-pt{position:fixed;border-radius:50% 40% 60% 30%;pointer-events:none;z-index:501;animation:bfly var(--dur,1s) ease-out forwards;opacity:0;}
+@keyframes bfly{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0);}}
+
+/* PTCL */
+.ptcl-dot{position:absolute;border-radius:50%;width:3px;height:3px;animation:ptfly .9s ease-out forwards;opacity:0;}
+
+/* TOAST */
+.ftoa{position:fixed;bottom:1.8rem;right:1.8rem;z-index:500;background:rgba(6,10,22,.92);border:1px solid var(--p400);border-radius:9px;padding:.55rem .95rem;font-size:.28rem;letter-spacing:2.5px;color:var(--p200);pointer-events:none;opacity:0;transform:translateY(7px);transition:opacity .3s,transform .3s;}
+.ftoa.show{opacity:1;transform:translateY(0);}
+
+/* REFERENCE SPELL */
+.ref-preview{
+  position:fixed;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  z-index:300;display:none;align-items:center;gap:.8rem;
+  background:rgba(6,8,28,.93);border:1.5px solid rgba(100,80,255,.55);
+  border-radius:16px;padding:.8rem 1.1rem;min-width:220px;max-width:400px;
+  box-shadow:0 0 22px rgba(100,80,255,.35),0 0 55px rgba(80,40,200,.18);
+  animation:ref-float 3s ease-in-out infinite;
+}
+.ref-preview.show{display:flex;animation:ref-fadein .45s ease forwards,ref-float 3s ease-in-out 0.45s infinite;}
+@keyframes ref-float{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-7px);}}
+@keyframes ref-fadein{from{opacity:0;transform:translateX(-50%) scale(.9);}to{opacity:1;transform:translateX(-50%) scale(1);}}
+.ref-preview:hover{border-color:rgba(160,120,255,.9);box-shadow:0 0 40px rgba(140,100,255,.7),0 0 90px rgba(100,60,240,.4);}
+.ref-img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid rgba(120,90,255,.45);}
+.ref-ico{font-size:2.2rem;line-height:1;}
+.ref-info{flex:1;overflow:hidden;}
+.ref-name{font-size:.32rem;letter-spacing:1px;color:rgba(210,190,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.ref-label{font-size:.23rem;letter-spacing:2.5px;color:rgba(130,100,255,.75);margin-top:.25rem;}
+.ref-del{background:none;border:none;color:rgba(200,180,255,.35);cursor:pointer;font-size:.75rem;padding:.1rem .3rem;line-height:1;transition:color .2s;}
+.ref-del:hover{color:rgba(255,90,90,.8);}
+.idea-ta.ref-active{box-shadow:0 0 18px rgba(100,80,255,.45),inset 0 0 12px rgba(80,60,200,.12)!important;}
+
+/* SHADOW IDENTITY */
+.zone-shadow-active{
+  filter:drop-shadow(0 0 20px rgba(160,60,255,1)) drop-shadow(0 0 50px rgba(120,30,240,.9));
+  animation:zone-pulse 1.8s ease-in-out infinite;
+}
+@keyframes zone-pulse{
+  0%,100%{filter:drop-shadow(0 0 20px rgba(160,60,255,1)) drop-shadow(0 0 50px rgba(120,30,240,.9));}
+  50%{filter:drop-shadow(0 0 35px rgba(210,110,255,1)) drop-shadow(0 0 80px rgba(160,60,255,.95));}
+}
+#spell-bg-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:url('/static/images/bg_main.jpg') center center / cover no-repeat;
+  opacity:0;transition:opacity 1.2s ease;
+}
+#spell-bg-overlay.active{opacity:1;}
+
+.emo-trigger-outer{display:none;flex-direction:column;align-items:center;gap:.4rem;padding:1rem 1.3rem;border-radius:16px;width:48px;min-height:48px;font-family:'Cinzel',serif;font-size:1rem;letter-spacing:2.5px;cursor:pointer;transition:all .3s;border:1px solid rgba(201,162,39,.35);background:rgba(201,162,39,.08);color:rgba(201,162,39,.7);text-align:center;}
+.emo-trigger-outer:hover{border-color:rgba(201,162,39,.6);color:#ffd700;box-shadow:0 0 20px rgba(201,162,39,.2);transform:translateY(-3px) scale(1.03);}
+.emoji-panel-outer{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);display:none;flex-wrap:wrap;gap:8px;justify-content:center;background:rgba(6,8,28,.97);border:1px solid rgba(124,90,240,.4);border-radius:20px;padding:16px;z-index:500;width:300px;}
+.emoji-panel-outer.open{display:flex;}
+.emo-item-outer{width:56px;height:56px;border-radius:20px;border:1px solid rgba(124,90,240,.2);background:rgba(255,255,255,.04);cursor:pointer;font-size:24px;transition:all .15s;}
+.emo-item-outer:hover{background:rgba(124,90,240,.2);transform:scale(1.15);}
+.emo-item-outer.sel{background:rgba(124,90,240,.35);border-color:#7c5af0;}
+.emo-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:none;z-index:15;}
+.emo-big{font-size:200px;animation:emoBig .35s cubic-bezier(.34,1.56,.64,1);line-height:1;display:block;}
+@keyframes emoBig{from{transform:scale(0);}to{transform:scale(1);}}
+
+
+@keyframes idSuccessPop {
+    0%   { transform: scale(0) translateY(0px); opacity: 0; }
+    65%  { transform: scale(1.1) translateY(0px); }
+    100% { transform: scale(1) translateY(0px); opacity: 1; }
+}
+@keyframes idModalIn {
+    from { opacity: 0; transform: translate(-50%, -48%) scale(0.95); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes idRowIn {
+    from { opacity: 0; transform: translateX(-14px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes idStarFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.4; }
+    50%       { transform: translateY(-8px) rotate(180deg); opacity: 1; }
+}
+@keyframes idShimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+</style>
+
+
+
+
+<div id="spell-bg-overlay"></div>
+
+<div class="page">
+  <div class="hd">
+    <div class="hd-title" id="hd-title">ИДЕЯНЫ ЖАЗ</div>
+    <div class="hd-sub" id="hd-sub">ЖАҢА ИДЕЯ ТІРКЕУ</div>
+  </div>
+
+  {% if messages %}{% for msg in messages %}
+    <div class="alert {% if msg.tags == 'error' %}alert-err{% else %}alert-ok{% endif %}">{{ msg }}</div>
+  {% endfor %}{% endif %}
+
+  <form method="POST" action="{% url 'create_idea' %}" id="cf" enctype="multipart/form-data" style="display:contents;">
+    {% csrf_token %}
+    <input type="hidden" name="is_anonymous" id="h-anon" value="0"/>
+    <input type="hidden" name="skip" id="h-skip" value="0"/>
+    <input type="hidden" name="spell" id="spellInput" value=""/>
+
+    <div class="form-wrap">
+      <div class="card-zone" id="cardZone">
+        <div class="ptcl-wrap" id="ptclWrap"></div>
+        <div class="card-scene">
+          <div class="card-flipper" id="cardFlipper">
+
+            <!-- FRONT -->
+            <div class="card-face card-front" id="cardFront">
+              <img class="scroll-img" src="{% static 'images/scroll_bg.png' %}" alt="">
+              <div class="card-title-overlay">
+                <input type="text" name="title" class="card-title-inp"
+                  placeholder="Идея атауын енгізіңіз..."
+                  maxlength="200" id="t-inp" value="{{ title|default:'' }}"/>
+              </div>
+              <textarea class="idea-ta" name="content" id="c-inp"
+                placeholder="Напишите свою идею..."
+                maxlength="5000"
+                oninput="updateCtr(this)">{{ content|default:'' }}</textarea>
+            </div>
+
+            <!-- BACK -->
+            <div class="card-face card-back">
+              <img class="cb-bg-img" src="{% static 'images/card_back_bg.jpg' %}" alt="">
+              <div class="cb-inner">
+                <div class="cb-draw-wrap">
+                  <canvas class="cb-draw-canvas" id="drawCanvas" width="900" height="700"></canvas>
+                  <div class="cb-draw-tools">
+                    <button type="button" class="cb-tool-btn" onclick="clearDraw()">&#10005;</button>
+                  </div>
+                </div>
+                <div class="cb-desc" id="cbDesc"></div>
+                <div class="cb-tags" id="cbTags"></div>
+                <button type="button" class="cb-btn" id="cbFinishBtn" onclick="showQROverlay()" title="Аяқтау" style="display:none;">&#10022;</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="ctr" id="ctr">0 / 5000</div>
+      </div>
+    </div>
+
+    <!-- SIDE BUTTONS -->
+    <div class="side-left">
+      <!-- zaklination moved to bottom bar -->
+
+    </div>
+    <div class="side-right">
+      
+      
+      <!-- emoji moved to bottom bar -->
+
+    </div>
+  </form>
+</div>
+
+
+<div style="display:flex;justify-content:center;gap:12px;margin:20px auto;position:relative;z-index:50;">
+        <button type="button" id="finishBtnBottom" onclick="showQROverlay()"
+          style="display:none;margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;">
+          <span id="finishBtnLabel" style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:5px;color:#0a0618;display:block;">АЯҚТАУ</span>
+        </button>
+        <button type="button" id="emoTriggerOuter" onclick="toggleEmoPanelOuter()"
+          style="display:none;margin-bottom:8px;padding:14px 20px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;"
+          onmouseenter="this.style.background='linear-gradient(135deg,#7c5af0,#9b7ff5,#b8a0ff)';this.style.boxShadow='0 4px 30px rgba(124,90,240,0.7)';"
+          onmouseleave="this.style.background='linear-gradient(135deg,#c9a227,#d4af37,#f0cc55)';this.style.boxShadow='0 4px 20px rgba(212,175,55,0.4)';">
+          <span style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:4px;color:#0a0618;display:block;"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg> ЭМОДЗИ</span>
+        </button>
+        <button type="button" id="checkBtn" onclick="runCheck(event)"
+          style="margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.2s;font-weight:800;">
+          <span id="checkBtnLabel" style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:5px;color:#0a0618;display:block;">ТЕКСЕРУ</span>
+        </button>
+        <button type="button" onclick="openModal(event)"
+          id="zaklBtn"
+          onmouseenter="this.style.background='linear-gradient(135deg,#7c5af0,#9b7ff5,#b8a0ff)';this.style.boxShadow='0 4px 30px rgba(124,90,240,0.7),0 0 50px rgba(124,90,240,0.3)';this.querySelector('span').style.color='#fff';"
+          onmouseleave="this.style.background='linear-gradient(135deg,#c9a227,#d4af37,#f0cc55)';this.style.boxShadow='0 4px 20px rgba(212,175,55,0.4)';this.querySelector('span').style.color='#0a0618';"
+          style="margin-bottom:8px;padding:14px 36px;background:linear-gradient(135deg,#c9a227,#d4af37,#f0cc55);border:none;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(212,175,55,0.4);transition:all 0.3s;font-weight:800;">
+          <span id="zaklBtnLabel" style="font-family:Cinzel,serif;font-size:0.9rem;letter-spacing:5px;color:#0a0618;display:block;transition:color 0.3s;">ЗАКЛИНАНИЯ</span>
+        </button>
+        <button type="button" class="side-btn side-btn-gold" id="sealBtn" onclick="go(event)" style="display:none;">
+        <span class="side-btn-ico">&#10022;</span>
+        ЖІБЕРУ
+        <span class="side-btn-sub" id="sealSub">{{ request.user.username }}</span>
+      </button>
+      </div>
+<!-- SPELL MODAL -->
+<div class="sp-overlay" id="spOverlay" onclick="closeModal()"></div>
+      
+
+<div class="sp-modal" id="spModal">
+  <div class="sm-hdr">
+    <span class="sm-title">&#9920; ЗАКЛИНАНИЕ ТАҢДА</span>
+    <div class="sm-acts">
+      <button type="button" class="sm-clr" onclick="clearSpells()">&#10005; тазалау</button>
+      <button type="button" class="sm-close" onclick="closeModal()">&#10005;</button>
+    </div>
+  </div>
+  <div class="sp-grid">
+    <div class="sp-card" data-spell="anonymous" data-color="purple" onclick="pickSpell(this,event)">
+      <span class="sp-card-ico">&#9920;</span>
+      <span class="sp-card-name">Теневая личность</span>
+      <span class="sp-card-desc">Имя скрыто навсегда. Ты — призрак.</span>
+    </div>
+    <div class="sp-card" data-spell="skip" data-color="gold" onclick="castSkipSpell(this,event)">
+      <span class="sp-card-ico">&#9670;</span>
+      <span class="sp-card-name">Пропуск мысли</span>
+      <span class="sp-card-desc">Отпустить идею в пустоту.</span>
+    </div>
+    <div class="sp-card" data-spell="reference" data-color="blue" onclick="castReferenceSpell(this,event)">
+      <span class="sp-card-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.700 1.700"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700"/></svg></span>
+      <span class="sp-card-name">Reference Spell</span>
+      <span class="sp-card-desc">Привязать файл или образ к идее.</span>
+    </div>
+  </div>
+</div>
+
+<div class="ftoa" id="ftoa"></div>
+
+<!-- REFERENCE SPELL PREVIEW -->
+<div class="ref-preview" id="refPreview" title="Bound to this idea">
+  <div id="refFilesGrid" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-start;"></div>
+  <button type="button" class="ref-del" onclick="removeReference()" title="Жою" style="align-self:flex-start;margin-left:.4rem;">&#10005;</button>
+</div>
+<input type="file" id="refFileInput" name="attachment" accept="image/*,.pdf,.doc,.docx,.txt,.zip" style="display:none" multiple onchange="onRefFileSelected(this)">
+
+<script>
+(function(){
+  var lang=(document.cookie.match(/django_language=([^;]+)/)||['','kk'])[1];
+  var T={
+    kk:{PH_CONTENT:'Идеяңызды жазыңыз...',PH_TITLE:'Идея атауын енгізіңіз...',DONE:'ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!',SHARE:'ИДЕЯ АЛМАСУ',SAVE_ERR:'Сақталмады, қайта көріңіз',AND:' ЖӘНЕ ',ERR_EMPTY:' ЖАЗЫЛМАҒАН — ',ERR_FILL1:' ЖАЗЫҢЫЗ!',ERR_FILLN:'ТОЛТЫРЫҢЫЗ!',PAGE_TITLE:'ИДЕЯНЫ ЖАЗ',PAGE_SUB:'ЖАҢА ИДЕЯ ТІРКЕУ',C_FIELDS:'Барлық өрістер толтырылған',C_20:'Кемінде 50 таңба',C_20_TITLE:'✦ ТАҢБАЛАР САНЫ ✦',C_SYM:'Артық таңбалар жоқ',ERR_SYM:'ҚАТЕ СИМВОЛ',ERR_DEL:'ӨШІРУ КЕРЕК',C_LANG:'Мәтін бір тілде жазылған',C_WORDS:'Сөздер дұрыс жазылған',C_WORDS_CHECKING:'Сөздердің дұрыстығы тексерілуде…',C_WORDS_ERR:'Қайталанған әріп',ASSOC_TITLE:'ИДЕЯ АССОЦИАЦИЯСЫН САЛ',ASSOC_SUB:'ИДЕЯНЫ СУРЕТПЕН БАЙЛА',BTN_CHECK:'ТЕКСЕРУ',BTN_ZAKL:'ЗАКЛИНАНИЯ',BTN_BACK:'АРТҚА',BTN_FINISH:'АЯҚТАУ',LANG_MIXED_SHORT:'Аралас тіл анықталды',LANG_CHECKING:'Тіл тексерілуде...',LANG_OK:'Тіл дұрыс анықталды',LANG_MIXED:'Мәтін аралас тілде жазылған!',LANG_UNK:'БЕЛГІСІЗ',LANG_EN:'АҒЫЛШЫНША',LANG_RU:'ОРЫСША',LANG_KK:'ҚАЗАҚША',M_PASSED:'Тексеру сәтті өтті',M_FAILED:'Қателер табылды',S_OK:'ӨТТІ',S_ERR:'ҚАТЕ',BTN_SUBMIT:'Жіберу',BTN_CLOSE:'Жабу',CHIP:'Өрістер тексерілуде...',F_TITLE:'ТАҚЫРЫП',F_CONTENT:'МАЗМҰН'},
+    ru:{PH_CONTENT:'Напишите свою идею...',PH_TITLE:'Введите название идеи...',DONE:'ИДЕЯ ДОБАВЛЕНА НА ПЛАТФОРМУ!',SHARE:'ОБМЕН ИДЕЯМИ',SAVE_ERR:'Не сохранилось, попробуйте ещё раз',AND:' И ',ERR_EMPTY:' НЕ ЗАПОЛНЕНО — ',ERR_FILL1:' ЗАПОЛНИТЕ!',ERR_FILLN:'ЗАПОЛНИТЕ!',PAGE_TITLE:'НАПИШИТЕ ИДЕЮ',PAGE_SUB:'НОВАЯ ИДЕЯ',C_FIELDS:'Все поля заполнены',C_20:'Минимум 50 символов',C_20_TITLE:'✦ КОЛ-ВО СИМВОЛОВ ✦',C_SYM:'Лишние символы не найдены',ERR_SYM:'НЕВЕРНЫЙ СИМВОЛ',ERR_DEL:'УДАЛИТЕ',C_LANG:'Текст на одном языке',C_WORDS:'Слова написаны верно',C_WORDS_CHECKING:'Проверяется корректность слов…',C_WORDS_ERR:'Повторяющиеся буквы',ASSOC_TITLE:'НАРИСУЙ АССОЦИАЦИЮ ИДЕИ',ASSOC_SUB:'СВЯЖИ ИДЕЮ С РИСУНКОМ',BTN_CHECK:'ПРОВЕРИТЬ',BTN_ZAKL:'ЗАКЛИНАНИЯ',BTN_BACK:'НАЗАД',BTN_FINISH:'ЗАВЕРШИТЬ',LANG_MIXED_SHORT:'Смешанный язык',LANG_CHECKING:'Определяем язык...',LANG_OK:'Язык определён верно',LANG_MIXED:'Текст на смешанном языке!',LANG_UNK:'НЕИЗВЕСТНО',LANG_EN:'АНГЛИЙСКИЙ',LANG_RU:'РУССКИЙ',LANG_KK:'КАЗАХСКИЙ',M_PASSED:'Проверка пройдена',M_FAILED:'Найдены ошибки',S_OK:'ОК',S_ERR:'ОШИБКА',BTN_SUBMIT:'Отправить',BTN_CLOSE:'Закрыть',CHIP:'Проверяем поля...',F_TITLE:'ЗАГОЛОВОК',F_CONTENT:'СОДЕРЖАНИЕ'},
+    en:{PH_CONTENT:'Write your idea...',PH_TITLE:'Enter the idea title...',DONE:'THE IDEA IS ON THE PLATFORM!',SHARE:'IDEA EXCHANGE',SAVE_ERR:'Not saved, please try again',AND:' AND ',ERR_EMPTY:' IS EMPTY — ',ERR_FILL1:' FILL IT!',ERR_FILLN:'FILL ALL!',PAGE_TITLE:'WRITE YOUR IDEA',PAGE_SUB:'NEW IDEA',C_FIELDS:'All fields filled',C_20:'At least 50 characters',C_20_TITLE:'✦ CHARACTER COUNT ✦',C_SYM:'No extra symbols',ERR_SYM:'INVALID SYMBOL',ERR_DEL:'REMOVE',C_LANG:'Text in one language',C_WORDS:'Words are correct',C_WORDS_CHECKING:'Checking word accuracy…',C_WORDS_ERR:'Repeated letters',ASSOC_TITLE:'DRAW YOUR IDEA ASSOCIATION',ASSOC_SUB:'LINK IDEA WITH A DRAWING',BTN_CHECK:'CHECK',BTN_ZAKL:'SPELLS',BTN_BACK:'BACK',BTN_FINISH:'FINISH',LANG_MIXED_SHORT:'Mixed language',LANG_CHECKING:'Detecting language...',LANG_OK:'Language detected correctly',LANG_MIXED:'Mixed language detected!',LANG_UNK:'UNKNOWN',LANG_EN:'ENGLISH',LANG_RU:'RUSSIAN',LANG_KK:'KAZAKH',M_PASSED:'Verification passed',M_FAILED:'Errors found',S_OK:'OK',S_ERR:'ERROR',BTN_SUBMIT:'Submit',BTN_CLOSE:'Close',CHIP:'Checking fields...',F_TITLE:'TITLE',F_CONTENT:'CONTENT'}
+  };
+  window.IS_LANG=T[lang]||T['kk'];
+  var _cb = document.getElementById('checkBtnLabel');
+  if (_cb) _cb.textContent = window.IS_LANG.BTN_CHECK || 'ТЕКСЕРУ';
+  var _zb = document.getElementById('zaklBtnLabel');
+  if (_zb) _zb.textContent = window.IS_LANG.BTN_ZAKL || 'ЗАКЛИНАНИЯ';
+  var _bb = document.querySelector('#backBtn span:last-child');
+  if (_bb) _bb.textContent = window.IS_LANG.BTN_BACK || 'АРТҚА';
+  document.getElementById('c-inp').placeholder = window.IS_LANG.PH_CONTENT;
+  document.getElementById('t-inp').placeholder = window.IS_LANG.PH_TITLE;
+  var _fl = document.getElementById('finishBtnLabel');
+  if (_fl) _fl.textContent = window.IS_LANG.BTN_FINISH || 'АЯҚТАУ';
+})();
+</script>
+<script>
+var SEL=[],toastT=null;
+var SM={
+  anonymous:{label:'Теневая личность',sc:'sel',tc:'sp-shadow',ph:'Ваша личность растворена в тени...'},
+};
+var fogContainer=null,fogWisps=[],fogRaf=null,fogParticles=[];
+
+/* ── MODAL ── */
+function openModal(e){
+  document.getElementById('spOverlay').classList.add('open');
+  document.getElementById('spModal').style.display='block';
+}
+function closeModal(){
+  document.getElementById('spOverlay').classList.remove('open');
+  document.getElementById('spModal').style.display='none';
+}
+
+/* ── PICK SPELL ── */
+function pickSpell(card,e){
+  var spell=card.dataset.spell;
+  var idx=SEL.indexOf(spell);
+  if(idx>-1){
+    SEL.splice(idx,1);card.className='sp-card';
+    syncAll();showToast('Снято: '+SM[spell].label);return;
+  }
+  if(SEL.length>=1){showToast('Максимум 1 заклинание');return;}
+  SEL.push(spell);card.className='sp-card '+SM[spell].sc;
+  var rpl=document.createElement('div');rpl.className='card-rpl';
+  rpl.style.left=(e.offsetX-2.5)+'px';rpl.style.top=(e.offsetY-2.5)+'px';
+  card.appendChild(rpl);setTimeout(function(){rpl.remove();},650);
+  fireParticles(e,card);
+  try{playMagicSound('anonymous');}catch(err){}
+  syncAll();showToast('Наложено: '+SM[spell].label);
+}
+function clearSpells(){
+  SEL=[];document.querySelectorAll('.sp-card').forEach(function(c){c.className='sp-card';});
+  syncAll();showToast('Заклинание снято');
+}
+
+/* ── SYNC ── */
+function syncAll(){
+  var ta=document.getElementById('c-inp');
+  ta.className='idea-ta';
+  var ph=window.IS_LANG.PH_CONTENT;
+  SEL.forEach(function(s){var m=SM[s];if(m&&m.tc)ta.classList.add(m.tc);if(m&&m.ph)ph=m.ph;});
+  ta.placeholder=ph;
+  var anon=SEL.indexOf('anonymous')>-1;
+  document.getElementById('h-anon').value=anon?'1':'0';
+  document.getElementById('sealSub').textContent=anon?'Анонимно':'{{ request.user.username }}';
+  document.getElementById('spellInput').value=SEL.join(',');
+  var _cnt=document.getElementById('sfabCnt');
+  if(_cnt)_cnt.textContent=SEL.length+'/2';
+  var fab=document.getElementById('spellFab');
+  if(fab){if(SEL.length)fab.classList.add('active');else fab.classList.remove('active');}
+  // FOG
+  if(anon){showFog();}else{hideFog();}
+}
+
+/* ── SHADOW IDENTITY ── */
+var fogActive=false;
+
+function showFog(){
+  if(fogActive)return;
+  fogActive=true;
+  var zone=document.getElementById('cardZone');
+  if(zone)zone.classList.add('zone-shadow-active');
+  var ov=document.getElementById('spell-bg-overlay');
+  if(ov)ov.classList.add('active');
+}
+
+function hideFog(){
+  fogActive=false;
+  var zone=document.getElementById('cardZone');
+  if(zone)zone.classList.remove('zone-shadow-active');
+  var ov=document.getElementById('spell-bg-overlay');
+  if(ov)ov.classList.remove('active');
+}
+
+/* ── REFERENCE SPELL ── */
+var refActive=false;
+
+function castReferenceSpell(card,e){
+  if(refActive){
+    removeReference();
+    card.className='sp-card';
+    closeModal();
+    return;
+  }
+  // Ripple
+  var rpl=document.createElement('div');rpl.className='card-rpl';
+  rpl.style.left=(e.offsetX-2.5)+'px';rpl.style.top=(e.offsetY-2.5)+'px';
+  card.appendChild(rpl);setTimeout(function(){rpl.remove();},650);
+  card.className='sp-card sel';
+  fireParticles(e,card);
+  try{playMagicSound('anonymous');}catch(err){}
+  showToast('✦ Reference Spell: файл таңда');
+  closeModal();
+  // File input ашу
+  setTimeout(function(){
+    document.getElementById('refFileInput').click();
+  },300);
+}
+
+function onRefFileSelected(inp){
+  if(!inp.files||!inp.files.length)return;
+  refActive=true;
+  var prev=document.getElementById('refPreview');
+  var grid=document.getElementById('refFilesGrid');
+  if(!grid)return;
+
+  // Жаңа файлдарды grid-ке қос
+  Array.from(inp.files).forEach(function(file){
+    var card=document.createElement('div');
+    card.style.cssText='display:flex;flex-direction:column;align-items:center;gap:.3rem;'
+      +'background:rgba(10,8,30,.8);border:1px solid rgba(120,90,255,.5);border-radius:10px;'
+      +'padding:.5rem .6rem;width:80px;overflow:hidden;';
+
+    if(file.type.startsWith('image/')){
+      var img=document.createElement('img');
+      img.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:6px;display:block;';
+      var reader=new FileReader();
+      reader.onload=(function(i){return function(ev){i.src=ev.target.result;};})(img);
+      reader.readAsDataURL(file);
+      card.appendChild(img);
+    } else {
+      var ico=document.createElement('div');
+      ico.style.cssText='font-size:2rem;line-height:1;text-align:center;';
+      ico.innerHTML='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+      card.appendChild(ico);
+    }
+
+    var nm=document.createElement('div');
+    nm.style.cssText='font-size:9px;color:rgba(200,180,255,.85);text-align:center;'
+      +'word-break:break-all;max-width:72px;line-height:1.3;';
+    nm.textContent=file.name.length>12?file.name.substring(0,11)+'…':file.name;
+    nm.title=file.name;
+    card.appendChild(nm);
+    grid.appendChild(card);
+  });
+
+  prev.classList.add('show');
+
+  // Дыбыс
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    var t=ctx.currentTime;
+    [320,480,640].forEach(function(fr,i){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=fr;
+      g.gain.setValueAtTime(0,t+i*.08);
+      g.gain.linearRampToValueAtTime(.08,t+i*.08+.12);
+      g.gain.linearRampToValueAtTime(0,t+i*.08+.5);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(t+i*.08);o.stop(t+i*.08+.55);
+    });
+  }catch(err){}
+
+  showEnergyLink();
+  showToast('✦ '+inp.files.length+' файл байланды');
+}
+
+function showEnergyLink(){
+  var ta=document.getElementById('c-inp');
+  var prev=document.getElementById('refPreview');
+  if(!ta||!prev)return;
+  var r1=ta.getBoundingClientRect();
+  var r2=prev.getBoundingClientRect();
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:299;';
+  var x1=r1.left+r1.width/2, y1=r1.bottom;
+  var x2=r2.left+r2.width/2, y2=r2.top;
+  var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',x1);line.setAttribute('y1',y1);
+  line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+  line.setAttribute('stroke','rgba(140,100,255,0.8)');
+  line.setAttribute('stroke-width','2');
+  line.setAttribute('stroke-dasharray','6,4');
+  line.style.cssText='filter:drop-shadow(0 0 4px rgba(140,100,255,1));';
+  svg.appendChild(line);
+  document.body.appendChild(svg);
+  // Animate opacity
+  var op=1;
+  var iv=setInterval(function(){
+    op-=0.04; line.setAttribute('stroke','rgba(140,100,255,'+op+')');
+    if(op<=0){clearInterval(iv);svg.remove();}
+  },30);
+}
+
+function removeReference(){
+  refActive=false;
+  var prev=document.getElementById('refPreview');
+  prev.classList.remove('show');
+  var ta=document.getElementById('c-inp');
+  if(ta){ta.classList.remove('ref-active');ta.placeholder='Напишите свою идею...';}
+  // Reset file input
+  var inp=document.getElementById('refFileInput');
+  inp.value='';
+  // Reset spell card
+  document.querySelectorAll('.sp-card[data-spell="reference"]').forEach(function(c){c.className='sp-card';});
+  showToast('Reference снят');
+}
+
+/* ── MAGIC SOUND ── */
+function playMagicSound(type){
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    var t=ctx.currentTime;
+    if(type==='anonymous'){
+      var bSz=ctx.sampleRate*1.2,buf=ctx.createBuffer(1,bSz,ctx.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<bSz;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/bSz,1.5)*.4;
+      var src=ctx.createBufferSource();src.buffer=buf;
+      var flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=400;
+      var g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.15);g.gain.linearRampToValueAtTime(0,t+1.1);
+      src.connect(flt);flt.connect(g);g.connect(ctx.destination);src.start(t);
+      [80,120,160].forEach(function(fr,i){
+        var o=ctx.createOscillator(),og=ctx.createGain();
+        o.type='sine';o.frequency.value=fr;
+        og.gain.setValueAtTime(0,t+i*.05);og.gain.linearRampToValueAtTime(.06,t+i*.05+.1);og.gain.linearRampToValueAtTime(0,t+.9);
+        o.connect(og);og.connect(ctx.destination);o.start(t+i*.05);o.stop(t+1);
+      });
+    }
+    if(type==='skip'){
+      var bSz2=ctx.sampleRate*1.5,buf2=ctx.createBuffer(1,bSz2,ctx.sampleRate),d2=buf2.getChannelData(0);
+      for(var i=0;i<bSz2;i++)d2[i]=(Math.random()*2-1)*Math.pow(1-i/bSz2,2);
+      var ns=ctx.createBufferSource();ns.buffer=buf2;
+      var nf=ctx.createBiquadFilter();nf.type='bandpass';nf.frequency.setValueAtTime(800,t);nf.frequency.linearRampToValueAtTime(200,t+1.2);nf.Q.value=.5;
+      var ng=ctx.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.3,t+.1);ng.gain.linearRampToValueAtTime(0,t+1.4);
+      ns.connect(nf);nf.connect(ng);ng.connect(ctx.destination);ns.start(t);
+    }
+  }catch(err){}
+}
+
+/* ── SKIP SPELL ── */
+function castSkipSpell(card,e){
+  try{playMagicSound('skip');}catch(err){}
+  showToast('✦ Пропуск мысли: жіберілді');
+  burnCard();closeModal();
+  setTimeout(function(){
+    document.getElementById('h-skip').value='1';
+    document.getElementById('cf').submit();
+  },1800);
+}
+
+/* ── BURN ── */
+function burnCard(){
+  var front=document.querySelector('.card-face.card-front');
+  if(!front)return;
+  var rect=front.getBoundingClientRect();
+  var flash=document.createElement('div');flash.className='bright-flash';document.body.appendChild(flash);
+  setTimeout(function(){flash.remove();},600);
+  var fc=['#ffd700','#ff8c00','#ff4500','#ffa500','#AFA9EC','#fff'];
+  for(var i=0;i<80;i++){
+    var pt=document.createElement('div');pt.className='burn-pt';
+    var edge=Math.random(),px,py;
+    if(edge<.25){px=rect.left+Math.random()*rect.width;py=rect.top+Math.random()*30;}
+    else if(edge<.5){px=rect.left+Math.random()*rect.width;py=rect.bottom-Math.random()*30;}
+    else if(edge<.75){px=rect.left+Math.random()*30;py=rect.top+Math.random()*rect.height;}
+    else{px=rect.right-Math.random()*30;py=rect.top+Math.random()*rect.height;}
+    var sz=Math.random()*8+3;
+    pt.style.width=sz+'px';pt.style.height=sz+'px';
+    pt.style.left=px+'px';pt.style.top=py+'px';
+    pt.style.background=fc[Math.floor(Math.random()*fc.length)];
+    var ang=Math.random()*Math.PI*2,dist=Math.random()*120+40;
+    pt.style.setProperty('--dx',(Math.cos(ang)*dist)+'px');
+    pt.style.setProperty('--dy',(Math.sin(ang)*dist-80)+'px');
+    pt.style.setProperty('--dur',(Math.random()*.8+.8)+'s');
+    pt.style.animationDelay=Math.random()*.4+'s';
+    document.body.appendChild(pt);
+    setTimeout(function(el){el.remove();},1800,pt);
+  }
+  setTimeout(function(){front.classList.add('burning');},100);
+}
+
+/* ── GO / SUBMIT ── */
+function go(e){
+  document.getElementById('h-skip').value='0';
+  var t=document.getElementById('t-inp').value.trim();
+  var c=document.getElementById('c-inp').value.trim();
+  if(!t){showToast('Тақырыпты толтыр!');return;}
+  if(c.length<20){showToast('Мазмұн кемінде 20 таңба!');return;}
+  syncAll();
+  var assoc=getAssoc(t,c);
+  
+  
+  document.getElementById('cardFlipper').classList.add('flipped');
+  var _eb = document.getElementById('emoTriggerOuter');
+  if (_eb) _eb.style.display = 'inline-flex';
+  var _fb = document.getElementById('finishBtnBottom');
+  if (_fb) _fb.style.display = 'inline-flex';
+  ['checkBtn','zaklBtn'].forEach(function(id){ var b = document.getElementById(id); if (b) b.style.display = 'none'; });
+  var IS_LANG_GO = window.IS_LANG || {};
+  var _ht=document.querySelector('.hd-title');if(_ht)_ht.textContent=(IS_LANG_GO.ASSOC_TITLE||'ИДЕЯ АССОЦИАЦИЯСЫН САЛ');
+  setTimeout(showEmoTrigger,700);
+  var _hs=document.querySelector('.hd-sub');if(_hs)_hs.textContent=(IS_LANG_GO.ASSOC_SUB||'ИДЕЯНЫ СУРЕТПЕН БАЙЛА');
+}
+
+var selEmosOuter=[];
+function showEmoTrigger(){
+  var t=document.getElementById('emoTriggerOuter');
+  if(!t)return;
+  t.style.display='inline-flex';
+}
+function toggleEmoPanelOuter(){
+  document.getElementById('emoPanelOuter').classList.toggle('open');
+}
+function pickEmoOuter(el,emo){
+  if(el.classList.contains('sel')){
+    el.classList.remove('sel');
+    selEmosOuter=selEmosOuter.filter(function(e){return e!==emo;});
+  } else {
+    if(selEmosOuter.length>=5)return;
+    el.classList.add('sel');
+    selEmosOuter.push(emo);
+  }
+  updateEmoCenterDisplay();
+  document.getElementById('emoPanelOuter').classList.remove('open');
+}
+function updateEmoCenterDisplay(){
+  var canvas=document.getElementById('drawCanvas');
+  if(!canvas)return;
+
+  // Remove old
+  var old=document.getElementById('emo-center-display');
+  if(old)old.remove();
+  if(!selEmosOuter.length)return;
+
+  var count=selEmosOuter.length;
+  var layouts=[
+    [{x:50,y:50}],
+    [{x:35,y:42},{x:65,y:58}],
+    [{x:50,y:28},{x:28,y:62},{x:72,y:62}],
+    [{x:28,y:30},{x:72,y:30},{x:22,y:68},{x:78,y:68}],
+    [{x:50,y:20},{x:20,y:45},{x:80,y:45},{x:30,y:75},{x:70,y:75}]
+  ];
+  var sizes=[180,130,110,90,80];
+
+  // Fix syntax error in layout
+  layouts[3]=[{x:28,y:30},{x:72,y:30},{x:22,y:68},{x:78,y:68}];
+
+  var positions=layouts[Math.min(count-1,4)];
+  var fontSize=sizes[Math.min(count-1,4)];
+
+  // Create overlay using position:fixed with canvas viewport coords
+  var cRect=canvas.getBoundingClientRect();
+  var d=document.createElement('div');
+  d.id='emo-center-display';
+  d.style.cssText='position:fixed;top:'+cRect.top+'px;left:'+cRect.left+'px;width:'+cRect.width+'px;height:'+cRect.height+'px;pointer-events:none;z-index:200;overflow:visible;';
+
+  selEmosOuter.forEach(function(e,i){
+    var pos=positions[i]||{x:50,y:50};
+    var px=(pos.x/100)*cRect.width;
+    var py=(pos.y/100)*cRect.height;
+    var s=document.createElement('span');
+    s.textContent=e;
+    s.style.cssText='position:absolute;left:'+px+'px;top:'+py+'px;transform:translate(-50%,-50%);font-size:'+fontSize+'px;line-height:1;animation:emoBig 0.35s cubic-bezier(.34,1.56,.64,1);display:block;filter:drop-shadow(0 4px 20px rgba(0,0,0,0.9));';
+    d.appendChild(s);
+  });
+
+  document.body.appendChild(d);
+
+  // Update on scroll
+  d._upd=function(){var r=canvas.getBoundingClientRect();d.style.top=r.top+'px';d.style.left=r.left+'px';};
+  window.addEventListener('scroll',d._upd);
+}
+document.addEventListener('click',function(e){
+  var p=document.getElementById('emoPanelOuter');
+  var t=document.getElementById('emoTriggerOuter');
+  if(p&&!p.contains(e.target)&&t&&!t.contains(e.target)){p.classList.remove('open');}
+});
+
+function submitFinal(){document.getElementById('cf').submit();}
+
+/* ── ASSOC ── */
+function getAssoc(title,content){
+  var tx=(title+' '+content).toLowerCase();
+  var cats=[
+    {kw:['технолог','код','программ','ai','цифр'],desc:'Идея связана с цифровым будущим.',tags:['#tech','#digital']},
+    {kw:['бизнес','деньги','продаж','клиент','рынок'],desc:'Коммерческий потенциал высок.',tags:['#business','#startup']},
+    {kw:['люди','социал','помощ','вместе','команд'],desc:'Идея объединяет людей.',tags:['#social','#people']},
+    {kw:['творч','искусств','музык','дизайн'],desc:'В идее живёт художественное начало.',tags:['#art','#creative']},
+    {kw:['наук','исследован','образован','учеб'],desc:'Идея расширяет горизонты.',tags:['#science','#knowledge']},
+    {kw:['природ','экологи','земл','планет'],desc:'Идея гармонирует с природой.',tags:['#ecology','#nature']},
+  ];
+  for(var i=0;i<cats.length;i++)for(var j=0;j<cats[i].kw.length;j++)if(tx.indexOf(cats[i].kw[j])>-1)return cats[i];
+  return {desc:'Уникальная идея ищёт свою нишу.',tags:['#idea','#magic']};
+}
+
+/* ── DRAW ── */
+var drawCanvas,drawCtx,drawing=false,drawColor='#ffd700',brushSize=3;
+function initDraw(){
+  drawCanvas=document.getElementById('drawCanvas');
+  if(!drawCanvas)return;
+  drawCtx=drawCanvas.getContext('2d');
+  drawCtx.lineCap='round';drawCtx.lineJoin='round';
+  function getXY(e){var rect=drawCanvas.getBoundingClientRect();var src=e.touches?e.touches[0]:e;return{x:(src.clientX-rect.left)*drawCanvas.width/rect.width,y:(src.clientY-rect.top)*drawCanvas.height/rect.height};}
+  function onStart(e){e.preventDefault();drawing=true;var p=getXY(e);drawCtx.beginPath();drawCtx.moveTo(p.x,p.y);}
+  function onMove(e){e.preventDefault();if(!drawing)return;var p=getXY(e);drawCtx.strokeStyle=drawColor;drawCtx.lineWidth=2;drawCtx.lineTo(p.x,p.y);drawCtx.stroke();}
+  function onStop(){drawing=false;drawCtx.beginPath();}
+  drawCanvas.addEventListener('mousedown',onStart);
+  drawCanvas.addEventListener('mousemove',onMove);
+  drawCanvas.addEventListener('mouseup',onStop);
+  drawCanvas.addEventListener('mouseleave',onStop);
+  drawCanvas.addEventListener('touchstart',onStart,{passive:false});
+  drawCanvas.addEventListener('touchmove',onMove,{passive:false});
+  drawCanvas.addEventListener('touchend',onStop);
+}
+function setColor(c,dot){drawColor=c;document.querySelectorAll('.cb-color-dot').forEach(function(d){d.classList.remove('active');});dot.classList.add('active');}
+function clearDraw(){if(drawCtx)drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);}
+
+/* ── UTILS ── */
+function fireParticles(e,el){
+  var pw=document.getElementById('ptclWrap'),er=el.getBoundingClientRect(),pr=pw.getBoundingClientRect();
+  var cols=['#AFA9EC','#7F77DD','#CECBF6','rgba(255,255,255,.8)','#534AB7'];
+  for(var i=0;i<18;i++){var d=document.createElement('div');d.className='ptcl-dot';d.style.background=cols[Math.floor(Math.random()*cols.length)];d.style.left=(er.left-pr.left+er.width/2)+'px';d.style.top=(er.top-pr.top+er.height/2)+'px';d.style.setProperty('--dx',(Math.random()*150-75)+'px');d.style.setProperty('--dy',(Math.random()*-85-16)+'px');d.style.animationDelay=(Math.random()*.22)+'s';pw.appendChild(d);setTimeout(function(x){x.remove();},1100,d);}
+}
+function showToast(msg){var t=document.getElementById('ftoa');t.textContent=msg;t.className='ftoa show';clearTimeout(toastT);toastT=setTimeout(function(){t.className='ftoa';},2800);}
+function updateCtr(el){document.getElementById('ctr').textContent=el.value.length+' / 5000';}
+(function(){var e=document.getElementById('c-inp');if(e)updateCtr(e);initDraw();})();
+function onFile(inp){if(inp.files[0]){var fn=document.getElementById('fileName');fn.textContent=inp.files[0].name;fn.style.display='inline';}}
+
+function showSuccessScreen(frm) {
+    var L = window.IS_LANG;
+    if (document.getElementById('success-screen')) return;
+    // Fireworks overlay
+    var fw = document.createElement('div');
+    fw.id = 'success-screen';
+    fw.style.cssText = 'position:fixed;inset:0;background:rgba(2,0,8,0.96);z-index:30000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:idCounterIn 0.5s ease forwards;';
+
+    // Particles
+    for (var pi = 0; pi < 40; pi++) {
+        var p = document.createElement('div');
+        var hue = Math.random() > 0.5 ? (40 + Math.random() * 20) : (0 + Math.random() * 360);
+        p.style.cssText = 'position:absolute;width:' + (3+Math.random()*5) + 'px;height:' + (3+Math.random()*5) + 'px;border-radius:50%;background:hsl(' + hue + ',100%,60%);left:' + (10+Math.random()*80) + '%;top:' + (10+Math.random()*80) + '%;--fx:' + ((-50+Math.random()*100)*2) + 'px;--fy:' + ((-50+Math.random()*100)*2) + 'px;animation:idFirework ' + (0.8+Math.random()*1.5) + 's ease-out ' + (Math.random()*1.5) + 's forwards;opacity:0;';
+        fw.appendChild(p);
+    }
+
+    fw.innerHTML +=
+        '<div style="position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.5rem;animation:idHeroIn 0.7s ease 0.3s both;">' +
+            '<div style="font-family:Cinzel,serif;color:#d4af37;font-size:.7rem;letter-spacing:.5em;opacity:.6;">✦ IDEASPELL ✦</div>' +
+            '<div style="font-family:Cinzel,serif;color:#f4cf67;font-size:1.5rem;letter-spacing:.2em;text-shadow:0 0 40px rgba(212,175,55,.6);animation:idHeroPulse 2s ease-in-out infinite;">'+L.DONE+'</div>' +
+            '<div id="qr-box" style="width:160px;height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;">' +
+                '<img id="qr-img" src="" style="width:140px;height:140px;border-radius:8px;" alt="QR"/>' +
+            '</div>' +
+            '<div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">' +
+                '<button id="idea-share-btn" style="padding:.75rem 1.8rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67);border:none;border-radius:25px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:3px;font-size:.72rem;">✦ '+L.SHARE+'</button>' +
+                '<button id="qr-dl-btn" style="padding:.75rem 1.4rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:25px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:600;cursor:pointer;letter-spacing:2px;font-size:.7rem;">↓ QR</button>' +
+            '</div>' +
+        '</div>';
+
+    document.body.appendChild(fw);
+
+    // AJAX save
+    fetch(window.location.href, { method:'POST', body:new FormData(frm), headers:{'X-Requested-With':'XMLHttpRequest'} })
+        .then(function(r){ return r.json(); })
+        .then(function(data) {
+            if (data.status !== 'ok') { fw.remove(); showToast(data.error || L.SAVE_ERR); return; }
+            document.getElementById('qr-img').src = data.qr;
+            document.getElementById('idea-share-btn').addEventListener('click', function() { window.location.href = data.redirect_url; });
+            document.getElementById('qr-dl-btn').addEventListener('click', function() {
+                var a = document.createElement('a');
+                a.href = data.qr; a.download = 'ideaspell-qr.png'; a.click();
+            });
+        })
+        .catch(function() { fw.remove(); showToast(L.SAVE_ERR); });
+}
+function showQROverlay(){showSuccessScreen(document.getElementById('cf'));}
+
+
+
+
+/* ══════════════════════════════════════════════════════
+   ТЕКСЕРУ ЖҮЙЕСІ — v74 анимациялар
+   ══════════════════════════════════════════════════════ */
+
+function runCheck(e) {
+    var IS_LANG = window.IS_LANG || {};
+    // Remove all previous error chips and overlays
+    ['id-counter-chip','id-laser-chip','id-lang-chip','id-words-chip','id-fields-chip','id-words-scan','id-words-laser','id-lang-scan'].forEach(function(id){
+        var c = document.getElementById(id);
+        if (c) {
+            if (c._updatePos) window.removeEventListener('scroll', c._updatePos);
+            c.remove();
+        }
+    });
+    // Restore textarea color
+    var ce = document.getElementById('c-inp');
+    if (ce) { ce.style.color = ''; ce.style.caretColor = ''; ce.style.borderColor = ''; ce.style.boxShadow = ''; }
+    var titleEl   = document.getElementById('t-inp') || document.querySelector('.card-title-inp');
+    var contentEl = document.getElementById('c-inp');
+    var form      = document.getElementById('cf');
+
+    var checks = [
+        {
+            label: IS_LANG.C_FIELDS,
+            anim: 'fields',
+            test: function() {
+                var t = titleEl ? titleEl.value.trim() : '';
+                var c = contentEl ? contentEl.value.trim() : '';
+                return !!(t && c);
+            }
+        },
+        {
+            label: IS_LANG.C_20,
+            anim: 'counter',
+            test: function() {
+                var c = contentEl ? contentEl.value.trim() : '';
+                return c.length >= 50;
+            }
+        },
+        {
+            label: IS_LANG.C_SYM,
+            anim: 'laser',
+            test: function() {
+                var c = contentEl ? contentEl.value : '';
+                return !/([!@#$%^&*()\-_+=]{2,})/.test(c);
+            }
+        },
+        {
+            label: IS_LANG.C_LANG,
+            anim: 'lang',
+            test: function() {
+                var c = contentEl ? contentEl.value : '';
+                var hasEng = /[a-zA-Z]{3,}/.test(c);
+                var hasCyr = /[\u0400-\u04FF]/.test(c);
+                // KAZ+RUS is OK, only ENG mixed with CYR is error
+                return !(hasEng && hasCyr);
+            }
+        },
+        {
+            label: IS_LANG.C_WORDS,
+            anim: 'words',
+            test: function() {
+                var c = contentEl ? contentEl.value : '';
+                for (var i = 0; i < c.length - 3; i++) {
+                    var ch = c[i];
+                    if (/[a-zA-ZЀ-ӿ]/.test(ch)) {
+                        var cnt = 1;
+                        while (i + cnt < c.length && c[i + cnt] === ch) cnt++;
+                        if (cnt >= 4) return false;
+                        i += cnt - 1;
+                    }
+                }
+                return true;
+            }
+        }
+    ];
+
+    runSequence(checks, titleEl, contentEl, form);
+}
+
+function runSequence(checks, titleEl, contentEl, form) {
+        var idx = 0;
+        var results = [];
+        function next() {
+            if (idx >= checks.length) {
+                showCheckModal(checks, results, form);
+                return;
+            }
+            var check = checks[idx];
+            var passed = check.test();
+            results.push(passed);
+            // Capture passed in closure
+            (function(capturedPassed, capturedIdx) {
+                runAnim(check.anim, check, capturedPassed, titleEl, contentEl, function() {
+                    if (!capturedPassed) {
+                        // Stop on error — NO modal, chip stays visible
+                        return;
+                        return;
+                    }
+                    idx++;
+                    setTimeout(next, 600);
+                });
+            })(passed, idx);
+        }
+        next();
+    }
+
+function runAnim(type, check, passed, titleEl, contentEl, done) {
+        switch (type) {
+            case 'fields':   animFields(titleEl, contentEl, passed, done);  break;
+            case 'counter':  animCounter(contentEl, passed, done);          break;
+            case 'laser':    animLaser(contentEl, passed, done);             break;
+            case 'lang':     animLang(contentEl, passed, done);              break;
+            case 'words':    animWords(contentEl, passed, done);             break;
+            default:         setTimeout(done, 400);
+        }
+    }
+
+function animFields(titleEl, contentEl, passed, done) {
+        var IS_LANG = window.IS_LANG || {};
+        var els = [titleEl, contentEl].filter(Boolean);
+
+        // Add keyframes once
+        if (!document.getElementById('id-fields-style')) {
+            var fs = document.createElement('style');
+            fs.id  = 'id-fields-style';
+            fs.textContent =
+                '@keyframes idFieldsShimmer{0%{background-position:200% center}100%{background-position:-200% center}}' +
+                '@keyframes idOrnPulse{0%,100%{opacity:0.4;transform:scale(1) rotate(0deg)}50%{opacity:1;transform:scale(1.4) rotate(45deg)}}' +
+                '@keyframes idRedPulse{0%,100%{box-shadow:0 0 14px rgba(255,80,80,0.5),0 0 4px rgba(255,80,80,0.8)}50%{box-shadow:0 0 28px rgba(255,80,80,0.9),0 0 8px rgba(255,80,80,1)}}' +
+                '@keyframes idChipShake{0%,100%{transform:translateX(-50%)}20%{transform:translateX(calc(-50% - 6px))}40%{transform:translateX(calc(-50% + 6px))}60%{transform:translateX(calc(-50% - 4px))}80%{transform:translateX(calc(-50% + 4px))}}';
+            document.head.appendChild(fs);
+        }
+
+        // ── Chip ─────────────────────────────────────────────────────────────
+        var chip = document.createElement('div');
+        chip.id  = 'id-fields-chip';
+        chip.style.cssText =
+            'position:fixed;top:14px;' +
+            'left:50%;transform:translateX(-50%);' +
+            'display:flex;align-items:center;' +
+            'background:linear-gradient(135deg,rgba(8,4,20,0.98) 0%,rgba(12,6,28,0.98) 100%);' +
+            'border:1px solid rgba(212,175,55,0.55);' +
+            'border-radius:16px;overflow:hidden;' +
+            'box-shadow:0 4px 30px rgba(0,0,0,0.9),0 0 40px rgba(212,175,55,0.18),inset 0 1px 0 rgba(212,175,55,0.2);' +
+            'z-index:2147483647;pointer-events:none;' +
+            'padding:0;opacity:0;transition:opacity 0.4s;';
+
+        chip.innerHTML =
+            '<div style="width:3px;align-self:stretch;background:linear-gradient(180deg,transparent,#f4cf67,#d4af37,#f4cf67,transparent);flex-shrink:0;"></div>' +
+            '<div style="display:flex;align-items:center;gap:10px;padding:16px 32px 10px 14px;">' +
+              '<span id="id-fc-orn-l" style="font-family:Cinzel,serif;font-size:0.92rem;color:#d4af37;filter:drop-shadow(0 0 4px rgba(212,175,55,0.8));">✦</span>' +
+              '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">' +
+                '<span id="id-fc-title" style="font-family:Cinzel,serif;font-size:1.0rem;font-weight:700;letter-spacing:0.18em;white-space:nowrap;' +
+                  'background:linear-gradient(90deg,#b8941f,#f4cf67,#ffe066,#f4cf67,#b8941f);' +
+                  'background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;' +
+                  'animation:idFieldsShimmer 2.5s linear infinite;">' + (IS_LANG.CHIP||'БАРЛЫҚ ӨРІСТЕР ТЕКСЕРІЛУДЕ') + '</span>' +
+                '<div id="id-fc-badges" style="display:flex;gap:6px;margin-top:2px;"></div>' +
+              '</div>' +
+              '<span id="id-fc-orn-r" style="font-family:Cinzel,serif;font-size:0.92rem;color:#d4af37;filter:drop-shadow(0 0 4px rgba(212,175,55,0.8));">✦</span>' +
+            '</div>' +
+            '<div style="width:3px;align-self:stretch;background:linear-gradient(180deg,transparent,rgba(212,175,55,0.5),transparent);flex-shrink:0;"></div>';
+
+        document.body.appendChild(chip);
+        setTimeout(function() {
+            chip.style.opacity = '1';
+            var ornL = document.getElementById('id-fc-orn-l');
+            var ornR = document.getElementById('id-fc-orn-r');
+            if (ornL) ornL.style.animation = 'idOrnPulse 1s ease-in-out infinite';
+            if (ornR) ornR.style.animation = 'idOrnPulse 1s ease-in-out 0.5s infinite';
+        }, 50);
+
+        // ── Scan fields ───────────────────────────────────────────────────────
+        var labels   = [IS_LANG.F_TITLE, IS_LANG.F_CONTENT];
+        var badgesEl = document.getElementById('id-fc-badges');
+        var titleEl2 = document.getElementById('id-fc-title');
+        var hasError = false;
+        var emptyEls = [];
+
+        var delay = 350;
+        els.forEach(function(el, i) {
+            setTimeout(function() {
+                var hasFilled = el.value.trim().length > 0;
+
+                // Glow field
+                el.style.transition  = 'border-color 0.2s,box-shadow 0.2s';
+                el.style.borderColor = hasFilled ? 'rgba(80,220,120,0.8)' : 'rgba(255,80,80,0.9)';
+                el.style.boxShadow   = hasFilled
+                    ? '0 0 18px rgba(80,220,120,0.6),0 0 6px rgba(80,220,120,0.9)'
+                    : '0 0 18px rgba(255,80,80,0.7),0 0 6px rgba(255,80,80,1)';
+
+                // If empty — keep red glow permanently
+                if (!hasFilled) {
+                    hasError = true;
+                    emptyEls.push(el);
+                    el.style.animation = 'idRedPulse 1.2s ease-in-out infinite';
+                }
+
+                // Badge
+                if (badgesEl) {
+                    var badge = document.createElement('div');
+                    badge.style.cssText =
+                        'padding:3px 10px;border-radius:16px;font-family:Cinzel,serif;font-size:0.48rem;' +
+                        'letter-spacing:0.12em;white-space:nowrap;font-weight:700;font-size:0.92rem;' +
+                        'border:1px solid ' + (hasFilled ? 'rgba(80,220,120,0.7)' : 'rgba(255,80,80,0.7)') + ';' +
+                        'color:' + (hasFilled ? '#50dc78' : '#ff5a5a') + ';' +
+                        'background:' + (hasFilled ? 'rgba(80,220,120,0.1)' : 'rgba(255,80,80,0.12)') + ';' +
+                        'box-shadow:0 0 10px ' + (hasFilled ? 'rgba(80,220,120,0.25)' : 'rgba(255,80,80,0.3)') + ';' +
+                        'transform:scale(0);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);';
+                    badge.textContent = (hasFilled ? '✓ ' : '✗ ') + labels[i];
+                    badgesEl.appendChild(badge);
+                    requestAnimationFrame(function() {
+                        requestAnimationFrame(function() { badge.style.transform = 'scale(1)'; });
+                    });
+                }
+
+                // After last field
+                if (i === els.length - 1) {
+                    setTimeout(function() {
+                        if (hasError) {
+                            // ── ERROR STATE — stop here ──────────────────────
+                            // Build specific error message
+                            var emptyNames = emptyEls.map(function(e) {
+                                return e === titleEl ? IS_LANG.F_TITLE : IS_LANG.F_CONTENT;
+                            });
+                            var _and = IS_LANG.AND || ' ЖӘНЕ ';
+                            var _empty = IS_LANG.ERR_EMPTY || ' ЖАЗЫЛМАҒАН — ';
+                            var _fill1 = IS_LANG.ERR_FILL1 || ' ЖАЗЫҢЫЗ!';
+                            var _fillN = IS_LANG.ERR_FILLN || 'ТОЛТЫРЫҢЫЗ!';
+                            var errorMsg = emptyNames.join(_and) + _empty +
+                                (emptyNames.length === 1
+                                    ? emptyNames[0] + _fill1
+                                    : _fillN);
+
+                            if (titleEl2) {
+                                titleEl2.style.animation = 'none';
+                                titleEl2.style.webkitTextFillColor = '#ff6b6b';
+                                titleEl2.style.background = 'none';
+                                titleEl2.style.color = '#ff6b6b';
+                                titleEl2.style.textShadow = '0 0 12px rgba(255,80,80,0.7)';
+                                titleEl2.textContent = errorMsg;
+                            }
+                            // Shake chip
+                            chip.style.animation = 'idChipShake 0.4s ease';
+
+                            // Change chip border to red
+                            chip.style.borderColor = 'rgba(255,80,80,0.6)';
+                            chip.style.boxShadow   = '0 4px 30px rgba(0,0,0,0.9),0 0 30px rgba(255,80,80,0.2)';
+
+                            // Add close button to chip
+                            setTimeout(function() {
+                                var closeWrap = document.createElement('div');
+                                closeWrap.style.cssText = 'padding:0 10px 0 0;pointer-events:all;cursor:pointer;';
+                                var closeBtn = document.createElement('span');
+                                closeBtn.textContent = '✕';
+                                closeBtn.style.cssText = 'font-size:0.7rem;color:rgba(255,80,80,0.7);font-family:sans-serif;transition:color 0.2s;';
+                                closeBtn.addEventListener('mouseenter', function(){ this.style.color='#ff5a5a'; });
+                                closeBtn.addEventListener('click', function() {
+                                    chip.style.opacity = '0';
+                                    emptyEls.forEach(function(e) {
+                                        e.style.animation  = '';
+                                        e.style.borderColor = '';
+                                        e.style.boxShadow  = '';
+                                        e.style.transition = '';
+                                    });
+                                    setTimeout(function() { if (chip.parentNode) chip.remove(); }, 350);
+                                });
+                                closeWrap.appendChild(closeBtn);
+                                chip.appendChild(closeWrap);
+                                chip.style.pointerEvents = 'all';
+                            }, 400);
+
+                            done(); // Stop on error
+
+                        } else {
+                            // ── ALL FILLED — continue ────────────────────────
+                            chip.style.opacity = '0';
+                            els.forEach(function(e) {
+                                e.style.borderColor = '';
+                                e.style.boxShadow   = '';
+                                e.style.transition  = '';
+                                e.style.animation   = '';
+                            });
+                            setTimeout(function() {
+                                if (chip.parentNode) chip.remove();
+                                done();
+                            }, 350);
+                        }
+                    }, 500);
+                }
+            }, delay + i * 380);
+        });
+    }
+
+// ANIM 2: СИМВОЛДАР САНЫ — chip + char animation + stops on fail
+    // ─────────────────────────────────────────────────────────────────────────
+    function animCounter(contentEl, passed, done) {
+        var IS_LANG = window.IS_LANG || {};
+        if (!contentEl) { setTimeout(done, 400); return; }
+
+        var text      = contentEl.value;
+        var charCount = text.replace(/\\s/g, '').length;
+        var TARGET    = 50;
+
+        // ── Counter chip ─────────────────────────────────────────────────────
+        var cchip = document.getElementById('id-counter-chip');
+        if (cchip) cchip.remove();
+        cchip = document.createElement('div');
+        cchip.id = 'id-counter-chip';
+        cchip.style.cssText =
+            'position:fixed;top:14px;left:50%;transform:translateX(-50%);' +
+            'display:flex;align-items:center;gap:0;' +
+            'background:linear-gradient(135deg,rgba(8,4,20,0.98),rgba(12,6,28,0.98));' +
+            'border:1px solid rgba(212,175,55,0.55);border-radius:16px;overflow:hidden;' +
+            'box-shadow:0 4px 30px rgba(0,0,0,0.9),0 0 40px rgba(212,175,55,0.18);' +
+            'z-index:2147483647;pointer-events:none;opacity:0;transition:opacity 0.35s;';
+
+        cchip.innerHTML =
+            '<div style="width:3px;align-self:stretch;background:linear-gradient(180deg,transparent,#f4cf67,#d4af37,transparent);flex-shrink:0;"></div>' +
+            '<div style="padding:8px 16px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;">' +
+              '<span style="font-family:Cinzel,serif;font-size:1.4rem;font-weight:700;letter-spacing:0.2em;white-space:nowrap;' +
+                'background:linear-gradient(90deg,#b8941f,#f4cf67,#ffe066,#f4cf67,#b8941f);background-size:300% auto;' +
+                '-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;' +
+                'animation:idFieldsShimmer 2.5s linear infinite;">' +
+                (IS_LANG.C_20 || 'Кемінде 20 таңба енгізіңіз') +
+              '</span>' +
+              '<div style="display:flex;align-items:center;gap:10px;">' +
+                '<span id="id-cc-num" style="font-family:Cinzel,serif;font-size:1.4rem;font-weight:700;color:#d4af37;' +
+                  'text-shadow:0 0 10px rgba(212,175,55,0.6);transition:color 0.3s;">0 / ' + TARGET + '</span>' +
+                '<div style="width:80px;height:2px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden;">' +
+                  '<div id="id-cc-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#9a7210,#d4af37,#f4cf67);' +
+                    'box-shadow:0 0 6px rgba(212,175,55,0.6);transition:width 0.18s ease;border-radius:2px;"></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="width:3px;align-self:stretch;background:linear-gradient(180deg,transparent,rgba(212,175,55,0.4),transparent);flex-shrink:0;"></div>';
+
+        document.body.appendChild(cchip);
+        setTimeout(function(){ cchip.style.opacity = '1'; }, 30);
+
+        var numEl = document.getElementById('id-cc-num');
+        var barEl = document.getElementById('id-cc-bar');
+
+        // ── Char overlay ─────────────────────────────────────────────────────
+        var wrapper = contentEl.parentElement;
+        var wrapPos = wrapper ? getComputedStyle(wrapper).position : 'static';
+        if (wrapper && wrapPos === 'static') wrapper.style.position = 'relative';
+
+        var overlay = document.getElementById('id-char-overlay');
+        if (overlay) overlay.remove();
+        overlay = document.createElement('div');
+        overlay.id = 'id-char-overlay';
+        var cs = getComputedStyle(contentEl);
+        overlay.style.cssText = [
+            'position:absolute',
+            'top:' + contentEl.offsetTop + 'px',
+            'left:' + contentEl.offsetLeft + 'px',
+            'width:' + contentEl.offsetWidth + 'px',
+            'height:' + contentEl.offsetHeight + 'px',
+            'font-size:' + cs.fontSize,
+            'font-family:' + cs.fontFamily,
+            'line-height:' + cs.lineHeight,
+            'padding:' + cs.padding,
+            'letter-spacing:' + cs.letterSpacing,
+            'white-space:pre-wrap',
+            'word-break:break-word',
+            'overflow:hidden',
+            'box-sizing:border-box',
+            'pointer-events:none',
+            'z-index:50'
+        ].join(';');
+        if (wrapper) wrapper.appendChild(overlay);
+
+        var chars = text.split('');
+        var spans = [];
+        chars.forEach(function(ch) {
+            var sp = document.createElement('span');
+            sp.textContent = ch;
+            sp.style.color = 'rgba(212,175,55,0.18)';
+            sp.style.transition = 'color 0.25s,text-shadow 0.25s';
+            overlay.appendChild(sp);
+            spans.push(sp);
+        });
+        contentEl.style.color = 'transparent';
+        contentEl.style.caretColor = '#d4af37';
+
+        var nonSpaceIdx = [];
+        chars.forEach(function(ch, i){ if(ch.trim()) nonSpaceIdx.push(i); });
+        var step    = 0;
+        var STEP_MS = Math.max(22, Math.min(90, Math.floor(1200 / Math.max(charCount, 1))));
+
+        function cleanup(ok) {
+            cchip.style.opacity = '0';
+            setTimeout(function(){
+                if (cchip.parentNode) cchip.remove();
+                contentEl.style.color = '';
+                contentEl.style.caretColor = '';
+                if (overlay.parentNode) overlay.remove();
+                if (wrapper && wrapPos === 'static') wrapper.style.position = '';
+                if (ok) done();
+                // if !ok — tексеру тоқтайды (done не шақырылады)
+            }, 350);
+        }
+
+        function tick() {
+            if (step >= nonSpaceIdx.length) {
+                // Final
+                var fc = passed ? '#50dc78' : '#ff5a5a';
+                if (numEl) { numEl.textContent = charCount + ' / ' + TARGET; numEl.style.color = fc; }
+                if (barEl) {
+                    barEl.style.width = Math.min(100, Math.round(charCount/TARGET*100)) + '%';
+                    barEl.style.background = passed
+                        ? 'linear-gradient(90deg,#2db55d,#50dc78,#a0ffbe)'
+                        : 'linear-gradient(90deg,#c02020,#ff5a5a,#ff9090)';
+                }
+                spans.forEach(function(sp){
+                    sp.style.color = sp.textContent.trim()
+                        ? (passed ? 'rgba(80,220,120,0.8)' : 'rgba(255,90,90,0.7)')
+                        : 'rgba(212,175,55,0.1)';
+                });
+
+                if (!passed) {
+                    // Show error — change chip title
+                    var titleSpan = cchip.querySelector('span');
+                    if (titleSpan) {
+                        titleSpan.style.animation = 'none';
+                        titleSpan.style.webkitTextFillColor = '#ff5a5a';
+                        titleSpan.style.background = 'none';
+                        titleSpan.style.color = '#ff5a5a';
+                        titleSpan.textContent = IS_LANG.C_20
+                            ? IS_LANG.C_20.replace('Енгізіңіз', 'тым аз!').replace('Введите не менее','Символов слишком мало!').replace('Enter at least','Too few characters!')
+                            : 'Таңбалар тым аз!';
+                    }
+                    // Shake chip
+                    cchip.style.borderColor = 'rgba(255,80,80,0.6)';
+                    cchip.style.animation = 'idChipShake 0.4s ease';
+
+                    // Add close button
+                    setTimeout(function(){
+                        var cw = document.createElement('div');
+                        cw.style.cssText = 'padding:0 10px 0 0;pointer-events:all;cursor:pointer;';
+                        var cb = document.createElement('span');
+                        cb.textContent = '✕';
+                        cb.style.cssText = 'font-size:1.4rem;color:rgba(255,80,80,0.7);';
+                        cb.addEventListener('click', function(){
+                            contentEl.style.color = '';
+                            contentEl.style.caretColor = '';
+                            if (overlay.parentNode) overlay.remove();
+                            cleanup(false);
+                        });
+                        cw.appendChild(cb);
+                        cchip.appendChild(cw);
+                        cchip.style.pointerEvents = 'all';
+                    }, 300);
+                    done(); // Stop sequence on error
+                } else {
+                    setTimeout(function(){ cleanup(true); }, 600);
+                }
+                return;
+            }
+            var i = nonSpaceIdx[step];
+            var counted = step + 1;
+            spans[i].style.color = '#60b4ff';
+            spans[i].style.textShadow = '0 0 10px rgba(96,180,255,1)';
+            if (numEl) {
+                numEl.textContent = counted + ' / ' + TARGET;
+                if (counted === TARGET) { numEl.style.color = '#50dc78'; }
+            }
+            if (barEl) barEl.style.width = Math.min(100, Math.round(counted/TARGET*100)) + '%';
+            if (step > 0) {
+                var pi = nonSpaceIdx[step-1];
+                setTimeout(function(p){ if(spans[p]){ spans[p].style.color='rgba(212,175,55,0.6)'; spans[p].style.textShadow=''; } }, 160, pi);
+            }
+            step++;
+            setTimeout(tick, STEP_MS);
+        }
+        setTimeout(tick, 280);
+    }
+
+
+function animLaser(contentEl, passed, done) {
+        var IS_LANG = window.IS_LANG || {};
+        if (!contentEl) { setTimeout(done, 400); return; }
+
+        var text = contentEl.value;
+        // Detect repeated special symbols (2+ in a row)
+        var badRegex = /([!@#$%^&*()+_=-]{2,})/g;
+        var badMatches = [];
+        var m;
+        while ((m = badRegex.exec(text)) !== null) {
+            badMatches.push({ start: m.index, end: m.index + m[0].length, sym: m[0] });
+        }
+
+        // ── Laser chip ───────────────────────────────────────────────────────
+        var lchip = document.getElementById('id-laser-chip');
+        if (lchip) lchip.remove();
+        lchip = document.createElement('div');
+        lchip.id = 'id-laser-chip';
+        lchip.style.cssText =
+            'position:fixed!important;top:14px!important;left:50%!important;' +
+            'transform:translateX(-50%)!important;' +
+            'display:flex;align-items:center;gap:0;' +
+            'background:linear-gradient(135deg,rgba(8,4,20,0.98),rgba(12,6,28,0.98));' +
+            'border:1px solid rgba(212,175,55,0.55);border-radius:16px;overflow:hidden;' +
+            'box-shadow:0 4px 30px rgba(0,0,0,0.9),0 0 40px rgba(212,175,55,0.15);' +
+            'z-index:2147483647!important;pointer-events:none;opacity:0;transition:opacity 0.35s;';
+
+        lchip.innerHTML =
+            '<div style="width:4px;align-self:stretch;background:linear-gradient(180deg,transparent,#f4cf67,#d4af37,transparent);flex-shrink:0;"></div>' +
+            '<div style="padding:14px 50px;display:flex;flex-direction:column;align-items:center;gap:8px;">' +
+              '<span id="id-lc-lbl" style="font-family:Cinzel,serif;font-size:1.2rem;font-weight:700;letter-spacing:0.22em;white-space:nowrap;' +
+                'background:linear-gradient(90deg,#b8941f,#f4cf67,#ffe066,#f4cf67,#b8941f);background-size:300% auto;' +
+                '-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;' +
+                'animation:idFieldsShimmer 2.5s linear infinite;">' +
+                (IS_LANG.C_SYM || 'Артық таңбалар тексерілуде...') +
+              '</span>' +
+              '<div id="id-lc-scan" style="width:200px;height:3px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">' +
+                '<div id="id-lc-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#d4af37,#f4cf67);transition:width 1.2s ease;border-radius:3px;box-shadow:0 0 8px rgba(212,175,55,0.7);"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="width:4px;align-self:stretch;background:linear-gradient(180deg,transparent,rgba(212,175,55,0.4),transparent);flex-shrink:0;"></div>';
+
+        document.body.appendChild(lchip);
+        setTimeout(function(){ lchip.style.opacity = '1'; }, 30);
+
+        var lbl = document.getElementById('id-lc-lbl');
+        var bar = document.getElementById('id-lc-bar');
+
+        // ── Overlay for highlighting bad chars ───────────────────────────────
+        var wrapper = contentEl.parentElement;
+        var wrapPos = wrapper ? getComputedStyle(wrapper).position : 'static';
+        if (wrapper && wrapPos === 'static') wrapper.style.position = 'relative';
+
+        var overlay = document.getElementById('id-laser-overlay');
+        if (overlay) overlay.remove();
+        overlay = document.createElement('div');
+        overlay.id = 'id-laser-overlay';
+        var cs = getComputedStyle(contentEl);
+        overlay.style.cssText = [
+            'position:absolute',
+            'top:' + contentEl.offsetTop + 'px',
+            'left:' + contentEl.offsetLeft + 'px',
+            'width:' + contentEl.offsetWidth + 'px',
+            'height:' + contentEl.offsetHeight + 'px',
+            'font-size:' + cs.fontSize,
+            'font-family:' + cs.fontFamily,
+            'line-height:' + cs.lineHeight,
+            'padding:' + cs.padding,
+            'letter-spacing:' + cs.letterSpacing,
+            'white-space:pre-wrap',
+            'word-break:break-word',
+            'overflow:hidden',
+            'box-sizing:border-box',
+            'pointer-events:none',
+            'z-index:50'
+        ].join(';');
+        if (wrapper) wrapper.appendChild(overlay);
+
+        // Build spans
+        var chars = text.split('');
+        var spans = [];
+        chars.forEach(function(ch) {
+            var sp = document.createElement('span');
+            sp.textContent = ch;
+            sp.style.color = 'rgba(212,175,55,0.15)';
+            overlay.appendChild(sp);
+            spans.push(sp);
+        });
+        contentEl.style.color = 'transparent';
+        contentEl.style.caretColor = '#d4af37';
+
+        // ── Animate laser scan ───────────────────────────────────────────────
+        // Progress bar fills in 1.2s
+        setTimeout(function(){ if(bar) bar.style.width = '100%'; }, 50);
+
+        // Reveal chars one by one
+        var step = 0;
+        var total = chars.length;
+        var STEP_MS = Math.max(15, Math.min(60, Math.floor(900 / Math.max(total, 1))));
+
+        // Mark bad positions
+        var badPositions = {};
+        badMatches.forEach(function(bm) {
+            for (var i = bm.start; i < bm.end; i++) badPositions[i] = bm.sym;
+        });
+
+        function scanTick() {
+            if (step >= total) {
+                // Done scanning
+                setTimeout(function() {
+                    if (!passed && badMatches.length > 0) {
+                        // Show error
+                        var badSyms = [...new Set(badMatches.map(function(b){ return b.sym; }))].join('  ');
+                        if (lbl) {
+                            lbl.style.animation = 'none';
+                            lbl.style.webkitTextFillColor = '#ff5a5a';
+                            lbl.style.background = 'none';
+                            lbl.style.color = '#ff5a5a';
+                            lbl.style.fontSize = '1.1rem';
+                            lbl.textContent = (IS_LANG.ERR_SYM || 'ҚАТЕ СИМВОЛ') + ': ' + badSyms + ' — ' + (IS_LANG.ERR_DEL || 'ӨШІРУ КЕРЕК') + '!';
+                        }
+                        lchip.style.borderColor = 'rgba(255,80,80,0.7)';
+                        lchip.style.boxShadow = '0 4px 30px rgba(0,0,0,0.9),0 0 40px rgba(255,80,80,0.2)';
+
+                        // Keep red highlights on bad chars
+                        // Add close button
+                        setTimeout(function(){
+                            var cw = document.createElement('div');
+                            cw.style.cssText = 'padding:0 14px 0 0;pointer-events:all;cursor:pointer;';
+                            var cb = document.createElement('span');
+                            cb.textContent = '✕';
+                            cb.style.cssText = 'font-size:1.0rem;color:rgba(255,80,80,0.8);';
+                            cb.addEventListener('click', function(){
+                                contentEl.style.color='';
+                                contentEl.style.caretColor='';
+                                if(overlay.parentNode) overlay.remove();
+                                lchip.style.opacity='0';
+                                setTimeout(function(){ if(lchip.parentNode) lchip.remove(); },350);
+                                if(wrapper && wrapPos==='static') wrapper.style.position='';
+                            });
+                            cw.appendChild(cb);
+                            lchip.appendChild(cw);
+                            lchip.style.pointerEvents='all';
+                        }, 200);
+                        // STOP — don't call done()
+
+                    } else {
+                        // Passed
+                        if (lbl) {
+                            lbl.style.animation = 'none';
+                            lbl.style.webkitTextFillColor = '#50dc78';
+                            lbl.style.background = 'none';
+                            lbl.style.color = '#50dc78';
+                        }
+                        if (bar) bar.style.background = 'linear-gradient(90deg,#2db55d,#50dc78)';
+                        setTimeout(function(){
+                            lchip.style.opacity='0';
+                            contentEl.style.color='';
+                            contentEl.style.caretColor='';
+                            setTimeout(function(){
+                                if(overlay.parentNode) overlay.remove();
+                                if(lchip.parentNode) lchip.remove();
+                                if(wrapper && wrapPos==='static') wrapper.style.position='';
+                                done();
+                            },350);
+                        }, 500);
+                    }
+                }, 200);
+                return;
+            }
+
+            // Reveal this char
+            if (badPositions[step] !== undefined) {
+                // Bad char — red
+                spans[step].style.color = '#ff4444';
+                spans[step].style.textShadow = '0 0 10px rgba(255,60,60,1), 0 0 3px rgba(255,255,255,0.8)';
+                spans[step].style.fontWeight = '700';
+            } else {
+                // Good char — gold dim
+                spans[step].style.color = 'rgba(212,175,55,0.55)';
+            }
+            step++;
+            setTimeout(scanTick, STEP_MS);
+        }
+        setTimeout(scanTick, 400);
+    }
+
+
+
+
+function animLang(contentEl, passed, done) {
+        var IS_LANG = window.IS_LANG || {};
+        if (!contentEl) { setTimeout(done, 400); return; }
+
+        var text = (contentEl.value || '') + ' ' +
+                   (document.querySelector('.card-title-inp') ? document.querySelector('.card-title-inp').value : '');
+
+        // Detect languages
+        var hasKaz = /[\u04D9\u04A3\u0493\u04AF\u04B1\u049B\u04E9\u04BB]/i.test(text);
+        var hasRus = /[\u0435\u044B\u044A\u044D]/i.test(text);
+        var hasCyr = /[\u0400-\u04FF]/i.test(text);
+        var hasLat = /[a-zA-Z]/.test(text.replace(/[\u0400-\u04FF]/g, ''));
+
+        // Remove old elements
+        ['id-lang-chip','id-lang-scan'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) { if (el._upd) window.removeEventListener('scroll', el._upd); el.remove(); }
+        });
+
+        // ── Chip ─────────────────────────────────────────────────────────────
+        var lchip = document.createElement('div');
+        lchip.id = 'id-lang-chip';
+        lchip.style.cssText =
+            'position:fixed;top:14px;left:50%;transform:translateX(-50%);' +
+            'display:flex;align-items:center;gap:0;' +
+            'background:linear-gradient(135deg,rgba(8,4,20,0.98),rgba(12,6,28,0.98));' +
+            'border:1px solid rgba(212,175,55,0.55);border-radius:18px;overflow:hidden;' +
+            'box-shadow:0 4px 30px rgba(0,0,0,0.9),0 0 40px rgba(212,175,55,0.15);' +
+            'z-index:2147483647;pointer-events:none;opacity:0;transition:opacity 0.35s;' +
+            'padding:0;min-width:280px;';
+
+        var langList = [];
+        if (hasKaz) langList.push('<span style="font-size:1.0rem;padding:4px 8px;background:rgba(96,180,255,0.15);border-radius:8px;color:rgba(96,180,255,0.9);">ҚАЗ ' + (IS_LANG.LANG_KK||'ҚАЗАҚША') + '</span>');
+        if (hasRus && !hasKaz) langList.push('<span style="font-size:1.0rem;padding:4px 8px;background:rgba(212,175,55,0.15);border-radius:8px;color:rgba(212,175,55,0.9);">РУС ' + (IS_LANG.LANG_RU||'ОРЫСША') + '</span>');
+        if (hasLat) langList.push('<span style="font-size:1.0rem;padding:4px 8px;background:rgba(167,80,255,0.15);border-radius:8px;color:rgba(167,80,255,0.9);">ENG ' + (IS_LANG.LANG_EN||'АҒЫЛШЫНША') + '</span>');
+
+        var chipTitle = passed
+            ? (IS_LANG.LANG_OK || 'Тіл дұрыс анықталды')
+            : (IS_LANG.LANG_MIXED || 'Мәтін аралас тілде жазылған!');
+
+        lchip.innerHTML =
+            '<div style="width:4px;align-self:stretch;background:linear-gradient(180deg,transparent,rgba(212,175,55,0.8),transparent);flex-shrink:0;"></div>' +
+            '<div style="padding:10px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;">' +
+            '<span style="font-family:Cinzel,serif;font-size:1.1rem;letter-spacing:3px;' +
+            'background:linear-gradient(90deg,#b8941f,#f4cf67,#ffe066,#f4cf67,#b8941f);background-size:300% auto;' +
+            '-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;' +
+            'animation:idFieldsShimmer 2.5s linear infinite;">' + (IS_LANG.LANG_CHECKING||'Тіл тексерілуде...') + '</span>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">' + langList.join('') + '</div>' +
+            '</div>';
+
+        document.body.appendChild(lchip);
+        setTimeout(function() { lchip.style.opacity = '1'; }, 30);
+
+        // ── Color overlay ─────────────────────────────────────────────────────
+        var langOv = document.createElement('div');
+        langOv.id = 'id-lang-scan';
+        var taR = contentEl.getBoundingClientRect();
+        var taS = getComputedStyle(contentEl);
+        langOv.style.cssText = 'position:fixed;top:'+taR.top+'px;left:'+taR.left+'px;width:'+taR.width+'px;height:'+taR.height+'px;font-size:'+taS.fontSize+';font-family:'+taS.fontFamily+';line-height:'+taS.lineHeight+';padding:'+taS.padding+';white-space:pre-wrap;word-break:break-word;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:9997;';
+        langOv._upd = function() { var r = contentEl.getBoundingClientRect(); langOv.style.top=r.top+'px'; langOv.style.left=r.left+'px'; };
+        window.addEventListener('scroll', langOv._upd);
+
+        var textOnly = contentEl.value || '';
+        var html = '';
+        for (var ci = 0; ci < textOnly.length; ci++) {
+            var c = textOnly[ci];
+            if (c === '\n') { html += '\n'; continue; }
+            var e = c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+            if (/[\u04D9\u04A3\u0493\u04AF\u04B1\u049B\u04E9\u04BB]/i.test(c)) {
+                html += '<span style="color:rgba(96,180,255,0.12);transition:color 0.15s;">'+e+'</span>';
+            } else if (/[\u0400-\u04FF]/.test(c)) {
+                html += '<span style="color:rgba(212,175,55,0.12);transition:color 0.15s;">'+e+'</span>';
+            } else if (/[a-zA-Z]/.test(c)) {
+                html += '<span style="color:rgba(167,80,255,0.12);transition:color 0.15s;">'+e+'</span>';
+            } else {
+                html += '<span style="color:rgba(212,175,55,0.08);">'+e+'</span>';
+            }
+        }
+        langOv.innerHTML = html;
+        contentEl.style.color = 'transparent';
+        contentEl.style.caretColor = '#d4af37';
+        document.body.appendChild(langOv);
+
+        // ── Animate spans ────────────────────────────────────────────────────
+        var spans = langOv.querySelectorAll('span');
+        var total = spans.length;
+        var delay = total > 0 ? Math.max(8, Math.min(50, Math.floor(1200 / total))) : 20;
+        var scanDuration = total * delay + 400;
+
+        spans.forEach(function(sp, i) {
+            var finalColor = sp.style.color.replace('0.12)', '0.85)').replace('0.08)', '0.4)');
+            setTimeout(function() {
+                sp.style.color = finalColor;
+            }, i * delay);
+        });
+
+        // ── After scan completes ──────────────────────────────────────────────
+        setTimeout(function() {
+            // Update chip title
+            var titleEl = lchip.querySelector('span');
+            if (titleEl) {
+                titleEl.style.animation = 'none';
+                titleEl.style.webkitTextFillColor = passed ? 'rgba(80,220,120,0.9)' : 'rgba(255,80,80,0.9)';
+                titleEl.style.background = 'none';
+                titleEl.textContent = chipTitle;
+            }
+            if (!passed) {
+                lchip.style.borderColor = 'rgba(255,80,80,0.7)';
+                lchip.style.boxShadow = '0 4px 30px rgba(0,0,0,0.9),0 0 30px rgba(255,80,80,0.3)';
+                lchip.style.animation = 'idChipShake 0.4s ease';
+                // Keep overlay and chip - user can click to edit
+                contentEl.addEventListener('click', function _lc() {
+                    langOv.style.opacity = '0';
+                    setTimeout(function() { if (langOv.parentNode) { window.removeEventListener('scroll', langOv._upd); langOv.remove(); } }, 300);
+                    contentEl.style.color = ''; contentEl.style.caretColor = '';
+                    contentEl.removeEventListener('click', _lc);
+                });
+                done();
+            } else {
+                // Success - fade out
+                setTimeout(function() {
+                    lchip.style.opacity = '0';
+                    langOv.style.transition = 'opacity 0.4s';
+                    langOv.style.opacity = '0';
+                    setTimeout(function() {
+                        if (lchip.parentNode) lchip.remove();
+                        if (langOv.parentNode) { window.removeEventListener('scroll', langOv._upd); langOv.remove(); }
+                        contentEl.style.color = ''; contentEl.style.caretColor = '';
+                        done();
+                    }, 400);
+                }, 500);
+            }
+        }, scanDuration);
+    }
+
+
+function animWords(contentEl, passed, done) {
+        if (!contentEl) { setTimeout(done, 400); return; }
+        var IS_LANG = window.IS_LANG || {};
+        var text = contentEl.value || '';
+
+        // Find repeated letters (4+ in a row)
+        var badPositions = {};
+        var i2 = 0;
+        while (i2 < text.length) {
+            var ch2 = text[i2];
+            if (/[\u0400-\u04FFa-zA-Z]/i.test(ch2)) {
+                var j2 = i2 + 1;
+                while (j2 < text.length && text[j2] === ch2) j2++;
+                if (j2 - i2 >= 4) {
+                    for (var k = i2; k < j2; k++) badPositions[k] = true;
+                }
+                i2 = j2;
+            } else { i2++; }
+        }
+        var hasBad = Object.keys(badPositions).length > 0;
+
+        // Remove old elements
+        ['id-words-chip','id-words-scan','id-words-laser'].forEach(function(id){
+            var el = document.getElementById(id); if (el) el.remove();
+        });
+
+        var taR = contentEl.getBoundingClientRect();
+        var taS = getComputedStyle(contentEl);
+        var lineH = parseFloat(taS.lineHeight) || parseFloat(taS.fontSize) * 1.5;
+
+        // Create overlay
+        var scanOv = document.createElement('div');
+        scanOv.id = 'id-words-scan';
+        scanOv.style.cssText = 'position:fixed;top:'+taR.top+'px;left:'+taR.left+'px;width:'+taR.width+'px;height:'+taR.height+'px;font-size:'+taS.fontSize+';font-family:'+taS.fontFamily+';line-height:'+taS.lineHeight+';padding:'+taS.padding+';white-space:pre-wrap;word-break:break-word;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:9997;';
+
+        // Scroll update
+        scanOv._upd = function(){ var r=contentEl.getBoundingClientRect(); scanOv.style.top=r.top+'px'; scanOv.style.left=r.left+'px'; };
+        window.addEventListener('scroll', scanOv._upd);
+
+        // Build spans
+        var html = '';
+        for (var ci = 0; ci < text.length; ci++) {
+            var c = text[ci];
+            if (c === '\n') { html += '\n'; continue; }
+            html += '<span data-i="'+ci+'" style="color:rgba(212,175,55,0.12);transition:color 0.12s,text-shadow 0.12s;">'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';
+        }
+        scanOv.innerHTML = html;
+        contentEl.style.color = 'transparent';
+        contentEl.style.caretColor = '#d4af37';
+        document.body.appendChild(scanOv);
+
+        // Laser line
+        var laser = document.createElement('div');
+        laser.id = 'id-words-laser';
+        var padTop = parseFloat(taS.paddingTop) || 0;
+        laser.style.cssText = 'position:fixed;left:'+(taR.left+2)+'px;width:'+(taR.width-4)+'px;height:3px;pointer-events:none;z-index:9998;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.6),rgba(255,255,200,1),rgba(255,220,100,1),rgba(255,255,200,1),rgba(212,175,55,0.6),transparent);box-shadow:0 0 16px rgba(212,175,55,0.9),0 0 6px rgba(255,255,200,0.8),0 0 30px rgba(212,175,55,0.3);top:'+(taR.top+padTop)+'px;opacity:0;transition:top 0.15s ease-out;';
+        document.body.appendChild(laser);
+        setTimeout(function(){ laser.style.opacity = '1'; }, 50);
+
+        // Checking chip
+        var _wChip = document.getElementById('id-words-chip');
+        if (_wChip) _wChip.remove();
+        _wChip = document.createElement('div');
+        _wChip.id = 'id-words-chip';
+        _wChip.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(8,4,20,0.98),rgba(12,6,28,0.98));border:1px solid rgba(212,175,55,0.55);border-radius:16px;box-shadow:0 4px 30px rgba(0,0,0,0.9),0 0 20px rgba(212,175,55,0.15);z-index:2147483647;pointer-events:none;padding:22px 48px;opacity:0;transition:opacity 0.3s;white-space:nowrap;font-size:1.3rem;';
+        _wChip.innerHTML = '<span style="font-family:Cinzel,serif;font-size:1.3rem;letter-spacing:4px;background:linear-gradient(90deg,#b8941f,#f4cf67,#ffe066,#f4cf67,#b8941f);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:idFieldsShimmer 2s linear infinite;">' + (IS_LANG.C_WORDS_CHECKING||IS_LANG.C_WORDS||'Сөздер тексерілуде...') + '</span>';
+        document.body.appendChild(_wChip);
+        setTimeout(function(){ _wChip.style.opacity = '1'; }, 30);
+
+        var spans = scanOv.querySelectorAll('span');
+        var spanCount = spans.length;
+
+        if (spanCount === 0) {
+            scanOv.remove(); laser.remove();
+            if (scanOv._upd) window.removeEventListener('scroll', scanOv._upd);
+            contentEl.style.color = '';
+            done(); return;
+        }
+
+        var totalMs = Math.min(2500, Math.max(800, spanCount * 12));
+        var stepMs = totalMs / spanCount;
+        var step = 0;
+
+        function scanTick() {
+            if (step >= spanCount) {
+                // Finish
+                laser.style.top = (taR.top + taR.height - 2) + 'px';
+                setTimeout(function(){
+                    laser.style.opacity = '0';
+                    setTimeout(function(){ laser.remove(); }, 300);
+                }, 200);
+
+                if (hasBad) {
+                    // Error chip
+                    var badList = [];
+                    var seen = {};
+                    for (var bi = 0; bi < text.length; bi++) {
+                        if (badPositions[bi]) {
+                            var bj = bi;
+                            while (badPositions[bj]) bj++;
+                            var word = text.slice(bi, bj);
+                            if (!seen[word]) { badList.push(word); seen[word]=true; }
+                            bi = bj - 1;
+                        }
+                    }
+                    var chip = document.createElement('div');
+                    chip.id = 'id-words-chip';
+                    chip.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(20,8,40,0.97),rgba(40,10,10,0.97));border:1.5px solid rgba(255,80,80,0.85);border-radius:16px;box-shadow:0 6px 40px rgba(0,0,0,0.95),0 0 40px rgba(255,80,80,0.45);z-index:2147483647;pointer-events:none;padding:16px 32px;opacity:0;transition:opacity 0.3s;white-space:nowrap;';
+                    chip.innerHTML = '<span style="color:rgba(255,80,80,0.9);font-size:1.3rem;">✗</span><span style="font-family:Montserrat,sans-serif;font-size:1.1rem;letter-spacing:2.5px;color:rgba(255,180,180,0.95);">'+(IS_LANG.C_WORDS_ERR||'Қайталанған әріп')+': '+badList.slice(0,3).join(', ')+'</span>';
+                    document.body.appendChild(chip);
+                    setTimeout(function(){ chip.style.opacity='1'; chip.style.animation='idChipShake 0.5s ease'; }, 30);
+                    contentEl.addEventListener('click', function _wc(){
+                        scanOv.style.opacity='0';
+                        setTimeout(function(){ if(scanOv.parentNode){ if(scanOv._upd) window.removeEventListener('scroll',scanOv._upd); scanOv.remove(); }},300);
+                        contentEl.style.color=''; contentEl.style.caretColor='';
+                        contentEl.removeEventListener('click',_wc);
+                    });
+                    done();
+                } else {
+                    setTimeout(function(){
+                        scanOv.style.transition='opacity 0.4s'; scanOv.style.opacity='0';
+                        setTimeout(function(){
+                            if(scanOv.parentNode){ if(scanOv._upd) window.removeEventListener('scroll',scanOv._upd); scanOv.remove(); }
+                            contentEl.style.color=''; contentEl.style.caretColor='';
+                            // Remove checking chip
+                            var _wc = document.getElementById('id-words-chip');
+                            if (_wc) { _wc.style.opacity='0'; setTimeout(function(){ if(_wc.parentNode) _wc.remove(); }, 300); }
+                            done();
+                        },400);
+                    },300);
+                }
+                return;
+            }
+
+            var sp = spans[step];
+            var idx2 = parseInt(sp.getAttribute('data-i'));
+            var isBad = badPositions[idx2];
+
+            // Move laser to current span's line
+            var spR = sp.getBoundingClientRect();
+            if (spR.width > 0) {
+                laser.style.top = (spR.top + spR.height/2 - 1) + 'px';
+            }
+
+            if (isBad) {
+                sp.style.color = 'rgba(255,60,60,0.95)';
+                sp.style.textShadow = '0 0 10px rgba(255,60,60,0.9)';
+                sp.style.fontWeight = '700';
+            } else {
+                sp.style.color = passed ? 'rgba(80,220,120,0.8)' : 'rgba(212,175,55,0.65)';
+                if (passed) sp.style.textShadow = '0 0 4px rgba(80,220,120,0.4)';
+            }
+
+            step++;
+            setTimeout(scanTick, stepMs);
+        }
+        scanTick();
+    }
+
+
+function showCheckModal(checks, results, form) {
+        var existing = document.getElementById('id-check-modal');
+        if (existing) existing.remove();
+
+        var styleId = document.getElementById('id-modal-css');
+        if (!styleId) {
+            var ms = document.createElement('style');
+            ms.id  = 'id-modal-css';
+            ms.textContent = [
+                '#id-check-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0e0920 0%,#080418 60%,#0b0620 100%);border:1px solid rgba(212,175,55,.3);border-radius:22px;padding:0;z-index:20000;font-family:Montserrat,sans-serif;width:430px;max-width:92vw;overflow:hidden;box-shadow:0 0 100px rgba(212,175,55,.12),0 40px 100px rgba(0,0,0,.9),inset 0 1px 0 rgba(212,175,55,.2);animation:idModalIn 0.45s cubic-bezier(0.34,1.4,0.64,1) forwards;}',
+                '.id-row{display:flex;align-items:center;gap:1rem;padding:.9rem 2rem;border-bottom:1px solid rgba(212,175,55,.07);opacity:0;transition:all .5s ease;position:relative;}',
+                '.id-icon{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(212,175,55,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;transition:all .4s ease;color:rgba(212,175,55,.25);background:rgba(212,175,55,.03);}',
+                '.id-lbl{color:rgba(212,175,55,.3);font-size:.78rem;letter-spacing:1.5px;flex:1;transition:all .4s ease;font-weight:500;}',
+                '.id-status{font-size:.6rem;letter-spacing:2.5px;color:rgba(212,175,55,.2);transition:all .4s ease;min-width:44px;text-align:right;}'
+            ].join('');
+            document.head.appendChild(ms);
+        }
+
+        var allPassed = results.every(function(r){ return r; });
+
+        var stars = '';
+        for (var si = 0; si < 6; si++) {
+            stars += '<div style="position:absolute;color:rgba(212,175,55,.4);font-size:' + (8 + si % 3 * 4) + 'px;top:' + (10 + si * 14) + '%;' + (si % 2 === 0 ? 'left:5%' : 'right:5%') + ';animation:idStarFloat ' + (2 + si * 0.4) + 's ease-in-out infinite ' + (si * 0.3) + 's;">✦</div>';
+        }
+
+        var rowsHTML = checks.map(function(c, i) {
+            return '<div class="id-row" id="idrow-' + i + '">' +
+                '<div class="id-icon" id="idicon-' + i + '"></div>' +
+                '<span class="id-lbl" id="idlbl-' + i + '">' + c.label + '</span>' +
+                '<div class="id-status" id="idst-' + i + '"></div>' +
+            '</div>';
+        }).join('');
+
+        var modal = document.createElement('div');
+        modal.id  = 'id-check-modal';
+        modal.innerHTML =
+            '<div style="position:relative;padding:2rem 2rem 1.8rem;text-align:center;border-bottom:1px solid rgba(212,175,55,.1);overflow:hidden;">' +
+                '<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% -20%,rgba(212,175,55,.08) 0%,transparent 70%);pointer-events:none;"></div>' +
+                stars +
+                '<div style="position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent);"></div>' +
+                '<div style="font-family:Cinzel,serif;color:rgba(212,175,55,.45);font-size:.62rem;letter-spacing:6px;margin-bottom:.6rem;">✦ IDEASPELL ✦</div>' +
+                '<div id="id-modal-title" style="font-family:Cinzel,serif;color:#d4af37;font-size:1.1rem;letter-spacing:5px;text-shadow:0 0 25px rgba(212,175,55,.4);font-weight:700;">'+IS_LANG.M_CHECKING+'</div>' +
+                '<div style="margin-top:1.2rem;height:2px;background:rgba(212,175,55,.08);border-radius:2px;overflow:hidden;">' +
+                    '<div id="id-prog-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#b8941f,#d4af37,#f4cf67,#d4af37);background-size:200% auto;transition:width .5s ease;box-shadow:0 0 15px rgba(212,175,55,.7);border-radius:2px;animation:idShimmer 2s linear infinite;"></div>' +
+                '</div>' +
+            '</div>' +
+            '<div>' + rowsHTML + '</div>' +
+            '<div id="id-modal-result" style="padding:1.8rem 2rem 2.2rem;text-align:center;min-height:85px;display:flex;align-items:center;justify-content:center;"></div>';
+
+        document.body.appendChild(modal);
+
+        // Reveal rows one by one with results (already computed)
+        var delay = 200;
+        checks.forEach(function(check, i) {
+            setTimeout(function() {
+                var row    = document.getElementById('idrow-'  + i);
+                var icon   = document.getElementById('idicon-' + i);
+                var lbl    = document.getElementById('idlbl-'  + i);
+                var status = document.getElementById('idst-'   + i);
+                var bar    = document.getElementById('id-prog-bar');
+                var passed = results[i];
+
+                // Spin then reveal
+                row.style.opacity    = '1';
+                row.style.background = 'rgba(212,175,55,.03)';
+                icon.style.borderColor = 'rgba(212,175,55,.5)';
+                icon.style.color       = '#d4af37';
+                icon.innerHTML = '<div style="width:12px;height:12px;border:2px solid rgba(212,175,55,.8);border-top-color:transparent;border-radius:50%;animation:idSpinDot .7s linear infinite;"></div>';
+                lbl.style.color = 'rgba(212,175,55,.55)';
+                status.innerHTML = '<span style="opacity:.4;">···</span>';
+
+                setTimeout(function() {
+                    bar.style.width = ((i + 1) / checks.length * 100) + '%';
+                    if (passed) {
+                        icon.style.background   = 'rgba(212,175,55,.1)';
+                        icon.style.borderColor  = 'rgba(212,175,55,.7)';
+                        icon.style.color        = '#f4cf67';
+                        icon.style.boxShadow    = '0 0 15px rgba(212,175,55,.35)';
+                        icon.innerHTML          = '<span style="font-size:1rem;">✦</span>';
+                        lbl.style.color         = 'rgba(212,175,55,.9)';
+                        row.style.background    = 'rgba(212,175,55,.04)';
+                        status.innerHTML        = '<span style="color:#d4af37;letter-spacing:2.5px;font-size:.58rem;">'+IS_LANG.S_OK+'</span>';
+                    } else {
+                        icon.style.background   = 'rgba(180,50,50,.12)';
+                        icon.style.borderColor  = 'rgba(220,80,80,.6)';
+                        icon.style.color        = '#ff8a80';
+                        icon.style.boxShadow    = '0 0 12px rgba(255,100,100,.25)';
+                        icon.innerHTML          = '<span style="font-size:1rem;">✗</span>';
+                        lbl.style.color         = 'rgba(255,138,128,.85)';
+                        row.style.background    = 'rgba(180,50,50,.05)';
+                        status.innerHTML        = '<span style="color:#ff6b6b;letter-spacing:2.5px;font-size:.58rem;">'+IS_LANG.S_ERR+'</span>';
+                    }
+
+                    if (i === checks.length - 1) {
+                        setTimeout(function() {
+                            var titleEl  = document.getElementById('id-modal-title');
+                            var resultEl = document.getElementById('id-modal-result');
+                            if (allPassed) {
+                                titleEl.innerHTML = '✦ '+IS_LANG.M_PASSED+' ✦';
+                                titleEl.style.background = 'linear-gradient(135deg,#b8941f,#f4cf67,#d4af37)';
+                                titleEl.style.webkitBackgroundClip = 'text';
+                                titleEl.style.webkitTextFillColor  = 'transparent';
+                                titleEl.style.backgroundClip       = 'text';
+                                titleEl.style.fontSize = '1rem';
+                                bar.style.background   = 'linear-gradient(90deg,#b8941f,#d4af37,#f4cf67)';
+                                resultEl.innerHTML     =
+                                    '<button id="id-send-btn" style="padding:.9rem 3.5rem;background:linear-gradient(135deg,#c9a227,#d4af37,#f4cf67,#d4af37);background-size:200% auto;border:none;border-radius:30px;color:#0a0618;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer;letter-spacing:4px;font-size:.78rem;box-shadow:0 8px 30px rgba(212,175,55,.45);opacity:0;animation:idSuccessPop .6s cubic-bezier(0.34,1.56,0.64,1) .2s forwards;transition:all .3s ease;">✦ &nbsp; '+(IS_LANG.BTN_SUBMIT||'ЖІБЕРУ').toUpperCase()+' &nbsp; ✦</button>';
+                                var sendBtn = document.getElementById('id-send-btn');
+                                sendBtn.addEventListener('mouseenter', function() {
+                                    this.style.backgroundPosition = 'right center';
+                                    this.style.transform  = 'translateY(-2px)';
+                                    this.style.boxShadow  = '0 12px 40px rgba(212,175,55,.6)';
+                                });
+                                sendBtn.addEventListener('mouseleave', function() {
+                                    this.style.backgroundPosition = 'left center';
+                                    this.style.transform = 'translateY(0)';
+                                    this.style.boxShadow = '0 8px 30px rgba(212,175,55,.45)';
+                                });
+                                sendBtn.addEventListener('click', function() {
+                                    modal.remove();
+                                    go(null);
+                                });
+                            } else {
+                                titleEl.textContent = IS_LANG.M_FAILED;
+                                titleEl.style.color      = 'rgba(255,138,128,.9)';
+                                titleEl.style.textShadow = '0 0 20px rgba(255,100,100,.4)';
+                                bar.style.background     = 'linear-gradient(90deg,rgba(180,50,50,.8),rgba(220,80,80,.9))';
+                                resultEl.innerHTML       =
+                                    '<button id="id-close-btn" style="padding:.9rem 3rem;background:transparent;border:1px solid rgba(212,175,55,.4);border-radius:30px;color:#d4af37;font-family:Montserrat,sans-serif;font-weight:700;cursor:pointer;letter-spacing:4px;font-size:.78rem;opacity:0;animation:idSuccessPop .5s ease .2s forwards;transition:all .3s ease;">ЖАБУ</button>';
+                                var closeBtn = document.getElementById('id-close-btn');
+                                closeBtn.addEventListener('mouseenter', function() {
+                                    this.style.background   = 'rgba(212,175,55,.1)';
+                                    this.style.borderColor  = 'rgba(212,175,55,.7)';
+                                });
+                                closeBtn.addEventListener('mouseleave', function() {
+                                    this.style.background  = 'transparent';
+                                    this.style.borderColor = 'rgba(212,175,55,.4)';
+                                });
+                                closeBtn.addEventListener('click', function() {
+                                    modal.remove();
+                                });
+                            }
+                        }, 500);
+                    }
+                }, 420);
+            }, delay);
+            delay += 580;
+        });
+    }
+
+
+function runCheck(e) {
+    var IS_LANG = window.IS_LANG || {};
+    // Remove all previous error chips and overlays
+    ['id-counter-chip','id-laser-chip','id-lang-chip','id-words-chip','id-fields-chip','id-words-scan','id-words-laser','id-lang-scan'].forEach(function(id){
+        var c = document.getElementById(id);
+        if (c) {
+            if (c._updatePos) window.removeEventListener('scroll', c._updatePos);
+            c.remove();
+        }
+    });
+    // Restore textarea color
+    var ce = document.getElementById('c-inp');
+    if (ce) { ce.style.color = ''; ce.style.caretColor = ''; ce.style.borderColor = ''; ce.style.boxShadow = ''; }
+    var titleEl   = document.getElementById('t-inp') || document.querySelector('[name="title"]');
+    var contentEl = document.getElementById('c-inp') || document.querySelector('[name="content"]');
+    var form      = document.querySelector('form');
+
+    var checks = [
+        { label: IS_LANG.C_FIELDS, anim: 'fields',
+          test: function() { return !!(titleEl&&titleEl.value.trim()&&contentEl&&contentEl.value.trim()); }
+        },
+        { label: IS_LANG.C_20, anim: 'counter',
+          test: function() { return !!(contentEl&&contentEl.value.trim().length>=50); }
+        },
+        { label: IS_LANG.C_SYM, anim: 'laser',
+          test: function() { return !(contentEl&&/([!@#$%^&*()\-_+=]{2,})/.test(contentEl.value)); }
+        },
+        { label: IS_LANG.C_LANG, anim: 'lang',
+          test: function() {
+            var c = contentEl ? contentEl.value : '';
+            var hasEng = /[a-zA-Z]{3,}/.test(c);
+            var hasCyr = /[\u0400-\u04FF]/.test(c);
+            return !(hasEng && hasCyr);
+          }
+        },
+        { label: IS_LANG.C_WORDS, anim: 'words',
+          test: function() {
+            var c=contentEl?contentEl.value:'';
+            for(var i=0;i<c.length-3;i++){
+              var ch=c[i];
+              if(/[a-zA-Z\u0400-\u04FF]/.test(ch)){
+                var cnt=1;
+                while(i+cnt<c.length&&c[i+cnt]===ch)cnt++;
+                if(cnt>=4)return false;
+                i+=cnt-1;
+              }
+            }
+            return true;
+          }
+        }
+    ];
+    runSequence(checks, titleEl, contentEl, form);
+}
+
+function updateCtr(el) {
+    var len = el ? el.value.length : 0;
+    var ctr = document.getElementById('ctr');
+    if (ctr) ctr.textContent = len;
+}
+
+    // Update page title with IS_LANG
+    (function() {
+        var IS_LANG = window.IS_LANG || {};
+        var t = document.getElementById('hd-title');
+        var s = document.getElementById('hd-sub');
+        if (t && IS_LANG.PAGE_TITLE) t.textContent = IS_LANG.PAGE_TITLE;
+        if (s && IS_LANG.PAGE_SUB) s.textContent = IS_LANG.PAGE_SUB;
+    })();
+</script>
+<div class="emoji-panel-outer" id="emoPanelOuter">
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'😍')">😍</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🤯')">🤯</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🔥')">🔥</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'💡')">💡</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'✨')">✨</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🎯')">🎯</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🚀')">🚀</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'💎')">💎</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌙')">🌙</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'⚡')">⚡</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌊')">🌊</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🦋')">🦋</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🎨')">🎨</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'💫')">💫</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🧠')">🧠</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'❤️')">❤️</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌸')">🌸</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'👁️')">👁️</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'💡')">💡</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🚀')">🚀</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌟')">🌟</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🎯')">🎯</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🔮')">🔮</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌀')">🌀</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'⚡')">⚡</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌊')">🌊</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🔥')">🔥</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌈')">🌈</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'💎')">💎</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🎭')">🎭</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🎪')">🎪</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🏆')">🏆</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🎨')">🎨</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🧠')">🧠</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🌍')">🌍</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'✨')">✨</div>
+  <div class="emo-item-outer" onclick="pickEmoOuter(this,'🎵')">🎵</div>
+</div>
+
+
+{% endblock %}

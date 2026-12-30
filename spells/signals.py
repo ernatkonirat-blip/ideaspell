@@ -1,0 +1,1 @@
+# signals.py — бос, views.py өзі жасайды

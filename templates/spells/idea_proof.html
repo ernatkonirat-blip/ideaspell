@@ -1,8 +1,153 @@
-{% extends 'base.html' %}{% load static i18n spells_ui %}
-{% block title %}{{ idea.serial_number }} — IdeaSpell{% endblock %}
-{% block content %}<section class="panel" style="max-width:640px;margin:0 auto;border-width:2px">
-<p class="center"><img src="{% static 'images/logo.png' %}" width="72" height="72" alt=""></p>
-<p class="meta center">{% trans 'ИДЕЯ АВТОРЛЫҒЫНЫҢ КУӘЛІГІ' %}</p><h1>{{ idea.title }}</h1>
-{% if idea.versions.first %}<p class="idea-text">{{ idea.versions.first.content }}</p>{% endif %}
-<div class="meta"><div>{% trans 'Реттік нөмірі' %}: <b>{{ idea.serial_number }}</b></div><div>{% trans 'Автор' %}: <b>{{ idea.author_name|default:_('Анонимді') }}</b></div><div>{% trans 'Тіркелген күні' %}: <b>{{ idea.created_at|date:'d.m.Y H:i' }}</b></div><div>ID: <b>{{ idea.short_id }}</b></div><div style="overflow-wrap:anywhere">SHA-256: {{ sha256_hash }}</div></div>
-<p class="row mid" style="margin-top:1.4rem"><a class="btn main" href="{% url 'idea_proof_pdf' idea.pk %}">{% icon 'download' %}PDF</a></p></section>{% endblock %}
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IdeaSpell — Ownership Certificate</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: #050508;
+  font-family: 'Cinzel', serif;
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.certificate {
+  max-width: 680px;
+  width: 100%;
+  border: 1px solid rgba(201,162,39,0.4);
+  border-radius: 4px;
+  padding: 3rem 2.5rem;
+  position: relative;
+  background: linear-gradient(160deg, #0f0a18, #050508);
+  box-shadow: 0 0 60px rgba(201,162,39,0.1);
+}
+.watermark {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotate(-30deg);
+  font-size: 2.5rem;
+  color: rgba(201,162,39,0.04);
+  font-family: 'Cinzel Decorative', serif;
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: 6px;
+}
+.logo { text-align: center; margin-bottom: 0.5rem; }
+.logo h1 {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 2rem;
+  background: linear-gradient(135deg, #ffd700, #c9a227);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 8px;
+}
+.logo p { color: rgba(201,162,39,0.5); font-size: 0.65rem; letter-spacing: 4px; margin-top: 0.25rem; }
+.verified {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  background: rgba(76,175,80,0.1); border: 1px solid rgba(76,175,80,0.4);
+  border-radius: 20px; padding: 0.5rem 1.5rem; margin: 1.5rem auto;
+  width: fit-content; color: #4CAF50; font-size: 0.75rem; letter-spacing: 2px;
+}
+.divider { border: none; border-top: 1px solid rgba(201,162,39,0.15); margin: 1.5rem 0; }
+.idea-title-box {
+  background: rgba(201,162,39,0.05); border: 1px solid rgba(201,162,39,0.2);
+  border-radius: 4px; padding: 1.25rem; text-align: center; margin-bottom: 1.5rem;
+}
+.idea-title-box label {
+  font-size: 0.6rem; letter-spacing: 4px; color: rgba(201,162,39,0.5); display: block; margin-bottom: 0.5rem;
+}
+.idea-title-box h2 { font-size: 1.2rem; color: #ffd700; letter-spacing: 2px; }
+.fields {
+  background: rgba(255,255,255,0.02); border: 1px solid rgba(201,162,39,0.1);
+  border-radius: 4px; padding: 1.25rem; margin-bottom: 1.5rem;
+}
+.field-row {
+  display: grid; grid-template-columns: 140px 1fr; gap: 0.5rem;
+  padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.field-row:last-child { border-bottom: none; }
+.field-label { font-size: 0.65rem; letter-spacing: 2px; color: rgba(201,162,39,0.6); text-transform: uppercase; }
+.field-value { font-size: 0.75rem; color: rgba(255,255,255,0.8); word-break: break-all; font-family: monospace; }
+.hash-box {
+  background: rgba(0,0,0,0.4); border: 1px solid rgba(201,162,39,0.1);
+  border-radius: 4px; padding: 1rem; margin-bottom: 1.5rem;
+}
+.hash-label { font-size: 0.6rem; letter-spacing: 3px; color: rgba(201,162,39,0.5); margin-bottom: 0.5rem; }
+.hash-value { font-family: monospace; font-size: 0.7rem; color: rgba(255,215,0,0.7); word-break: break-all; line-height: 1.6; }
+.btn-pdf {
+  display: block; text-align: center;
+  background: linear-gradient(135deg, rgba(201,162,39,0.2), rgba(107,33,168,0.2));
+  border: 1px solid rgba(201,162,39,0.4); color: #ffd700;
+  padding: 0.875rem; border-radius: 2px; text-decoration: none;
+  font-size: 0.75rem; letter-spacing: 3px; transition: all 0.4s; margin-bottom: 1rem;
+}
+.btn-pdf:hover { box-shadow: 0 0 24px rgba(201,162,39,0.3); }
+.footer { text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(201,162,39,0.1); }
+.footer p { font-size: 0.6rem; letter-spacing: 2px; color: rgba(255,255,255,0.2); line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="certificate">
+  <div class="watermark">IDEASPELL REGISTRY</div>
+
+  <div class="logo">
+    <h1>IDEASPELL</h1>
+    <p>OFFICIAL OWNERSHIP CERTIFICATE</p>
+  </div>
+
+  <div class="verified">✔ VERIFIED BY IDEASPELL REGISTRY</div>
+
+  <hr class="divider">
+
+  <div class="idea-title-box">
+    <label>IDEA TITLE</label>
+    <h2>{{ idea.title }}</h2>
+  </div>
+
+  <div class="fields">
+    <div class="field-row">
+      <span class="field-label">Idea ID</span>
+      <span class="field-value">{{ idea.id }}</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Author</span>
+      <span class="field-value">
+        {{ idea.author_label }}
+      </span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Reg. Date</span>
+      <span class="field-value">{{ idea.created_at|date:"d F Y" }}</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Reg. Time</span>
+      <span class="field-value">{{ idea.created_at|date:"H:i" }} UTC+5</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Status</span>
+      <span class="field-value" style="color: #4CAF50;">✔ REGISTERED</span>
+    </div>
+  </div>
+
+  <div class="hash-box">
+    <p class="hash-label">◈ SHA-256 INTEGRITY HASH</p>
+    <p class="hash-value">{{ sha256_hash }}</p>
+  </div>
+
+  <a href="{% url 'idea_proof_pdf' idea.pk %}" class="btn-pdf">
+    ⬇ DOWNLOAD PDF CERTIFICATE
+  </a>
+
+  <div class="footer">
+    <p>This certificate is officially registered on IdeaSpell platform.</p>
+    <p>IdeaSpell Registry © {{ idea.created_at|date:"Y" }} | ideaspell.com</p>
+  </div>
+</div>
+</body>
+</html>

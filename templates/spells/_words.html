@@ -1,1 +1,0 @@
-<div class="words">{% for t in words %}{% if t.newline %}<br>{% else %}<span class="{% if t.op != 'same' %}w-{{ t.op }}{% endif %}{% if t.notes %} w-mark{% endif %}"{% if t.notes %} title="{{ t.notes|join:' · ' }}"{% endif %}>{{ t.word }}</span> {% endif %}{% endfor %}</div>

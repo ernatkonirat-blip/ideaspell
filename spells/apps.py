@@ -1,7 +1,8 @@
 from django.apps import AppConfig
 
-
 class SpellsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'spells'
-    verbose_name = 'IdeaSpell'
+    
+    def ready(self):
+        import spells.signals

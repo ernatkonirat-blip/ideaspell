@@ -1,576 +1,87 @@
-# English translations for IdeaSpell.
-# Copyright (C) 2026 ORGANIZATION
-# This file is distributed under the same license as the IdeaSpell project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
-#
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: IdeaSpell VERSION\n"
-"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 23:50+0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language: en\n"
-"Language-Team: en <LL@li.org>\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Language: en\n"
 
-msgid "Артқа"
-msgstr "Back"
+msgid "Идеяңызды жазып көріңіз"
+msgstr "Try writing your idea"
 
-msgid "Тарихы"
-msgstr "History"
+msgid "Идея атауын енгізіңіз..."
+msgstr "Enter the idea title..."
 
-msgid "Тіл"
-msgstr "Language"
+msgid "Идеяңызды осында жазыңыз..."
+msgstr "Write your idea here..."
 
-msgid "Идея жазу"
-msgstr "Write an idea"
-
-msgid "ИДЕЯНЫ ЖАЗ"
-msgstr "WRITE YOUR IDEA"
-
-msgid "ЖАҢА ИДЕЯ ТІРКЕУ"
-msgstr "NEW IDEA"
-
-msgid "Идея атауын енгізіңіз…"
-msgstr "Enter the idea title…"
-
-msgid "Идеяңызды жазыңыз…"
-msgstr "Write your idea…"
-
-msgid "Идея ассоциациясы"
-msgstr "Idea association"
-
-msgid "Тексеру"
+msgid "Тексеріп көру"
 msgstr "Check"
 
-msgid "Заклинания"
-msgstr "Spells"
+msgid "Өрістер тексеріліп жатыр..."
+msgstr "Checking fields..."
 
-msgid "Қылқалам"
-msgstr "Brush"
+msgid "Атауы"
+msgstr "Title"
 
-msgid "АЯҚТАУ"
-msgstr "FINISH"
+msgid "Мазмұны"
+msgstr "Content"
 
-msgid "ЭМОДЗИ"
-msgstr "EMOJI"
+msgid "Барлық өрістер толтырылған"
+msgstr "All fields are completed"
 
-msgid "Заклинание таңда"
-msgstr "Choose a spell"
+msgid "Кемінде 20 таңба енгізіңіз"
+msgstr "Enter at least 20 characters"
 
-msgid "Анонимос"
-msgstr "Anonymous"
+msgid "Артық таңбалар табылмады"
+msgstr "No extra characters found"
 
-msgid "Автордың аты жасырылады — идея анонимді"
-msgstr "The author's name is hidden — the idea is anonymous"
+msgid "Мәтін бір тілде жазылған"
+msgstr "The text is written in one language"
+
+msgid "Сөздер дұрыс жазылған"
+msgstr "Words are written correctly"
+
+msgid "Тексерілуде..."
+msgstr "Checking..."
+
+msgid "Тексеру сәтті өтті"
+msgstr "Verification completed successfully"
+
+msgid "Кейбір қателер табылды"
+msgstr "Some errors were found"
+
+msgid "Өтті"
+msgstr "Ok"
+
+msgid "Қате"
+msgstr "Error"
+
+msgid "Жіберу"
+msgstr "Submit"
 
 msgid "Жабу"
 msgstr "Close"
 
+msgid "Аяқтау"
+msgstr "Finish"
+
+msgid "Жалғастыру"
+msgstr "Continue"
+
+msgid "Идея платформаға жіберілді!"
+msgstr "Idea submitted to the platform!"
+
 msgid "Идея алмасу"
-msgstr "Exchange ideas"
+msgstr "Share idea"
 
-msgid "Сен үшін идеялар таңдалуда…"
-msgstr "Choosing ideas for you…"
+msgid "Артқа"
+msgstr "Back"
 
-msgid "Жабық карта"
-msgstr "Face-down card"
+msgid "Тақырып жазылмаған — тақырып жазыңыз"
+msgstr "Title is missing — please enter a title"
 
-msgid "Идея алу үшін алдымен өз идеяңызды беріңіз."
-msgstr "To receive an idea, give one of yours first."
+msgid "Мазмұны жазылмаған — мазмұнын жазыңыз"
+msgstr "Content is missing — please add content"
 
-msgid ""
-"Пулда сізге лайық идея әзірге жоқ. Идеяңыз қабылданды — кейінірек қайта "
-"кіріңіз."
-msgstr ""
-"There is no suitable idea in the pool yet. Yours is accepted, so check "
-"back later."
-
-msgid "Қайта қарау"
-msgstr "Check again"
-
-msgid "Басты бет"
-msgstr "Home"
-
-msgid "Бір картаны таңда"
-msgstr "Pick one card"
-
-msgid "Идея алмасу аяқталды!"
-msgstr "Idea exchange complete!"
-
-msgid "Алмасу тарихы"
-msgstr "Exchange history"
-
-msgid "Сіз дамыттыңыз"
-msgstr "You developed it"
-
-msgid "Сіз алдыңыз"
-msgstr "You received it"
-
-msgid "Идеяңыз дамытылды"
-msgstr "Your idea was developed"
-
-msgid "Идеяңызды алды"
-msgstr "Your idea was taken by"
-
-msgid "Әзірге алмасу болған жоқ."
-msgstr "No exchanges yet."
-
-msgid "Кіру"
-msgstr "Sign in"
-
-msgid "Ник"
-msgstr "Nickname"
-
-msgid "Құпия сөз"
-msgstr "Password"
-
-msgid "Аккаунт жоқ па?"
-msgstr "No account?"
-
-msgid "Тіркелу"
-msgstr "Sign up"
-
-msgid "Аты"
-msgstr "First name"
-
-msgid "Жөні"
-msgstr "Last name"
-
-msgid "Туған күні"
-msgstr "Date of birth"
-
-msgid "Кәсібі"
-msgstr "Occupation"
-
-msgid "Телефон"
-msgstr "Phone"
-
-msgid "Қайталаңыз"
-msgstr "Repeat"
-
-msgid "Аккаунт бар ма?"
-msgstr "Already have an account?"
-
-msgid "Автор"
-msgstr "Author"
-
-msgid "Анонимді"
-msgstr "Anonymous"
-
-msgid "Нұсқа"
-msgstr "Version"
-
-msgid "Бастапқы нұсқа"
-msgstr "Original version"
-
-msgid "Өзгеріс"
-msgstr "Change"
-
-msgid "Тіркелген файл"
-msgstr "Attached file"
-
-msgid "Жаңа иелері"
-msgstr "New owners"
-
-msgid "QR мөр"
-msgstr "QR seal"
-
-msgid "Куәлікті ашу"
-msgstr "Open the certificate"
-
-msgid "ИДЕЯ АВТОРЛЫҒЫНЫҢ КУӘЛІГІ"
-msgstr "CERTIFICATE OF IDEA AUTHORSHIP"
-
-msgid "Реттік нөмірі"
-msgstr "Serial number"
-
-msgid "Тіркелген күні"
-msgstr "Registration date"
-
-msgid "Менің идеяларым"
-msgstr "My ideas"
-
-msgid "Хабарламалар"
-msgstr "Notifications"
-
-msgid "Шығу"
-msgstr "Sign out"
-
-msgid "ИДЕЯ"
-msgstr "IDEAS"
-
-msgid "АЛМАСУ"
-msgstr "EXCHANGES"
-
-msgid "Өткен шақ"
-msgstr "The past"
-
-msgid "Осы шақ"
-msgstr "The present"
-
-msgid "Болашақ"
-msgstr "The future"
-
-msgid "Ережелер"
-msgstr "Rules"
-
-msgid "Қалай жұмыс істейді"
-msgstr "How it works"
-
-msgid "Профиль"
-msgstr "Profile"
-
-msgid "Уақыт капсуласы"
-msgstr "Time capsule"
-
-msgid "Идея мөрленіп, белгілі уақытта ашылады"
-msgstr "The idea is sealed and opens at the time you set"
-
-msgid "Идея"
-msgstr "Idea"
-
-msgid "Ашылу уақыты"
-msgstr "Opening time"
-
-msgid "Болдырмау"
-msgstr "Cancel"
-
-msgid "Мөрлеу"
-msgstr "Seal"
-
-msgid "Байланыс қатесі. Қайта көріңіз"
-msgstr "Connection error. Please try again"
-
-msgid "Идеяны дамыту"
-msgstr "Develop the idea"
-
-msgid "ИДЕЯНЫ ДАМЫТУ"
-msgstr "DEVELOP THE IDEA"
-
-msgid "ЖАСЫРЫН ЗАКЛИНАНИЕ БЕЛСЕНДІ"
-msgstr "HIDDEN SPELL IS ACTIVE"
-
-msgid "ТАРИХ"
-msgstr "HISTORY"
-
-msgid "ТҮПНҰСҚА ЖӘНЕ ӨЗГЕРІСТЕР"
-msgstr "ORIGINAL AND CHANGES"
-
-msgid "СІЗДІҢ НҰСҚАҢЫЗ"
-msgstr "YOUR VERSION"
-
-msgid ""
-"Комментарий: мәтінге // деп жазыңыз немесе SPELL NOTE басып, сөзді "
-"таңдаңыз."
-msgstr "To comment, type // in the text or press SPELL NOTE and pick a word."
-
-msgid "ФАЙЛ / СУРЕТ ҚОСУ"
-msgstr "ADD A FILE / IMAGE"
-
-msgid "Файлды сүйреп немесе бас (10 МБ дейін)"
-msgstr "Drop a file or click (up to 10 MB)"
-
-msgid "белгі"
-msgstr "notes"
-
-msgid "ЗАКЛИНАНИЕ"
-msgstr "SPELL"
-
-msgid "жасырын режим"
-msgstr "hidden mode"
-
-msgid "САҚТАУ"
-msgstr "SAVE"
-
-msgid "Сақтау"
-msgstr "Save"
-
-msgid "Дамытылған идеяларым"
-msgstr "My ideas, developed by others"
-
-msgid "Мен жазған идеялар"
-msgstr "Ideas I wrote"
-
-msgid "Әзірге идея жоқ. Алғашқысын жазыңыз."
-msgstr "No ideas yet. Write the first one."
-
-msgid "Алған идеяларым"
-msgstr "Ideas I received"
-
-msgid "Алмасу арқылы алған идеяларыңыз осында шығады."
-msgstr "Ideas you receive in exchanges will appear here."
-
-msgid "Уақыт капсулалары"
-msgstr "Time capsules"
-
-msgid "Мөрленген"
-msgstr "Sealed"
-
-msgid "Идеяны ашу"
-msgstr "Open the idea"
-
-msgid "Хабарлама жоқ."
-msgstr "No notifications."
-
-msgid "Жазған идея"
-msgstr "Ideas written"
-
-msgid "Алған идея"
-msgstr "Ideas received"
-
-msgid "Дамытқан идея"
-msgstr "Ideas developed"
-
-msgid "Қолжетімді алмасу"
-msgstr "Exchanges available"
-
-msgid "Аты-жөні"
-msgstr "Full name"
-
-msgid "Өзім туралы"
-msgstr "About me"
-
-msgid "Идея алдыңыз"
-msgstr "You received an idea"
-
-msgid "ИДЕЯ АЛДЫҢЫЗ"
-msgstr "YOU RECEIVED AN IDEA"
-
-msgid "Қабылдау"
-msgstr "Take"
-
-msgid "Дамыту"
-msgstr "Develop"
-
-msgid "Қабылдамау"
-msgstr "Refuse"
-
-msgid "IdeaSpell қалай жұмыс істейді"
-msgstr "How IdeaSpell works"
-
-msgid ""
-"Идеяңызды жазасыз. Жүйе оны 5 ереже, боқтық сөз және антиплагиат бойынша "
-"тексереді."
-msgstr ""
-"You write an idea. The system checks it against 5 rules, for bad words "
-"and for plagiarism."
-
-msgid "Идеяға QR мөр басылады: реттік нөмірі, күні, уақыты және авторы."
-msgstr "The idea gets a QR seal: serial number, date, time and author."
-
-msgid "Идея пулға түседі. Бір идея бердіңіз — бір идея ала аласыз."
-msgstr "The idea goes to the pool. Give one idea, receive one."
-
-msgid "Үш жабық картадан біреуін таңдайсыз."
-msgstr "You pick one of three face-down cards."
-
-msgid "Шыққан идеяны аласыз, дамытасыз немесе пулға қайтарасыз."
-msgstr "You can take the idea, develop it or return it to the pool."
-
-msgid "Алынған идея өзгертілмейді. Дамытқан адам идеяны өзіне ала алмайды."
-msgstr "A taken idea cannot be changed. Whoever develops an idea cannot keep it."
-
-msgid "Заклинаниелер"
-msgstr "Spells"
-
-msgid "автордың аты көрсетілмейді."
-msgstr "the author name is hidden."
-
-msgid "Барлық өрістерді толтырыңыз"
-msgstr "Fill in all fields"
-
-msgid "Кемінде 50 таңба керек"
-msgstr "At least 50 characters are required"
-
-msgid "Артық символдарды алып тастаңыз"
-msgstr "Remove the excess symbols"
-
-msgid "Мәтін бір тілде жазылуы керек"
-msgstr "The text must be in one language"
-
-msgid "Қате жазылған сөздер бар"
-msgstr "Some words are misspelled"
-
-msgid "БАРЛЫҚ ӨРІСТЕР ТЕКСЕРІЛУДЕ"
-msgstr "CHECKING ALL FIELDS"
-
-msgid "БОС ӨРІСТІ ТОЛТЫРЫҢЫЗ!"
-msgstr "FILL IN THE EMPTY FIELD!"
-
-msgid "СИМВОЛДАР САНЫ ТЕКСЕРІЛУДЕ"
-msgstr "COUNTING CHARACTERS"
-
-msgid "ТАҢБАЛАР ТЫМ АЗ!"
-msgstr "TOO FEW CHARACTERS!"
-
-msgid "АРТЫҚ ТАҢБАЛАР ТЕКСЕРІЛУДЕ"
-msgstr "CHECKING EXTRA SYMBOLS"
-
-msgid "ҚАТЕ СИМВОЛ"
-msgstr "WRONG SYMBOL"
-
-msgid "ӨШІРУ КЕРЕК"
-msgstr "REMOVE IT"
-
-msgid "Артық таңбалар жоқ"
-msgstr "No extra symbols"
-
-msgid "ТІЛ ТЕКСЕРІЛУДЕ"
-msgstr "CHECKING THE LANGUAGE"
-
-msgid "МӘТІН АРАЛАС ТІЛДЕ ЖАЗЫЛҒАН!"
-msgstr "THE TEXT MIXES LANGUAGES!"
-
-msgid "ТІЛ ДҰРЫС АНЫҚТАЛДЫ"
-msgstr "LANGUAGE DETECTED"
-
-msgid "СӨЗДЕР ТЕКСЕРІЛУДЕ"
-msgstr "CHECKING THE WORDS"
-
-msgid "ҚАЙТАЛАНҒАН ӘРІП"
-msgstr "REPEATED LETTER"
-
-msgid "Сөздер дұрыс жазылған"
-msgstr "Words are spelled correctly"
-
-msgid "ТЕКСЕРУДЕН ӨТТІ"
-msgstr "CHECK PASSED"
-
-msgid "ӨТТІ"
-msgstr "PASSED"
-
-msgid "ЖІБЕРУ"
-msgstr "SEND"
-
-msgid "Тұлғаңыз көлеңкеге сіңді…"
-msgstr "Your identity has dissolved into shadow…"
-
-msgid "ИДЕЯ АССОЦИАЦИЯСЫН САЛ"
-msgstr "DRAW YOUR IDEA ASSOCIATION"
-
-msgid "ИДЕЯНЫ СУРЕТПЕН БАЙЛА"
-msgstr "BIND THE IDEA TO A PICTURE"
-
-msgid "ТАЗАЛАУ"
-msgstr "CLEAR"
-
-msgid "ҚАЛЫҢДЫҚ"
-msgstr "THICKNESS"
-
-msgid "ТҮСІ"
-msgstr "COLOUR"
-
-msgid "ИДЕЯ ПЛАТФОРМАҒА ЕНДІ!"
-msgstr "YOUR IDEA IS ON THE PLATFORM!"
-
-msgid "ИДЕЯ АЛМАСУ"
-msgstr "EXCHANGE IDEAS"
-
-msgid "Барлық өрістер толтырылған"
-msgstr "All fields are filled in"
-
-msgid "Кемінде 50 таңба"
-msgstr "At least 50 characters"
-
-msgid "Мәтін бір тілде жазылған"
-msgstr "The text is in one language"
-
-msgid "ТАҚЫРЫП"
-msgstr "TITLE"
-
-msgid "МАЗМҰН"
-msgstr "CONTENT"
-
-msgid "ҚАЗАҚША"
-msgstr "KAZAKH"
-
-msgid "ОРЫСША"
-msgstr "RUSSIAN"
-
-msgid "АҒЫЛШЫНША"
-msgstr "ENGLISH"
-
-msgid "БЕЛГІСІЗ"
-msgstr "UNKNOWN"
-
-msgid "Берілген идея жоғалмайды — ол жол табады."
-msgstr "An idea given away is not lost; it finds its way."
-
-msgid "Алу үшін алдымен бөліс."
-msgstr "To receive, share first."
-
-msgid "Әр ой — біреудің жауабы."
-msgstr "Every thought is an answer for someone."
-
-msgid "Идея қолдан қолға өткен сайын өседі."
-msgstr "An idea grows as it passes from hand to hand."
-
-msgid "Үндемей қалған ой — ашылмаған хат."
-msgstr "An unspoken thought is an unopened letter."
-
-msgid "Файл түрі жарамсыз немесе 10 МБ-тан үлкен"
-msgstr "Unsupported file type or larger than 10 MB"
-
-msgid "Ник 3–50 таңба: әріп, сан немесе _ . -"
-msgstr "Nickname of 3–50 characters: letters, digits or _ . -"
-
-msgid "Бұл ник бос емес"
-msgstr "This nickname is taken"
-
-msgid "Құпиясөздер сәйкес емес"
-msgstr "Passwords do not match"
-
-msgid "Логин немесе құпия сөз қате"
-msgstr "Wrong nickname or password"
-
-msgid "Профиль сақталды"
-msgstr "Profile saved"
-
-msgid "Боқтық сөздер табылды"
-msgstr "Bad words found"
-
-msgid "Мұндай идея жүйеде бар"
-msgstr "This idea already exists in the system"
-
-msgid "Идея қабылданды"
-msgstr "Idea accepted"
-
-msgid "Мәтін мен болашақ уақытты көрсетіңіз"
-msgstr "Enter the text and a time in the future"
-
-msgid "Идеяңыз жаңа иесін тапты"
-msgstr "Your idea has found a new owner"
-
-#, python-format
-msgid "%(user)s «%(title)s» идеяңызды алды"
-msgstr "%(user)s took your idea “%(title)s”"
-
-msgid "Идея сіздікі болды"
-msgstr "The idea is now yours"
-
-msgid "Идея пулға қайтарылды"
-msgstr "The idea went back to the pool"
-
-msgid "Өзгеріс жоқ"
-msgstr "No changes"
-
-msgid "Анонимді пайдаланушы"
-msgstr "An anonymous user"
-
-#, python-format
-msgid "%(user)s «%(title)s» идеяңызды дамытты"
-msgstr "%(user)s developed your idea “%(title)s”"
-
-msgid "Идея дамытылып, пулға қайтты"
-msgstr "The idea was developed and went back to the pool"
-
-msgid "Тіркелген уақыты"
-msgstr "Registration time"
+msgid "Тақырып пен мазмұны жазылмаған — толтырыңыз"
+msgstr "Title and content are missing — please fill in the fields"
 

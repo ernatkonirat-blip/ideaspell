@@ -2,12 +2,11 @@ venv/
 .venv/
 __pycache__/
 *.pyc
-db.sqlite3
-media/
-staticfiles/
+*.sqlite3
 .env
 .secret_key
-*.bak
-*bak
+media/
+staticfiles/
 .idea/
 .vscode/
+*bak

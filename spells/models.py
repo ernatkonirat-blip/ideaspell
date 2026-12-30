@@ -1,8 +1,7 @@
-import uuid
-
-from django.contrib.auth.models import User
 from django.db import models
+from django.contrib.auth.models import User
 from django.utils import timezone
+import uuid
 
 
 class UserProfile(models.Model):
@@ -26,52 +25,46 @@ class UserProfile(models.Model):
 
 class Idea(models.Model):
     STATUS_CHOICES = [
-        ('draft', 'Черновик'),
-        ('in_pool', 'Пулда'),
-        ('assigned', 'Берілген'),
-        ('owned', 'Иемденген'),
-    ]
-    SPELL_CHOICES = [
-        ('', '—'),
-        ('anonymous', 'Анонимос'),
-        ('boomerang', 'Бумеранг'),
+        ('draft', 'Chernovik'),
+        ('pool', 'Pulda'),
+        ('assigned', 'Berilgen'),
+        ('owned', 'Iemdegen'),
+        ('in_pool', 'Pulda'),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     serial_number = models.CharField(max_length=20, unique=True, blank=True)
 
-    # Мазмұны
+    # Content
     title = models.CharField(max_length=200)
     content = models.TextField()
     image = models.ImageField(upload_to='ideas/%Y/%m/', blank=True, null=True)
-    associations = models.CharField(max_length=400, blank=True)
-    drawing = models.JSONField(default=dict, blank=True)  # картаның артындағы сурет: {w, h, paths, emoji}
+    spell = models.CharField(max_length=50, blank=True, default='')
 
-    # Иелік
+    # Ownership
     original_author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='original_ideas')
     current_owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='owned_ideas')
 
-    # Күйі
+    # Boomerang Spell
+    boomerang = models.BooleanField(default=False)
+    original_owner = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='boomerang_ideas')
+    boomerang_count = models.IntegerField(default=0)
+
+    # Status
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
     is_sealed = models.BooleanField(default=False)
     is_validated = models.BooleanField(default=False)
-
-    # Заклинаниелер
-    spell = models.CharField(max_length=20, choices=SPELL_CHOICES, blank=True, default='')
     is_anonymous = models.BooleanField(default=False)
-    boomerang = models.BooleanField(default=False)
-    boomerang_count = models.IntegerField(default=0)
-    original_owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
-                                       related_name='boomerang_ideas')
-    scheduled_at = models.DateTimeField(null=True, blank=True)
-
     version = models.IntegerField(default=1)
 
+    # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     sealed_at = models.DateTimeField(null=True, blank=True)
     validated_at = models.DateTimeField(null=True, blank=True)
+    scheduled_at = models.DateTimeField(null=True, blank=True)
 
+    # Statistics
     view_count = models.IntegerField(default=0)
     exchange_count = models.IntegerField(default=0)
     development_count = models.IntegerField(default=0)
@@ -84,28 +77,36 @@ class Idea(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.serial_number:
-            numbers = Idea.objects.values_list('serial_number', flat=True)
-            last = max((int(n.split('-')[1]) for n in numbers if '-' in n), default=0)
-            self.serial_number = f'ID-{last + 1:04d}'
+            last_idea = Idea.objects.order_by('-created_at').first()
+            if last_idea and last_idea.serial_number:
+                try:
+                    last_num = int(last_idea.serial_number.split('-')[1])
+                    new_num = last_num + 1
+                except Exception:
+                    new_num = 1
+            else:
+                new_num = 1
+            self.serial_number = f'ID-{str(new_num).zfill(4)}'
         super().save(*args, **kwargs)
 
+    @property
+    def author_label(self):
+        if self.is_anonymous or not self.original_author:
+            return 'Анонимді'
+        return self.original_author.username
+
     def seal(self):
-        """Тексеруден өткен идеяға мөр басып, пулға жіберу."""
-        now = timezone.now()
-        self.is_validated = self.is_sealed = True
-        self.validated_at = self.sealed_at = now
-        self.status = 'in_pool'
-        self.save()
+        if not self.is_sealed:
+            self.is_sealed = True
+            self.sealed_at = timezone.now()
+            self.status = 'pool'
+            self.save()
 
-    @property
-    def author_name(self):
-        if self.is_anonymous:
-            return ''
-        return self.original_author.username if self.original_author else '—'
-
-    @property
-    def short_id(self):
-        return self.id.hex[:6].upper()
+    def validate(self):
+        if not self.is_validated:
+            self.is_validated = True
+            self.validated_at = timezone.now()
+            self.save()
 
 
 class IdeaVersion(models.Model):
@@ -114,7 +115,6 @@ class IdeaVersion(models.Model):
     version_number = models.IntegerField(default=1)
     title = models.CharField(max_length=200)
     content = models.TextField()
-    # {'commit', 'anonymous', 'real_author', 'comments': [{'word', 'text'}], 'attachment'}
     changes = models.JSONField(default=dict, blank=True)
     modified_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -127,8 +127,10 @@ class IdeaVersion(models.Model):
 
 
 class Comment(models.Model):
-    COMMENT_TYPES = [('inline', 'Inline'), ('newline', 'New Line')]
-
+    COMMENT_TYPES = [
+        ('inline', 'Inline'),
+        ('newline', 'New Line'),
+    ]
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     idea_version = models.ForeignKey(IdeaVersion, on_delete=models.CASCADE, related_name='comments')
     author = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -147,12 +149,7 @@ class Comment(models.Model):
 
 
 class Exchange(models.Model):
-    STATUS_CHOICES = [
-        ('pending', 'Таңдау күтілуде'),
-        ('completed', 'Аяқталды'),
-        ('developed', 'Дамытылды'),
-    ]
-
+    STATUS_CHOICES = [('completed', 'Ayaqtaldy')]
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     idea = models.ForeignKey(Idea, on_delete=models.CASCADE, related_name='exchanges')
     giver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='given_exchanges')
@@ -160,28 +157,23 @@ class Exchange(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='completed')
     created_at = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        ordering = ['-created_at']
-
     def __str__(self):
-        return f"{self.giver.username} → {self.receiver.username}: {self.idea.serial_number}"
+        return f"{self.giver.username} -> {self.receiver.username}: {self.idea.serial_number}"
 
 
 class Notification(models.Model):
     TYPES = [
-        ('idea_received', 'Идеяңызды алды'),
-        ('idea_developed', 'Идеяңыз дамытылды'),
-        ('comment_added', 'Комментарий қосылды'),
+        ('idea_received', 'Ideya aldynyz'),
+        ('idea_developed', 'Ideyangyz damytyldy'),
+        ('comment_added', 'Commentariy qosyldy'),
     ]
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     notification_type = models.CharField(max_length=30, choices=TYPES)
     title = models.CharField(max_length=200)
     message = models.TextField()
     related_idea = models.ForeignKey(Idea, on_delete=models.CASCADE, null=True, blank=True)
-    related_user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
-                                     related_name='notification_from')
+    related_user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='notification_from')
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -193,7 +185,6 @@ class Notification(models.Model):
 
 
 class ValidationLog(models.Model):
-    """Тексеру логтары"""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     idea = models.ForeignKey(Idea, on_delete=models.CASCADE, related_name='validation_logs')
     passed = models.BooleanField(default=False)
@@ -203,4 +194,5 @@ class ValidationLog(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Validation: {self.idea.serial_number} - {'OK' if self.passed else 'FAIL'}"
+        status = 'OK' if self.passed else 'FAIL'
+        return f"Validation: {self.idea.serial_number} - {status}"

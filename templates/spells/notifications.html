@@ -1,6 +1,17 @@
-{% extends 'base.html' %}{% load i18n spells_ui %}
-{% block title %}{% trans 'Хабарламалар' %} — IdeaSpell{% endblock %}
-{% block content %}<h1 class="hd-title">{% trans 'Хабарламалар' %}</h1>
-{% for n in notifs %}<div class="panel"{% if not n.is_read %} style="border-color:var(--gold)"{% endif %}><h3>{{ n.title }}</h3>{{ n.message }}
-<div class="meta">{{ n.created_at|date:'d.m.Y H:i' }}{% if n.related_idea %} · <a href="{% url 'idea_history' n.related_idea.pk %}">{% trans 'Идеяны ашу' %}</a>{% endif %}</div></div>
-{% empty %}<p class="empty">{% trans 'Хабарлама жоқ.' %}</p>{% endfor %}{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div style="padding: 100px 2rem 2rem; max-width: 800px; margin: 0 auto;">
+  <h2 style="color: #ffd700; font-family: 'Cinzel', serif; margin-bottom: 2rem; letter-spacing: 4px;">✦ ХАБАРЛАМАЛАР</h2>
+  {% if notifs %}
+    {% for n in notifs %}
+    <div style="background: rgba(168,85,247,0.05); border: 1px solid rgba(168,85,247,0.2); border-radius: 4px; padding: 1.5rem; margin-bottom: 1rem;">
+      <p style="color: #ffd700; letter-spacing: 1px;">{{ n.title }}</p>
+      <p style="color: rgba(255,255,255,0.6); margin-top: 0.5rem; font-size: 0.85rem;">{{ n.message }}</p>
+      <small style="color: rgba(255,255,255,0.3);">{{ n.created_at|date:"d.m.Y H:i" }}</small>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p style="color: rgba(255,255,255,0.3); letter-spacing: 2px;">Хабарлама жоқ.</p>
+  {% endif %}
+</div>
+{% endblock %}

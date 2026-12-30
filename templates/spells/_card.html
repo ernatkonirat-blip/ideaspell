@@ -1,6 +1,0 @@
-{% load i18n spells_ui %}<div class="panel">
-<div class="meta">{{ idea.serial_number }} · {{ idea.created_at|date:'d.m.Y' }}{% if idea.version > 1 %} · v{{ idea.version }}{% endif %}</div>
-<h3>{{ idea.title }}</h3>
-<p>{{ idea.content|truncatechars:140 }}</p>
-<div class="row"><a class="btn" href="{% url 'idea_history' idea.pk %}">{% icon 'history' 16 %}{% trans 'Тарихы' %}</a></div>
-</div>
