@@ -1,0 +1,297 @@
+{
+ "status": "done",
+ "stack": "Python · Django · SQLite · Canvas · SVG",
+ "tech": [
+  "Python",
+  "Django",
+  "SQLite",
+  "JavaScript",
+  "Canvas",
+  "SVG",
+  "HTML",
+  "CSS"
+ ],
+ "gallery": [
+  {
+   "file": "00.jpg",
+   "kind": "arch",
+   "cap": {
+    "kk": {
+     "t": "IdeaSpell қалай жұмыс істейді",
+     "d": "Жоғарыда идеяның бес қадамдық жолы, ортада Django қосымшасы, екі жағында идеяларға арналған Git пен куәлік, төменде дерекқор модельдері."
+    },
+    "ru": {
+     "t": "Как устроен IdeaSpell",
+     "d": "Сверху путь идеи из пяти шагов, в центре приложение Django, по бокам Git для идей и свидетельство, внизу модели базы данных."
+    },
+    "en": {
+     "t": "How IdeaSpell works",
+     "d": "At the top is the five-step path of an idea, in the centre the Django app, on the sides Git for ideas and the certificate, and the database models below."
+    }
+   }
+  },
+  {
+   "file": "01.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Басты бет",
+     "d": "Үш карта, үш шақ: өткенде өз идеяларың, қазірде жаңа идея, болашақта уақыт капсуласы."
+    },
+    "ru": {
+     "t": "Главная",
+     "d": "Три карты, три времени: в прошлом твои идеи, в настоящем новая идея, в будущем капсула времени."
+    },
+    "en": {
+     "t": "Home",
+     "d": "Three cards for three times: your ideas in the past, a new idea in the present, a time capsule in the future."
+    }
+   }
+  },
+  {
+   "file": "02.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Заклинание салу",
+     "d": "«Көлеңке» автордың атын жасырады, «Бумеранг» дамыған идеяны авторына қайтарады, «Қалқан» мәтінді өзгертуден қорғайды."
+    },
+    "ru": {
+     "t": "Наложение заклинания",
+     "d": "«Тень» скрывает имя автора, «Бумеранг» возвращает развитую идею автору, «Щит» защищает текст от изменений."
+    },
+    "en": {
+     "t": "Casting a spell",
+     "d": "Shadow hides the author, Boomerang returns a developed idea to its author, Shield protects the text from changes."
+    }
+   }
+  },
+  {
+   "file": "03.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Бес тексеру",
+     "d": "Өрістер, 50 таңба, артық белгілер, тілі және сөздері. Қате табылса, сайт орнын көрсетеді."
+    },
+    "ru": {
+     "t": "Пять проверок",
+     "d": "Поля, 50 символов, лишние знаки, язык и слова. Если есть ошибка, сайт показывает место."
+    },
+    "en": {
+     "t": "Five checks",
+     "d": "Fields, 50 characters, extra symbols, language and words. If something is wrong, the site shows where."
+    }
+   }
+  },
+  {
+   "file": "04.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Идеяның ассоциациясы",
+     "d": "Карта аударылады, артына сурет салып, эмодзи қоюға болады. Басқа адам идеяны дәл осы суретке қарап таңдайды."
+    },
+    "ru": {
+     "t": "Ассоциация к идее",
+     "d": "Карта переворачивается: на обороте можно рисовать и ставить эмодзи. По этому рисунку идею и выберет другой человек."
+    },
+    "en": {
+     "t": "The association",
+     "d": "The card flips so you can draw and add emoji on the back. Another person will choose the idea by this drawing."
+    }
+   }
+  },
+  {
+   "file": "05.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "QR-мөр",
+     "d": "Идея нөмір, күн және QR-мөр алады. Идеяның жаңа нұсқасы шыққан сайын QR да өзгереді."
+    },
+    "ru": {
+     "t": "QR-печать",
+     "d": "Идея получает номер, дату и QR-печать. С каждой новой версией идеи QR меняется."
+    },
+    "en": {
+     "t": "QR seal",
+     "d": "The idea gets a number, a date and a QR seal. The QR changes with every new version of the idea."
+    }
+   }
+  },
+  {
+   "file": "06.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Алмасу ритуалы",
+     "d": "Басқаның идеясын алу үшін алдымен өзіңдікін бересің: картаң жанып, күлге айналады."
+    },
+    "ru": {
+     "t": "Ритуал обмена",
+     "d": "Чтобы получить чужую идею, сначала отдаёшь свою: карта сгорает и превращается в пепел."
+    },
+    "en": {
+     "t": "The exchange ritual",
+     "d": "To receive an idea you first give yours away: the card burns to ash."
+    }
+   }
+  },
+  {
+   "file": "07.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Үш карта",
+     "d": "Атауы да, мәтіні де, авторы да жасырын. Тек автор салған сурет көрінеді, таңдау соған қарап жасалады."
+    },
+    "ru": {
+     "t": "Три карты",
+     "d": "Название, текст и автор скрыты. Виден только рисунок автора, по нему и делается выбор."
+    },
+    "en": {
+     "t": "Three cards",
+     "d": "The title, text and author are hidden. Only the author’s drawing is visible, and you choose by it."
+    }
+   }
+  },
+  {
+   "file": "08.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Идея келді",
+     "d": "Қабылдауға, өз тармағыңда дамытуға немесе бас тартуға болады. Карта аударылады, артында суреті тұр."
+    },
+    "ru": {
+     "t": "Идея получена",
+     "d": "Её можно принять, развить в своей ветке или отклонить. Карта переворачивается, на обороте рисунок."
+    },
+    "en": {
+     "t": "An idea received",
+     "d": "You can accept it, develop it in your own branch or decline it. The card flips to show the drawing."
+    }
+   }
+  },
+  {
+   "file": "09.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Бас тарту",
+     "d": "Карта сынып, сынықтары порталға тартылып кетеді, идея басқа адамға қайтады."
+    },
+    "ru": {
+     "t": "Отказ",
+     "d": "Карта разбивается, осколки уходят в портал, а идея возвращается к другим людям."
+    },
+    "en": {
+     "t": "Declining",
+     "d": "The card shatters into a portal, and the idea goes back to other people."
+    }
+   }
+  },
+  {
+   "file": "10.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Идеяның фильмі",
+     "d": "Идеяны қабылдағанда оның бүкіл жолы көрсетіледі: кім, қашан, қай сөзді қосты, қандай эскиз салды."
+    },
+    "ru": {
+     "t": "Фильм об идее",
+     "d": "При принятии идеи показывается весь её путь: кто, когда и какие слова добавил, какой эскиз приложил."
+    },
+    "en": {
+     "t": "The film of an idea",
+     "d": "When you accept an idea you see its whole path: who added which words, when, and which sketch they attached."
+    }
+   }
+  },
+  {
+   "file": "11.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Финал",
+     "d": "Барлық тармақ қосылып, мөр басылады: идея енді сенікі."
+    },
+    "ru": {
+     "t": "Финал",
+     "d": "Все ветки сходятся, ставится печать: идея теперь твоя."
+    },
+    "en": {
+     "t": "The finale",
+     "d": "All branches come together, the seal is stamped, and the idea is yours."
+    }
+   }
+  },
+  {
+   "file": "12.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Идеяларға арналған Git",
+     "d": "Коммиттер мен тармақтар ағашы. Кез келген коммиттен жаңа тармақ ашуға, айырмасын көруге және біріктіруге болады."
+    },
+    "ru": {
+     "t": "Git для идей",
+     "d": "Дерево коммитов и веток. От любого коммита можно открыть новую ветку, посмотреть разницу и сделать слияние."
+    },
+    "en": {
+     "t": "Git for ideas",
+     "d": "A tree of commits and branches. You can branch from any commit, view the diff and merge."
+    }
+   }
+  },
+  {
+   "file": "13.jpg",
+   "kind": "shot",
+   "cap": {
+    "kk": {
+     "t": "Куәлік",
+     "d": "Идеяның жолы, әр автордың үлесі және SHA-256 коды. QR арқылы ашылады, PDF болып жүктеледі."
+    },
+    "ru": {
+     "t": "Свидетельство",
+     "d": "Путь идеи, доля каждого автора и код SHA-256. Открывается по QR и скачивается в PDF."
+    },
+    "en": {
+     "t": "Certificate",
+     "d": "The path of the idea, each author’s share and a SHA-256 code. It opens by QR and downloads as a PDF."
+    }
+   }
+  }
+ ],
+ "text": {
+  "kk": {
+   "short": "Магиялық стильдегі идея алмасу платформасы: идея «заклинание» болып рәсімделеді, үш жабық карта арқылы басқа адамға өтеді және Git сияқты тармақтарда дамиды. Сайт 3 тілде.",
+   "solution": "IdeaSpell — Django-дағы веб-платформа, мұнда әр идея «заклинание» болып рәсімделеді.\n• Жазу: рамкалы карта, анимациялы бес тексеру, артына сурет салу және QR-мөр\n• Алмасу: өз картаң жанып кетеді, сосын үш жабық картаның бірін автордың суретіне қарап таңдайсың\n• Таңдау: идеяны қабылдауға, дамытуға немесе бас тартуға болады\n• Идеяларға арналған Git: әр өзгеріс коммит болып сақталады, кез келген коммиттен тармақ ашылады\n• Біріктіру: үш жақты merge сөйлем бойынша жұмыс істейді, қайшылықты автор шешеді\n• Авторлық: әр сөзді кім жазғаны және әр адамның үлесі көрінеді\n• Идеяның фильмі: қабылдағанда бастапқы ойдан соңғы нұсқаға дейінгі жолы анимациямен өтеді\n• Заклинаниелер: Көлеңке, Бумеранг және Қалқан\n• Куәлік: идеяның жолы, авторлар үлесі және SHA-256 коды бар бет пен PDF\n• Уақыт капсуласы: идея белгілі күнге дейін мөрленеді",
+   "result": "Жоба аяқталды және интернетте жұмыс істеп тұр. Идеяның толық жолы бар: жазу, тексеру, мөрлеу, алмасу, тармақтарда дамыту, біріктіру және куәлік. Анимациялар дайын кітапханасыз, Canvas, SVG және CSS арқылы жасалған, код GitHub-та ашық, 32 автотест жазылған.",
+   "steps": [
+    "30.12.2026 — Идеяларға арналған Git: коммиттер, тармақтар, айырма, қайшылығы бар біріктіру, қайтару және авторлар үлесі",
+    "30.12.2026 — Финал: картаның жануы, суретке қарап таңдау, идеяның фильмі, портал, үш заклинание, жаңа куәлік пен PDF. Жоба аяқталды"
+   ]
+  },
+  "ru": {
+   "short": "Платформа обмена идеями в магическом стиле: идея оформляется как «заклинание», через три закрытые карты попадает к другому человеку и развивается в ветках, как в Git. Сайт на 3 языках.",
+   "solution": "IdeaSpell — веб-платформа на Django, где каждая идея оформляется как «заклинание».\n• Запись: карта в рамке, пять анимированных проверок, рисунок на обороте и QR-печать\n• Обмен: твоя карта сгорает, затем ты выбираешь одну из трёх закрытых карт по рисунку автора\n• Выбор: идею можно принять, развить или отклонить\n• Git для идей: каждая правка сохраняется коммитом, ветку можно открыть от любого коммита\n• Слияние: трёхсторонний merge работает по предложениям, конфликты решает автор\n• Авторство: видно, кто написал каждое слово и какая у кого доля\n• Фильм об идее: при принятии анимацией проходит весь путь от первой мысли до последней версии\n• Заклинания: Тень, Бумеранг и Щит\n• Свидетельство: страница и PDF с путём идеи, долями авторов и кодом SHA-256\n• Капсула времени: идея запечатывается до выбранной даты",
+   "result": "Проект завершён и работает в интернете. Есть полный путь идеи: запись, проверка, печать, обмен, развитие в ветках, слияние и свидетельство. Анимации сделаны без готовых библиотек, на Canvas, SVG и CSS, код открыт на GitHub, написано 32 автотеста.",
+   "steps": [
+    "30.12.2026 — Git для идей: коммиты, ветки, разница, слияние с конфликтами, возврат версий и доли авторов",
+    "30.12.2026 — Финал: сгорание карты, выбор по рисунку, фильм об идее, портал, три заклинания, новое свидетельство и PDF. Проект завершён"
+   ]
+  },
+  "en": {
+   "short": "A magic-styled platform for exchanging ideas: an idea is written up as a “spell”, reaches another person through three face-down cards and grows in branches, like in Git. The site is in 3 languages.",
+   "solution": "IdeaSpell is a Django web platform where every idea is written up as a “spell”.\n• Writing: an ornate card, five animated checks, a drawing on the back and a QR seal\n• Exchange: your card burns down, then you pick one of three face-down cards by the author’s drawing\n• Choice: accept the idea, develop it or decline it\n• Git for ideas: every change is a commit, and you can branch from any commit\n• Merging: a three-way merge works sentence by sentence, and the author resolves conflicts\n• Authorship: you can see who wrote each word and each person’s share\n• Film of the idea: on accepting, the whole path from the first thought to the last version plays out\n• Spells: Shadow, Boomerang and Shield\n• Certificate: a page and a PDF with the path, authors’ shares and a SHA-256 code\n• Time capsule: an idea is sealed until a chosen date",
+   "result": "The project is complete and live. It covers the full path of an idea: writing, checks, sealing, exchange, development in branches, merging and the certificate. The animations use no ready-made libraries, only Canvas, SVG and CSS, the source is open on GitHub, and there are 32 automated tests.",
+   "steps": [
+    "30.12.2026 — Git for ideas: commits, branches, diffs, merging with conflicts, reverts and authors’ shares",
+    "30.12.2026 — Finale: the burning card, choosing by drawing, the film of an idea, the portal, three spells, a new certificate and PDF. Project completed"
+   ]
+  }
+ }
+}
