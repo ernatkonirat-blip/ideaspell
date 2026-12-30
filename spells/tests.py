@@ -115,7 +115,7 @@ class FlowTests(TestCase):
         self.assertEqual(Notification.objects.get().user, self.aida)
         self.assertContains(self.client.get(reverse('exchange')), 'алдымен өз идеяңды беру керек')
         self.client.force_login(self.aida)
-        self.assertEqual(self.client.get(reverse('modify_idea', args=[idea.pk])).status_code, 404)
+        self.assertRedirects(self.client.get(reverse('modify_idea', args=[idea.pk])), reverse('idea_board', args=[idea.pk]))
 
     def test_reject_returns_to_pool(self):
         idea = self.give_and_pick()
@@ -145,7 +145,10 @@ class FlowTests(TestCase):
         self.assertEqual(Notification.objects.get().notification_type, 'idea_developed')
         # Берік өз тармағын жалғастыра алады, бірақ негізгіге де, біріктіруге де тиісе алмайды
         url = reverse('modify_idea', args=[idea.pk])
-        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertRedirects(self.client.get(url), reverse('idea_board', args=[idea.pk]))
+        self.develop(idea, 'Жаңа </script> мәтін')      # екі рет басылса, екінші коммит жасалмайды
+        self.assertEqual(branch.commits.count(), 1)
+        self.assertContains(self.client.get(f'{url}?branch={branch.pk}'), f'action="{url}?branch={branch.pk}"')
         self.client.post(f'{url}?branch={branch.pk}', {'content': 'Екінші қадам', 'base': git.head(idea, branch).pk})
         self.assertEqual(branch.commits.count(), 2)
         self.assertEqual(self.client.get(reverse('merge_branch', args=[idea.pk, branch.pk])).status_code, 404)
@@ -209,6 +212,11 @@ class FlowTests(TestCase):
         clash = git.merge3(base, base.replace('Екінші', 'А'), base.replace('Екінші', 'Б'))
         self.assertIsNone(git.resolve(clash))
         self.assertEqual(git.resolve(clash, {0: 'theirs'}), 'Бірінші ой. Б ой. Үшінші ой.')
+
+    def test_not_found_page(self):
+        page = self.client.get('/joq-bet/')
+        self.assertContains(page, 'БЕТ ТАБЫЛМАДЫ', status_code=404)
+        self.assertContains(page, reverse('main'), status_code=404)
 
     def test_strangers_see_nothing(self):
         pk = self.create().json()['id']

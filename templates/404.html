@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% load static i18n %}
+{% block title %}{% trans "Бет табылмады" %} — IdeaSpell{% endblock %}
+{% block content %}<main class="wrap" style="text-align:center;padding-top:calc(var(--nav) + 14vh)"><img src="{% static 'images/logo.png' %}" alt="" width="150" style="height:auto;margin-bottom:1.6rem;filter:drop-shadow(0 0 26px rgba(244,207,103,.5))">
+<h1>{% trans "БЕТ ТАБЫЛМАДЫ" %}</h1><p class="lead">{% trans "Сілтеме ескірген немесе бұл идея саған енді ашық емес." %}</p>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem"><a class="btn-gold" href="{% if user.is_authenticated %}{% url 'main' %}{% else %}{% url 'home' %}{% endif %}">{% trans "БАСТЫ БЕТ" %}</a>{% if user.is_authenticated %}<a class="btn-line" href="{% url 'my_ideas' %}">{% trans "Менің идеяларым" %}</a>{% endif %}</div></main>{% endblock %}

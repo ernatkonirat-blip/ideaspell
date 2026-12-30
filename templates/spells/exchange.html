@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded',function(){
     put(text,'22px "Crimson Text", serif','rgba(240,220,160,.95)',34,Math.floor((672-y)/34),true);
   }
   function back(pic,side,mid){
-    var x=sheet(),cut=732*.15653,m=732*.10334;x.fillStyle='#0d1629';x.fillRect(0,0,500,732);
+    var x=sheet(),cut=732*.15653,m=732*.10334-1;x.fillStyle='#0d1629';x.fillRect(0,0,500,732);
     if(side&&mid){
       x.save();x.beginPath();x.rect(0,0,250-m,732);x.rect(250+m,0,250-m,732);x.clip();
       x.drawImage(side,0,0,206,side.height,0,0,cut,732);x.drawImage(side,206,0,2,side.height,cut,0,500-2*cut,732);x.drawImage(side,208,0,206,side.height,500-cut,0,cut,732);

@@ -257,6 +257,10 @@ window.Fx = (function () {
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sky); else sky();
+  // Бір форма екі рет жіберілмейді: екінші сұраныс «табылмады» бетіне апарып тастайтын
+  var sent = new Set();
+  addEventListener('pageshow', function () { sent.clear(); });
+  addEventListener('submit', function (e) { if (e.defaultPrevented) return; if (sent.has(e.target)) e.preventDefault(); else sent.add(e.target); });
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.toasts li').forEach(function (li) {
       li.querySelector('button').onclick = function () { li.remove(); };

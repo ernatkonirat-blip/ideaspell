@@ -59,8 +59,8 @@ document.addEventListener('DOMContentLoaded',function(){
   // Қабылдағанда карта «Менің идеяларым» белгісіне ұшып барады, бас тартқанда оралып жабылады
   var sc=document.getElementById('sc'),go=false;
   document.querySelectorAll('form[data-fx]').forEach(function(f){f.addEventListener('submit',function(e){
-    if(go||Fx.calm)return;
-    e.preventDefault();go=true;
+    if(Fx.calm)return;
+    e.preventDefault();if(go)return;go=true;
     if(f.dataset.fx==='take'){
       var a=sc.getBoundingClientRect(),b=document.querySelector('.tn-i').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
       sc.style.setProperty('--tx',x-a.left-a.width/2+'px');sc.style.setProperty('--ty',y-a.top-a.height/2+'px');

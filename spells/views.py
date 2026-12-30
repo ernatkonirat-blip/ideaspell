@@ -527,7 +527,12 @@ def modify_idea(request, pk):
         if not branch:
             raise Http404
     elif not item and not _maintains(user, idea):
-        raise Http404
+        # Идея сақталып қойған (артқа қайтты, екі рет басты): көруге құқығы бар адамды тарих бетіне апарамыз
+        _visible_idea(user, pk)
+        text = (request.POST.get('content') or '').replace('\r\n', '\n').strip()[:5000]
+        if not (text and idea.versions.filter(content=text).exists()):
+            messages.info(request, _t('Бұл идеяны қазір өзгерте алмайсың. Тарихы осы бетте.'))
+        return redirect('idea_board', pk=pk)
     if _sealed(idea) or (branch and idea.status == 'owned'):
         raise Http404
     to_main = not item and not branch

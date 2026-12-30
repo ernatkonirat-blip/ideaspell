@@ -123,7 +123,7 @@ html{--nav:56px}
    Картаның ішіне <i class="fr"></i> болып қойылады. Арқа беті тар сурет, оның бүйірі мен ортасы бөлек салынады */
 :root{--ar:.683}
 .fr{position:absolute;inset:0;z-index:0;container-type:size;border-radius:inherit;overflow:hidden;pointer-events:none;background:url(../images/frame_front.webp) center/100% 100%,radial-gradient(ellipse at 50% 35%,#0a1a45 0%,#060f30 55%,#040a22 100%)}
-.fr.back{--mid:10.334cqh;background:radial-gradient(ellipse at 50% 40%,#14233f 0%,#0b1528 70%)}
+.fr.back{--mid:calc(10.334cqh - 1px);background:radial-gradient(ellipse at 50% 40%,#14233f 0%,#0b1528 70%)}
 .fr.back::before{content:'';position:absolute;inset:0;border:0 solid transparent;border-image:url(../images/frame_back_side.webp) 0 206 fill/0 15.653cqh stretch;
 -webkit-mask:linear-gradient(90deg,#000 calc(50% - var(--mid)),transparent 0 calc(50% + var(--mid)),#000 0);mask:linear-gradient(90deg,#000 calc(50% - var(--mid)),transparent 0 calc(50% + var(--mid)),#000 0)}
 .fr.back::after{content:'';position:absolute;inset:0;background:url(../images/frame_back_mid.webp) center/auto 100% no-repeat}

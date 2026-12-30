@@ -994,3 +994,15 @@ msgid ""
 msgstr ""
 "Conflicts: %(n)s. You and the branch author changed the same place. Choose "
 "which version stays in each."
+
+msgid "Бет табылмады"
+msgstr "Page not found"
+
+msgid "БЕТ ТАБЫЛМАДЫ"
+msgstr "PAGE NOT FOUND"
+
+msgid "Сілтеме ескірген немесе бұл идея саған енді ашық емес."
+msgstr "The link is out of date, or this idea is no longer open to you."
+
+msgid "Бұл идеяны қазір өзгерте алмайсың. Тарихы осы бетте."
+msgstr "You can’t edit this idea right now. Its history is on this page."

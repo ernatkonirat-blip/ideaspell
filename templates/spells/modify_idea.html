@@ -226,7 +226,7 @@ ins.mod{background:rgba(220,175,45,.16);color:#ffd055;border-bottom:2px solid rg
     </div>
   </div>
   <div class="sel-tip" id="sel-tip" onclick="openSidebar()"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> {% trans "Spell Note қос" %}</div>
-  <form method="POST" action="{% url 'modify_idea' idea.pk %}" id="mf" enctype="multipart/form-data">
+  <form method="POST" action="{% url 'modify_idea' idea.pk %}{% if branch %}?branch={{ branch.pk }}{% endif %}" id="mf" enctype="multipart/form-data">
     {% csrf_token %}
     <input type="hidden" name="base" value="{{ base.pk }}"/>
     <input type="hidden" name="content" id="ch"/>
@@ -419,13 +419,16 @@ window.castSpell=function(){
 var to=document.querySelector("#flow-to span"),bn=document.getElementById("bname"),st=document.getElementById("save-to");
 function target(){if(bn)to.textContent=bn.value.trim().toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu,"-").replace(/^[-_]+|[-_]+$/g,"")||(SPELLED?"көлеңке":bn.placeholder);st.textContent="→ "+to.textContent;}
 if(bn)bn.addEventListener("input",target);target();
+// Екі рет басылса да, форма бір рет қана жіберіледі
+var sent=false;addEventListener("pageshow",function(){sent=false;});
 window.doSave=function(anon){
+  if(sent)return;
   var msg=document.getElementById("cmsg");
   if(!msg.value.trim()){msg.classList.add("need");msg.focus();msg.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(function(){msg.classList.remove("need");},900);return;}
   document.getElementById("ch").value=document.getElementById("ep").innerText||"";
   document.getElementById("ha").value=(SPELLED||anon)?1:0;
   document.getElementById("hc").value=JSON.stringify(NOTES);
-  document.getElementById("mf").submit();
+  sent=true;document.getElementById("mf").submit();
 };
 })();
 </script>
