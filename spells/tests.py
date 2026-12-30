@@ -71,7 +71,11 @@ class FlowTests(TestCase):
         self.create(drawing=SimpleUploadedFile('d.png', png.getvalue()), attachment=SimpleUploadedFile('ой.txt', b'x'))
         idea = Idea.objects.get()
         self.assertTrue(idea.image.name.endswith('.jpg'))
-        self.assertContains(self.client.get(reverse('receive_idea', args=[idea.pk])), 'idea_attachments/')
+        page = self.client.get(reverse('receive_idea', args=[idea.pk]))
+        self.assertContains(page, 'idea_attachments/')
+        front, back = page.content.decode().split('id="front"')[1].split('id="back"')
+        self.assertNotIn(idea.image.url, front)      # сурет тек картаның артында
+        self.assertIn(idea.image.url, back)
         self.assertEqual(self.create(OTHER, attachment=SimpleUploadedFile('x.html', b'x')).status_code, 400)
         self.create(OTHER, drawing=SimpleUploadedFile('d.png', b'not an image'))
         self.assertFalse(Idea.objects.get(content=OTHER).image)

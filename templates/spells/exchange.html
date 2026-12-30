@@ -31,9 +31,6 @@
 .fc{position:absolute;inset:0;border-radius:3.6%/2.46%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 34px rgba(160,90,255,.4),0 20px 50px rgba(0,0,0,.6);transition:box-shadow .3s}
 .fc.b{transform:rotateY(180deg);box-shadow:0 0 60px rgba(var(--k,212,175,55),.45),0 22px 60px rgba(0,0,0,.6)}
 .fc .icard{transform-origin:0 0;border-radius:0}.fc .icard .sb{overflow:hidden}
-.fc .lg{position:absolute;inset:0;margin:auto;width:44%;filter:drop-shadow(0 0 18px rgba(244,207,103,.7))}
-/* Сурет толық көрінеді (contain), бос қалған жері картаның өз түсімен бірдей болғандықтан жиегі білінбейді */
-.pic .fr{background:#0d1629}.pic .ph{position:absolute;left:12%;top:8.6%;width:76%;height:81.8%;object-fit:contain}
 .box{max-width:540px;margin:1.4rem 0 1.2rem;padding:1.4rem 1.6rem;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(8,4,20,.75);font:1.14rem/1.55 'Crimson Text',serif;color:rgba(245,228,185,.96)}
 .lnk{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem}
 @media(max-width:760px){.xc{padding-inline:.5rem}.btn-line{padding:0 18px;font-size:.8rem;letter-spacing:1px}}
@@ -110,10 +107,9 @@ document.addEventListener('DOMContentLoaded',function(){
   function face(cls){var f=document.createElement('span');f.className='fc '+cls;return f;}
   /* Таңдалған карта: үлкен көшірмесі кіші картаның дәл үстінен басталып, ортаға ұшып келіп аударылады */
   function reveal(card,d){
-    var hero=document.createElement('div'),flip=document.createElement('div'),a=card.querySelector('.a').cloneNode(true),b=face('b k-'+d.kind),pic=card.querySelector('.ph'),r=card.getBoundingClientRect();
+    var hero=document.createElement('div'),flip=document.createElement('div'),a=card.querySelector('.a').cloneNode(true),b=face('b k-'+d.kind),r=card.getBoundingClientRect();
     b.innerHTML='<div class="icard"><i class="fr"></i><h2></h2><div class="sb"><div class="tx"></div></div></div>';
     b.querySelector('h2').textContent=d.title;b.querySelector('.tx').textContent=d.content;
-    if(pic){pic=pic.cloneNode();pic.className='as';b.querySelector('.sb').appendChild(pic);}
     hero.className='hero';hero.id='hero';flip.style.cssText='position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg)';
     flip.append(a,b);hero.append(flip);table.append(hero);
     var h=hero.getBoundingClientRect(),in_=b.firstChild,s=r.width/h.width,from='translate('+(r.left+r.width/2-h.left-h.width/2)+'px,'+(r.top+r.height/2-h.top-h.height/2)+'px) scale('+s+')';

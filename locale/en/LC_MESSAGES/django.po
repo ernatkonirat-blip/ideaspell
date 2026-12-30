@@ -1006,3 +1006,9 @@ msgstr "The link is out of date, or this idea is no longer open to you."
 
 msgid "Бұл идеяны қазір өзгерте алмайсың. Тарихы осы бетте."
 msgstr "You can’t edit this idea right now. Its history is on this page."
+
+msgid "Артын көру"
+msgstr "See the back"
+
+msgid "Мәтінін көру"
+msgstr "See the text"

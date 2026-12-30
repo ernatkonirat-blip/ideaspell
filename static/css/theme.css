@@ -137,8 +137,13 @@ html{--nav:56px}
 .icard h2{flex:none;margin-bottom:.6rem;text-align:center;font-size:1.22rem;font-weight:600;letter-spacing:1px;line-height:1.35;color:rgb(var(--k));text-wrap:balance;overflow-wrap:anywhere}
 .icard .sb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:.4rem}
 .icard .tx{font:400 19px/1.75 'Crimson Text',serif;color:rgba(240,220,160,.95);white-space:pre-wrap;overflow-wrap:anywhere}.k-shadow .tx{color:#c9adff}
-.icard .as{display:block;width:min(320px,100%);height:auto;margin:1.3rem auto 0;border:1px solid rgba(var(--k),.5);border-radius:8px}
+.icard .sb{padding-bottom:26px;-webkit-mask:linear-gradient(#000 calc(100% - 30px),transparent);mask:linear-gradient(#000 calc(100% - 30px),transparent);scrollbar-width:thin;scrollbar-color:rgba(var(--k),.45) transparent}
 @media(max-width:900px){.icard h2{letter-spacing:.3px}.icard .sb{overscroll-behavior:auto}}
 /* Таңдалған карта бір беттен екіншісіне үзіліссіз ұшып өтеді */
 ::view-transition-group(idea-card){animation-duration:.75s;animation-timing-function:cubic-bezier(.77,0,.175,1)}
 ::view-transition-old(idea-card),::view-transition-new(idea-card){animation-duration:.75s;height:100%}
+
+/* Картаның артқы беті: авторының суреті, ал суреті жоқта логотип */
+.lg{position:absolute;inset:0;margin:auto;width:44%;filter:drop-shadow(0 0 18px rgba(244,207,103,.7))}
+/* Сурет толық көрінеді (contain), бос қалған жері картаның өз түсімен бірдей болғандықтан жиегі білінбейді */
+.pic .fr{background:#0d1629}.pic .ph{position:absolute;left:12%;top:8.6%;width:76%;height:81.8%;object-fit:contain}
